@@ -62,6 +62,9 @@ def fechar_por_clique(entrada, ponto, ativo, esperar):
     """Fecha o passe pelo X usando a entrada da janela/da thread validada."""
     if not ponto or not ativo():
         return False
+    sincrono = getattr(entrada, 'clique_sincrono', None)
+    if sincrono is not None:
+        return bool(sincrono(*ponto, esperar))
     entrada.moveTo(*ponto)
     if not ativo():
         return False

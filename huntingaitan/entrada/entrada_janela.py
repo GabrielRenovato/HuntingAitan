@@ -28,6 +28,8 @@ class EntradaJanela:
             self.u.MapVirtualKeyW.argtypes=[w.UINT,w.UINT];self.u.MapVirtualKeyW.restype=w.UINT
             self.u.ScreenToClient.argtypes=[w.HWND,ctypes.POINTER(w.POINT)]
             self.u.GetClientRect.argtypes=[w.HWND,ctypes.POINTER(w.RECT)]
+            self.u.SendMessageTimeoutW.argtypes=[w.HWND,w.UINT,w.WPARAM,w.LPARAM,w.UINT,w.UINT,ctypes.POINTER(ctypes.c_size_t)]
+            self.u.SendMessageTimeoutW.restype=w.LPARAM
 
     def validar(self):
         pid=w.DWORD();self.u.GetWindowThreadProcessId(self.hwnd,ctypes.byref(pid))
@@ -81,13 +83,17 @@ class EntradaJanela:
         if not self.u.PostMessageW(self.hwnd,0x101,vk,lp):return False
         self.pressionadas.discard(vk);return True
 
-    def mover_sem_cursor(self,x,y):
+    def _posicionar(self,x,y):
         self.validar();p=w.POINT(round(x),round(y));r=w.RECT()
         self.posicao=None
         with self.pixels_fisicos():
             if not self.u.ScreenToClient(self.hwnd,ctypes.byref(p)) or not self.u.GetClientRect(self.hwnd,ctypes.byref(r)):return False
         if not 0<=p.x<r.right or not 0<=p.y<r.bottom:return False
         self.posicao=(p.y<<16)|p.x
+        return True
+
+    def mover_sem_cursor(self,x,y):
+        if not self._posicionar(x,y):return False
         flags=(1 if 'left' in self.botoes else 0)|(2 if 'right' in self.botoes else 0)
         return bool(self.u.PostMessageW(self.hwnd,0x200,flags,self.posicao))
 
@@ -107,3 +113,15 @@ class EntradaJanela:
         self.validar();self.botoes.discard(button)
         flags=(1 if 'left' in self.botoes else 0)|(2 if 'right' in self.botoes else 0)
         return bool(self.u.PostMessageW(self.hwnd,0x202 if button=='left' else 0x205,flags,self.posicao))
+
+    def clique_sincrono(self,x,y,esperar):
+        """Entrega um clique diretamente ao thread da janela, sem fila global."""
+        if not self._posicionar(x,y) or not hasattr(self.u,'SendMessageTimeoutW'):return False
+        resultado=ctypes.c_size_t()
+        enviar=self.u.SendMessageTimeoutW
+        flags=0x2|0x1  # SMTO_ABORTIFHUNG | SMTO_BLOCK
+        if not enviar(self.hwnd,0x200,0,self.posicao,flags,500,ctypes.byref(resultado)):return False
+        if not enviar(self.hwnd,0x201,1,self.posicao,flags,500,ctypes.byref(resultado)):return False
+        try:esperar(.045)
+        finally:enviar(self.hwnd,0x202,0,self.posicao,flags,500,ctypes.byref(resultado))
+        return True

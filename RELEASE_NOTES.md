@@ -1,3 +1,16 @@
+HuntingAitan 0.1.0-beta.46
+
+Clique síncrono do Season Pass em segundo plano.
+
+- O X é enviado diretamente ao thread da janela com `SendMessageTimeout`, sem `Esc`, cursor global ou fila de mensagens.
+- O clique só é considerado concluído quando o cliente responde dentro do timeout.
+
+Validação: 29 testes de entrada/Season Pass aprovados.
+
+Instalador: HuntingAitan-Setup-0.1.0-beta.46-x64.exe.
+
+---
+
 HuntingAitan 0.1.0-beta.45
 
 Fechamento do Season Pass pela thread.

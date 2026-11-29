@@ -1,3 +1,9 @@
+# 0.1.0-beta.46
+
+- Entrega o clique do X do Season Pass de forma síncrona ao thread da janela com `SendMessageTimeout`, funcionando sem foco e sem fila de mouse.
+- Rejeita o fechamento se o cliente não confirmar a mensagem no prazo, preservando o combate pausado.
+- Validação: 29 testes de entrada/Season Pass aprovados.
+
 # 0.1.0-beta.45
 
 - Fecha o Season Pass pelo X reconhecido na própria janela usando a entrada da thread do cliente, sem enviar `Esc`.

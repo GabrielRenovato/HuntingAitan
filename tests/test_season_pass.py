@@ -60,8 +60,17 @@ class TesteSeasonPass(unittest.TestCase):
 
     def test_fecha_pelo_x_sem_teclado(self):
         entrada = Mock()
+        entrada.clique_sincrono = None
         self.assertTrue(fechar_por_clique(entrada, (780, 15), lambda: True, lambda _: None))
         entrada.moveTo.assert_called_once_with(780, 15)
         entrada.mouseDown.assert_called_once_with()
         entrada.mouseUp.assert_called_once_with()
+        entrada.keyDown.assert_not_called()
+
+    def test_fecha_pelo_x_sincrono_da_thread(self):
+        entrada = Mock()
+        entrada.clique_sincrono = Mock(return_value=True)
+        self.assertTrue(fechar_por_clique(entrada, (780, 15), lambda: True, lambda _: None))
+        entrada.clique_sincrono.assert_called_once()
+        entrada.moveTo.assert_not_called()
         entrada.keyDown.assert_not_called()
