@@ -1,0 +1,51 @@
+aika_hunt_app/package-lock.json
+  s_edfc50aef2ee58::t_bfbb89dfabdeea 3,9
+huntingaitan/visao/avisos_hunt.py
+  s_edfc50aef2ee58::t_4a248f8d064e53 73
+huntingaitan/visao/season_pass.py
+  s_edfc50aef2ee58::t_3a41e739d158e9 17,27,30-46,59-73
+huntingaitan/visao/vigiar_janelas.py
+  s_edfc50aef2ee58::t_54822dc4a3f9ee 43-45
+package-lock.json
+  s_edfc50aef2ee58::t_2375be252a8bdf 3,9
+CHANGELOG.md
+  s_edfc50aef2ee58::t_eb7271aa1c738c 1-6
+RELEASE_NOTES.md
+  s_edfc50aef2ee58::t_02a8028285c812 1-14
+aika_hunt_app/package.json
+  s_584910f7c1e27f::t_7452a4b3aba829 3
+huntingaitan/combate/hunt_native.py
+  s_584910f7c1e27f::t_50c6901f91a086 269,755-758,760,784
+huntingaitan/rotas/operacoes_mina.py
+  s_edfc50aef2ee58::t_bb5347c5cdf1a2 52-53,158-159
+huntingaitan/rotas/operacoes_npc.py
+  s_edfc50aef2ee58::t_43490f1dd09ed1 40-41
+package.json
+  s_584910f7c1e27f::t_3a75778a303944 3
+tests/test_season_pass.py
+  s_edfc50aef2ee58::t_e20c11f2d8dc81 6,28-33,60-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1ba4aac850fafc37c480805dd8f2ace10fc53f73",
+  "prompts": {},
+  "sessions": {
+    "s_584910f7c1e27f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "764d1c0c-78a7-4639-a7b2-8e651e7e4374",
+        "model": "unknown"
+      },
+      "human_author": "Gabriel Renovato <86806861+GabrielRenovato@users.noreply.github.com>"
+    },
+    "s_edfc50aef2ee58": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1e01c-4c9b-7e00-b2fb-9c7ef8050eed",
+        "model": "unknown"
+      },
+      "human_author": "Gabriel Renovato <86806861+GabrielRenovato@users.noreply.github.com>"
+    }
+  }
+}
