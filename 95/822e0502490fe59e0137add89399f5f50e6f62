@@ -1,0 +1,43 @@
+aika_hunt_app/package-lock.json
+  s_edfc50aef2ee58::t_9683bc1a9d778a 3,9
+huntingaitan/visao/season_pass.py
+  s_edfc50aef2ee58::t_2b1a897179fd1a 65-67
+package-lock.json
+  s_edfc50aef2ee58::t_7b09c7a8770764 3,9
+CHANGELOG.md
+  s_edfc50aef2ee58::t_bcdb2b3aae58e3 1-6
+RELEASE_NOTES.md
+  s_edfc50aef2ee58::t_6a19c5a7a97050 1-13
+aika_hunt_app/package.json
+  s_584910f7c1e27f::t_f4ec64ba77e0f9 3
+huntingaitan/entrada/entrada_janela.py
+  s_584910f7c1e27f::t_e9d6584a46f1d1 31-32,86,93-96,116-127
+package.json
+  s_584910f7c1e27f::t_12c89cf149870a 3
+tests/test_season_pass.py
+  s_edfc50aef2ee58::t_140113a7e1f606 63,69-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "95822e0502490fe59e0137add89399f5f50e6f62",
+  "prompts": {},
+  "sessions": {
+    "s_584910f7c1e27f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "764d1c0c-78a7-4639-a7b2-8e651e7e4374",
+        "model": "unknown"
+      },
+      "human_author": "Gabriel Renovato <86806861+GabrielRenovato@users.noreply.github.com>"
+    },
+    "s_edfc50aef2ee58": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1e01c-4c9b-7e00-b2fb-9c7ef8050eed",
+        "model": "unknown"
+      },
+      "human_author": "Gabriel Renovato <86806861+GabrielRenovato@users.noreply.github.com>"
+    }
+  }
+}
