@@ -1,3 +1,9 @@
+# 0.1.0-beta.45
+
+- Fecha o Season Pass pelo X reconhecido na própria janela usando a entrada da thread do cliente, sem enviar `Esc`.
+- Reutiliza o mesmo fechamento direcionado no monitor, nas operações de DG e no serviço do NPC.
+- Validação: 14 testes de Season Pass/avisos aprovados.
+
 # 0.1.0-beta.44
 
 - Ajusta o fechamento do Season Pass para enviar no máximo dois `Esc`, que é o fluxo exigido pelo cliente, sem chegar ao terceiro e abrir o menu Sistema.

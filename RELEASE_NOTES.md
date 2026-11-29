@@ -1,3 +1,17 @@
+HuntingAitan 0.1.0-beta.45
+
+Fechamento do Season Pass pela thread.
+
+- Reconhece o botão X do passe e envia um clique direcionado ao HWND validado.
+- Não usa `Esc`, evitando abrir o menu Sistema e interromper o combate.
+- A mesma rotina vale para caça, entrada/saída de DG e serviço do NPC.
+
+Validação: 14 testes de Season Pass/avisos aprovados.
+
+Instalador: HuntingAitan-Setup-0.1.0-beta.45-x64.exe.
+
+---
+
 HuntingAitan 0.1.0-beta.44
 
 Ajuste do fechamento do Season Pass.

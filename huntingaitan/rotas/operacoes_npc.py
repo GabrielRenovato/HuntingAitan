@@ -37,8 +37,8 @@ def reparar_e_vender(dados,control,emitir,limite=360):
                 if aviso and aviso['tipo'] in ('cte_elter','arena_elter','conversa_amigo','season_pass'):
                     ponto=reconfirmar_imagem(aviso,cap.capturar(),cap.area) if segundo_plano else reconfirmar(aviso)
                     if ponto and aviso['tipo']=='season_pass':
-                        from huntingaitan.visao.season_pass import fechar_com_escape
-                        fechar_com_escape(entrada,ativo,time.sleep)
+                        from huntingaitan.visao.season_pass import fechar_por_clique
+                        fechar_por_clique(entrada,ponto,ativo,time.sleep)
                     elif ponto and ativo() and (entrada.mover_sem_cursor(*ponto) if segundo_plano else mover_cursor_fisico(entrada,*ponto)):
                         entrada.mouseDown()
                         try:time.sleep(.06)

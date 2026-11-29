@@ -266,7 +266,7 @@ def main(profile,event_sink,control,percurso=None):
         log('Preparando reconhecimento de janelas antes de iniciar o monitor.')
         monitor.iniciar()
         log('Monitor CTE e Arena Elter: prioridade de fechamento ativa.')
-        modal_desde=None;clique_modal_em=0.;cliques_modal=0;modal_log_em=-100.;season_pass_esc_tentativas=0
+        modal_desde=None;clique_modal_em=0.;cliques_modal=0;modal_log_em=-100.;season_pass_clique_enviado=False
         abrir_normal=None
         acao=None
         anterior=None
@@ -752,12 +752,12 @@ def main(profile,event_sink,control,percurso=None):
                     except Exception as e:
                         log('Nao consegui reconfirmar o aviso.',detail=str(e));ponto=None
                     clique_modal_em=agora_modal+.6
-                    if ponto and ativo() and aviso['tipo']=='season_pass' and season_pass_esc_tentativas<2:
-                        from huntingaitan.visao.season_pass import fechar_com_escape
-                        if fechar_com_escape(entrada,ativo,esperar):
-                            season_pass_esc_tentativas+=1
+                    if ponto and ativo() and aviso['tipo']=='season_pass' and not season_pass_clique_enviado:
+                        from huntingaitan.visao.season_pass import fechar_por_clique
+                        if fechar_por_clique(entrada,ponto,ativo,esperar):
+                            season_pass_clique_enviado=True
                             cliques_modal+=1
-                            log('Season Pass: ESC enviado; aguardando fechamento.',tentativa=season_pass_esc_tentativas)
+                            log('Season Pass: X fechado pela thread; aguardando desaparecimento.',tentativa=cliques_modal)
                     elif ponto and ativo():
                         entrada.moveTo(*ponto)
                         if ativo():
@@ -781,7 +781,7 @@ def main(profile,event_sink,control,percurso=None):
                 cancelamento=CancelamentoNormal(p['cancel_normal'])
                 log('Fechamento confirmado em duas capturas; retomando combate.',cliques=cliques_modal,segundos=round(duracao,2))
                 modal_desde=None
-                season_pass_esc_tentativas=0
+                season_pass_clique_enviado=False
             agora=time.monotonic()
             try:s=dados.snapshot();ultima[0]=time.monotonic();falhas_desde=None
             except RuntimeError:

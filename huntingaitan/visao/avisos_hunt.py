@@ -70,7 +70,7 @@ def reconfirmar_imagem(aviso,tela,area):
     ponto=None
     if aviso['tipo']=='season_pass':
         from huntingaitan.visao.season_pass import DetectorSeasonPass
-        ponto=DetectorSeasonPass().localizar(tela)
+        ponto=DetectorSeasonPass().localizar_fechar(tela)
     if aviso['tipo']=='cte_elter' and 'referencia' not in aviso:ponto=DetectorElter().localizar(tela)
     elif aviso['tipo']=='conversa_amigo':ponto=DetectorConversa().localizar(tela)
     elif aviso['tipo'] in ('cte_elter','arena_elter') and 'referencia' in aviso:

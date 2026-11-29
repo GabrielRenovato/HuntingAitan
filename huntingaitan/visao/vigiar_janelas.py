@@ -40,9 +40,9 @@ def main(emitir,entrada_controle):
                 ponto=reconfirmar(aviso)
                 if not ponto or fim.is_set() or not foco():continue
                 if aviso['tipo']=='season_pass':
-                    from huntingaitan.visao.season_pass import fechar_com_escape
-                    clicou=fechar_com_escape(entrada,foco,fim.wait)
-                    if clicou:log('Season Pass: ESC enviado; aguardando fechamento.')
+                    from huntingaitan.visao.season_pass import fechar_por_clique
+                    clicou=fechar_por_clique(entrada,ponto,foco,fim.wait)
+                    if clicou:log('Season Pass: X fechado pela thread; aguardando fechamento.')
                     continue
                 entrada.moveTo(*ponto)
                 if fim.is_set() or not foco():continue

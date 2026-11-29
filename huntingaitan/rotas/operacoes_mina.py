@@ -49,8 +49,8 @@ def sair_grupo(dados,control,emitir,limite=120,dentro=dentro_mina,nome='Mina'):
                 if aviso and aviso['tipo'] in ['cte_elter','arena_elter','conversa_amigo','season_pass']:
                     ponto=reconfirmar_imagem(aviso,cap.capturar(),cap.area) if segundo_plano else reconfirmar(aviso)
                     if ponto and aviso['tipo']=='season_pass':
-                        from huntingaitan.visao.season_pass import fechar_com_escape
-                        fechar_com_escape(entrada,ativo,time.sleep)
+                        from huntingaitan.visao.season_pass import fechar_por_clique
+                        fechar_por_clique(entrada,ponto,ativo,time.sleep)
                     elif ponto:clicar(ponto)
                     time.sleep(.2);continue
                 acao=detector.saida(tela)
@@ -155,8 +155,8 @@ def entrar_dungeon(dados,control,emitir,limite=120,*,portal=None,dentro=dentro_m
                 if aviso and aviso['tipo'] in ['cte_elter','arena_elter','conversa_amigo','season_pass']:
                     ponto=reconfirmar_imagem(aviso,cap.capturar(),cap.area) if segundo_plano else reconfirmar(aviso)
                     if ponto and aviso['tipo']=='season_pass':
-                        from huntingaitan.visao.season_pass import fechar_com_escape
-                        fechar_com_escape(entrada,ativo,time.sleep)
+                        from huntingaitan.visao.season_pass import fechar_por_clique
+                        fechar_por_clique(entrada,ponto,ativo,time.sleep)
                     elif ponto:clicar(ponto)
                     time.sleep(.2);continue
                 acao=detector.entrada(tela,elite)
