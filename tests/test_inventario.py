@@ -3,6 +3,14 @@ from huntingaitan.leitura.inventario import ler_inventario,equipamento_candidato
 
 
 class LeitorTeste(unittest.TestCase):
+    def test_temporario_zero_zero_nao_exige_reparo_mas_arma_quebrada_sim(self):
+        from unittest.mock import patch
+        estado=dict(itens=[],equipados=[dict(id=29978,atual=0,maxima=0),dict(id=1008,atual=137,maxima=137)])
+        with patch('huntingaitan.leitura.inventario.equipamento_reparavel',return_value=True):
+            self.assertFalse(precisa_reparar(None,estado))
+            estado['equipados'][1]['atual']=0
+            self.assertTrue(precisa_reparar(None,estado))
+
     def criar(self):
         class Dados:
             base=0x400000
@@ -47,3 +55,35 @@ class LeitorTeste(unittest.TestCase):
         self.assertFalse(precisa_reparar(d,r))
         r['equipados'][0]=dict(id=1042,serial=999,atual=7,maxima=151,refino=7)
         self.assertTrue(precisa_reparar(d,r))
+
+    def test_leitura_de_bolsas_nao_depende_do_registro_vestido(self):
+        d=self.criar()
+        equipped=bytearray(120)
+        struct.pack_into('<HHI',equipped,0,1042,999,123)
+        d.mem[0x180014]=equipped
+        completo=ler_inventario(d)
+        self.assertEqual(completo['equipados'][0]['id'],1042)
+        del d.mem[0x180014]
+        result=ler_inventario(d,incluir_equipados=False)
+        self.assertEqual(result['itens'][20]['id'],1042)
+        self.assertEqual(result['ouro'],2**32+123)
+        self.assertEqual(result['equipados'],[])
+
+    def test_leitura_de_bolsas_ainda_rejeita_item_inconsistente(self):
+        d=self.criar()
+        d.mem[0x180130][402:404]=b'\0\0'
+        with self.assertRaisesRegex(RuntimeError,'Registro de inventario inconsistente'):
+            ler_inventario(d,incluir_equipados=False)
+
+    def test_registro_real_do_equipamento_swethc_preserva_id_durabilidade_e_refino(self):
+        from huntingaitan.leitura.inventario import registro
+        raw=bytes.fromhex('161a76482abb196031325e030308a4a4bd000000')
+        r=registro(raw,4,equipado=True)
+        self.assertEqual((r['id'],r['serial'],r['atual'],r['maxima'],r['refino']),
+                         (6678,1612299050,164,164,11))
+        with self.assertRaises(RuntimeError):registro(raw,4)
+
+    def test_id_invalido_vestido_nao_e_aceito(self):
+        from huntingaitan.leitura.inventario import registro
+        raw=struct.pack('<HHI',65535,65535,1)+bytes(12)
+        with self.assertRaises(RuntimeError):registro(raw,0,equipado=True)

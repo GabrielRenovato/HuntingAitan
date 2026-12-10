@@ -1,11 +1,13 @@
 import copy,json,re
 from pathlib import Path
 from huntingaitan.combate.reacoes import validar_reacoes
+from huntingaitan.rotas.renovacao_termes import BASES_CINZAS,MODOS_CINZAS,base_retomada
 
 DEFAULT={
- 'client_pid':0,'client_hwnd':0,'background_keys':False,
+ 'client_pid':0,'client_hwnd':0,'background_keys':False,'auto_revive':True,'alternate_paths':True,
+ 'renew_giovanni':False,'giovanni_inventory_key':'i','giovanni_safe_points':{mode:list(point) for mode,point in BASES_CINZAS.items()},
  'version':3,'data_source':'native','auto_base':True,'base':[2767,846],'radius':20,'no_damage_seconds':5,'patrol_mode':'base',
- 'mina_repeat':False,'mina_cycles':0,'jardim_repeat':True,'jardim_servico_npc':True,'jardim_cycles':0,'jardim_goal':'seridunn','auto_ui_scale':True,
+ 'mina_repeat':False,'mina_cycles':0,'mina_servico_npc':True,'jardim_repeat':True,'jardim_servico_npc':True,'jardim_cycles':0,'jardim_goal':'seridunn','jardim_difficulty':'dificil','auto_ui_scale':True,
  'cancel_normal':False,'combo_key_delay_ms':0,'combo_repeat_ms':0,'stationary_seconds':3,'unstuck_key':"'",'moving_target_key':'','attack_key':'1','action_gap':.7,
  'hp_percent':40,'mp_percent':40,'hp_keys':['8','',''],'mp_keys':['','',''],
  'heal_enabled':True,'heal_key':'7',
@@ -26,7 +28,14 @@ def validar(dados):
  p=copy.deepcopy(DEFAULT)
  if not isinstance(dados,dict):raise ValueError('Configuracao invalida')
  p.update({k:v for k,v in dados.items() if k in p})
+ if p['patrol_mode']=='leopold_ancioes':
+  p.update(target='qualquer',base=[679,2677],auto_base=False,radius=50,data_source='native',background_keys=True,renew_giovanni=False,mina_repeat=False)
+ if p['patrol_mode']=='termes_penza_leste':
+  p.update(target='penza',base=[2723,723],auto_base=False,radius=50,data_source='native',background_keys=True,mina_repeat=False)
+ if p['patrol_mode']=='termes_verit_misto':
+  p.update(target='verit',base=[2900,727],auto_base=False,radius=50,data_source='native',background_keys=True,mina_repeat=False)
  if p['jardim_goal'] not in ('seridunn','antes_shiraz'):raise ValueError('Objetivo do Jardim invalido')
+ if p['jardim_difficulty'] not in ('dificil','elite'):raise ValueError('Dificuldade do Jardim invalida')
  for k,limite in [('client_pid',0xffffffff),('client_hwnd',2**53-1)]:
   if isinstance(p[k],bool) or not isinstance(p[k],int) or not 0<=p[k]<=limite:raise ValueError('Cliente selecionado invalido: '+k)
  if bool(p['client_pid'])!=bool(p['client_hwnd']):raise ValueError('Selecione novamente o cliente na lista do painel')
@@ -34,6 +43,19 @@ def validar(dados):
  # Migra a pausa padrao antiga sem alterar intervalos personalizados.
  if int(dados.get('version',1))<3 and float(p['action_gap'])==1.4:p['action_gap']=.7
  p['version']=3
+ if not isinstance(p['auto_revive'],bool):raise ValueError('Reviver automático inválido')
+ if not isinstance(p['alternate_paths'],bool):raise ValueError('Alternância de caminhos inválida')
+ if not isinstance(p['renew_giovanni'],bool):raise ValueError('Renovacao Giovanni invalida')
+ p['giovanni_inventory_key']=tecla(p['giovanni_inventory_key'],False)
+ from huntingaitan.rotas.renovacao_termes import MODOS,MODOS_CINZAS,base_segura
+ if not isinstance(p['giovanni_safe_points'],dict):raise ValueError('Bases seguras inválidas')
+ p['giovanni_safe_points'].setdefault('cinzenta_buto_todos',list(BASES_CINZAS['cinzenta_buto_todos']))
+ for mode,point in p['giovanni_safe_points'].items():
+  if mode not in MODOS_CINZAS:raise ValueError('Base segura para circuito não suportado')
+  base_segura(dict(p,patrol_mode=mode))
+ if p['renew_giovanni'] and p['patrol_mode'] in MODOS_CINZAS:base_segura(p)
+ if p['renew_giovanni'] and (p['patrol_mode'] not in MODOS|{'jardim_aereo','mina_lenfer'} or not p['background_keys']):
+  raise ValueError('Renovacao Giovanni exige Penza, Verit, Croshu, Buto, Jardim ou Mina e segundo plano. Configure os pergaminhos na mochila 2.')
  for k,limite in [('combo_key_delay_ms',100),('combo_repeat_ms',2000)]:
   if isinstance(p[k],bool):raise ValueError(k+': valor invalido')
   p[k]=float(p[k])
@@ -48,7 +70,7 @@ def validar(dados):
  p['mina_cycles']=int(p['mina_cycles'])
  if isinstance(p['jardim_cycles'],bool) or not isinstance(p['jardim_cycles'],(int,float)) or not 0<=p['jardim_cycles']<=9999 or int(p['jardim_cycles'])!=p['jardim_cycles']:raise ValueError('Quantidade de trechos do Jardim invalida')
  p['jardim_cycles']=int(p['jardim_cycles'])
- for k in ['auto_base','minimize_on_start','extra_buffs_enabled','f3_enabled','buffs_enabled','cancel_normal','heal_enabled','mina_repeat','jardim_repeat','jardim_servico_npc','auto_ui_scale','background_keys']:
+ for k in ['auto_base','minimize_on_start','extra_buffs_enabled','f3_enabled','buffs_enabled','cancel_normal','heal_enabled','mina_repeat','mina_servico_npc','jardim_repeat','jardim_servico_npc','auto_ui_scale','background_keys']:
   if not isinstance(p[k],bool):raise ValueError('Opcao invalida: '+k)
  for k in ['hp_keys','mp_keys']:
   if len(p[k])!=3:raise ValueError('Sao necessarios tres slots')
@@ -68,7 +90,11 @@ def validar(dados):
  if len(set(preenchidos))!=len(preenchidos):raise ValueError('Os buffs preenchidos precisam de atalhos diferentes')
  if p['extra_buffs_enabled'] and set(p['buff_keys']) & set(p['extra_buff_keys']):raise ValueError('Os atalhos adicionais estao reservados; remova-os dos cinco buffs')
  if p['target'] not in ['qualquer','verit','penza','croshu','croshu_ungor','tet','buto','planta']:raise ValueError('Filtro de alvo invalido')
- if p['patrol_mode'] not in ['base','buto_trio','cinzenta_croshu_trio','cinzenta_croshu_sul','ungor_plantas','ungor_croshu','termes_penza','termes_verit','termes_verit_leste','mina_lenfer','jardim_aereo']:raise ValueError('Circuito invalido')
+ if p['patrol_mode'] not in ['base','leopold_ancioes','buto_trio','cinzenta_buto_todos','cinzenta_croshu_trio','cinzenta_croshu_sul','ungor_plantas','ungor_croshu','termes_penza','termes_penza_leste','termes_verit','termes_verit_leste','termes_verit_oeste','termes_verit_misto','mina_lenfer','jardim_aereo']:raise ValueError('Circuito invalido')
+ if p['patrol_mode']=='termes_verit_oeste':
+  p.update(target='verit',data_source='native',base=[2749,876],auto_base=False,radius=50,mina_repeat=False)
+ if p['patrol_mode']=='cinzenta_buto_todos':
+  p.update(target='buto',data_source='native',base=[2715,1287],auto_base=False,radius=50,mina_repeat=False)
  # O grupo observado corresponde aos slots 1, 6 e 7; o raio exclui os demais spawns cadastrados.
  if p['patrol_mode']=='buto_trio':p.update(target='buto',data_source='native',base=[2711,1292],auto_base=False,radius=30,mina_repeat=False)
  if p['patrol_mode']=='cinzenta_croshu_trio':p.update(target='croshu',data_source='native',base=[2882,1154],auto_base=False,radius=50,mina_repeat=False)
@@ -104,9 +130,11 @@ def validar(dados):
  p['reacoes']=validar_reacoes(p['reacoes'],reservadas=reservadas)
  if p['background_keys']:
   if not p['client_hwnd']:raise ValueError('Segundo plano: selecione o personagem na lista')
-  if p['patrol_mode']=='mina_lenfer':raise ValueError('Segundo plano ainda nao validado na Mina; use o modo normal nessa DG')
   ativas=list(reservadas)+([p['heal_key']] if p['heal_enabled'] else [])+[r['tecla'] for r in p['reacoes'] if r['ativa']]
   if any('+' in k for k in ativas if k):raise ValueError('Segundo plano: substitua atalhos com Ctrl/Alt/Shift por teclas simples')
+ # Uma base de outro modo não pode voltar a ser o destino após reconectar.
+ # Pontos válidos escolhidos pelo usuário continuam com prioridade.
+ if p['patrol_mode'] in MODOS:p['base']=list(base_retomada(p))
  return p
 
 def importar_nativo(caminho,atual=None):

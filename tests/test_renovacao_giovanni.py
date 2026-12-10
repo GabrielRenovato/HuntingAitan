@@ -1,7 +1,36 @@
 import unittest
-from huntingaitan.rotas.renovacao_giovanni import CompraGiovanni,pode_usar_cidade,opcao_favor,opcao_gratuita
+from huntingaitan.rotas.renovacao_giovanni import (
+    CompraGiovanni, RetiradaGiovanni, pode_usar_cidade, opcao_favor, opcao_gratuita,
+)
 
 class RenovacaoTeste(unittest.TestCase):
+    def test_retirada_exige_presenca_previa_e_ausencias_consecutivas(self):
+        retirada = RetiradaGiovanni()
+        self.assertFalse(any(retirada.observar_bencao(False) for _ in range(4)))
+        retirada.observar_bencao(True)
+        self.assertFalse(retirada.observar_bencao(False))
+        self.assertFalse(retirada.observar_bencao(None))
+        self.assertFalse(retirada.observar_bencao(False))
+        self.assertFalse(retirada.observar_bencao(False))
+        self.assertTrue(retirada.observar_bencao(False))
+        self.assertFalse(retirada.observar_bencao(True))
+
+    def test_pergaminho_so_uma_vez_na_base_confirmada_e_fora_de_combate(self):
+        retirada = RetiradaGiovanni()
+        for leitura in (True, False, False, False):
+            retirada.observar_bencao(leitura)
+        player = dict(position=(2682, 676), hp=100, hp_max=100)
+        estado = dict(em_termes=True, em_foco=True, caca_parada=True,
+                      em_combate=False, f5_confirmado=True)
+        for chave, invalido in dict(em_termes=False, em_foco=False, caca_parada=False,
+                                     em_combate=None, f5_confirmado=False).items():
+            with self.subTest(chave=chave):
+                self.assertFalse(retirada.autorizar_pergaminho(player, [], {}, **(estado | {chave: invalido})))
+        self.assertFalse(retirada.autorizar_pergaminho(player | {'position': (2577, 675)}, [], {}, **estado))
+        self.assertFalse(retirada.autorizar_pergaminho(player, None, {}, **estado))
+        self.assertTrue(retirada.autorizar_pergaminho(player, [], {}, **estado))
+        self.assertFalse(retirada.autorizar_pergaminho(player, [], {}, **estado))
+
     def test_gratuita_nao_confunde_com_favor_pago_e_exige_saldo_preservado(self):
         self.assertTrue(opcao_gratuita('Bendición de Giovanni'))
         self.assertFalse(opcao_gratuita('Favor de Giovanni [50000 Oro]'))

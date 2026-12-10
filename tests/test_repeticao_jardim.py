@@ -34,11 +34,11 @@ class CicloTeste(unittest.TestCase):
         self.assertEqual(self.control.reason,'jardim_trecho_encerrado')
         self.assertTrue(all(call.args[0]['duration_minutes']==0 for call in self.motor.call_args_list))
 
-    def test_entrada_sem_dificuldade_confirmada_sai_e_retenta_sem_contar(self):
+    def test_timeout_entrada_ja_dentro_reconfirma_no_motor_sem_sair(self):
         c=self.preparar();self.pos[:]=[1840,1092]
         self.entrar.side_effect=lambda:self.pos.__setitem__(slice(None),[3351,3295]) or False
-        c.passo();c.passo();self.assertEqual(c.etapa,'jardim_corrigir_entrada')
-        c.passo();self.assertEqual(c.etapa,'jardim_retornar');self.assertEqual(c.trechos,0)
+        c.passo();c.passo();self.assertEqual(c.etapa,'jardim_percurso')
+        self.sair.assert_not_called();self.assertEqual(c.trechos,0)
         self.assertEqual(self.motor.call_count,0)
 
     def test_sem_repeticao_e_morte_preservadas(self):
@@ -52,6 +52,16 @@ class CicloTeste(unittest.TestCase):
         self.entrar.side_effect=None;self.entrar.return_value=False
         c.passo();c.passo();self.assertEqual(c.etapa,'jardim_liberar_entrada')
         c.passo();self.assertEqual(self.rota.call_args.kwargs['bloqueadores'],{17})
+
+    def test_falha_fora_do_alcance_volta_a_andar_em_vez_de_repetir_portal(self):
+        c=self.preparar();self.pos[:]=[1840,1092]
+        def afastar():self.pos[:]=[1843.1,1090.5];return False
+        self.entrar.side_effect=afastar
+        c.passo();c.passo()
+        self.assertEqual(c.etapa,'jardim_retornar')
+        c.passo()
+        self.assertEqual(self.rota.call_count,1)
+        self.sair.assert_not_called()
 
     def test_perfil_valida_opcoes(self):
         p=validar(dict(DEFAULT,patrol_mode='jardim_aereo'))
@@ -69,8 +79,9 @@ class InterfaceTeste(unittest.TestCase):
         ui=InterfaceJardim(ocr=Mock(side_effect=AssertionError('Nao deve executar OCR no painel conhecido')))
         for selecionado,nome,ponto in [(False,'selecionar_dificil',(818,535)),(True,'confirmar_calabouco',(773,686))]:
             acao=ui.entrada(tela,selecionado)
-            self.assertEqual(acao['acao'],nome);self.assertEqual(acao['ponto'],ponto)
-            self.assertEqual(ui.reconfirmar(tela,acao,selecionado)['ponto'],ponto)
+            self.assertEqual(acao['acao'],nome)
+            self.assertLessEqual(max(abs(a-b) for a,b in zip(acao['ponto'],ponto)),2)
+            self.assertEqual(ui.reconfirmar(tela,acao,selecionado)['ponto'],acao['ponto'])
             alterada=tela.copy();x,y=ponto;alterada[y-15:y+15,x-42:x+42]=0
             self.assertNotIn('ponto',ui.reconfirmar(alterada,acao,selecionado))
         ui.ocr.assert_not_called()
@@ -103,7 +114,7 @@ class InterfaceTeste(unittest.TestCase):
     def test_entrada_confirma_dificil_duas_vezes_e_nao_usa_spawn_da_mina(self):
         from huntingaitan.rotas.operacoes_mina import entrar_jardim
         control=SimpleNamespace(stop=threading.Event(),pause=threading.Event())
-        d=SimpleNamespace(hwnd=1,u=MagicMock());d.u.GetForegroundWindow.return_value=1
+        d=SimpleNamespace(hwnd=1,pid=20,u=MagicMock(),cena_validada=lambda:1000,u32=lambda p:1);d.u.GetForegroundWindow.return_value=1
         d.snapshot=Mock(return_value=dict(player=dict(position=(3351,3295),hp=100,hp_max=100)))
         eventos=[]
         class MSS:

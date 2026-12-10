@@ -15,6 +15,18 @@ def emitir(d):
 def main():
     from huntingaitan.configuracao.perfil_hunt import DEFAULT,validar,importar_nativo
     modo=sys.argv[1]
+    if modo=='selftest-capture-isolated':
+        from huntingaitan.visao.captura_isolada import CapturaIsolada
+        result={}
+        def capture_probe():
+            try:
+                with CapturaIsolada(int(os.environ['AIKA_CLIENT_HWND']),int(os.environ['AIKA_CLIENT_PID'])) as capture:
+                    result['shape']=list(capture.capturar().shape)
+            except Exception as error:result['error']=str(error)
+        task=threading.Thread(target=capture_probe)
+        task.start();task.join(25)
+        emitir(dict(ok=not task.is_alive() and 'error' not in result,data=result))
+        return
     if modo=='watch':
         from huntingaitan.visao.vigiar_janelas import main as vigiar
         vigiar(emitir,sys.stdin);return
@@ -113,26 +125,78 @@ def main():
         try:
             for linha in sys.stdin:
                 d=json.loads(linha)
-                if d.get('command')=='stop':control.reason='botao_parar';control.stop.set()
+                if d.get('command')=='stop':control.user_stop_requested=True;control.reason='botao_parar';control.stop.set()
                 elif d.get('command')=='pause':control.pause.set();emitir(dict(event='status',state='paused',message='Pausado pelo painel.'))
                 elif d.get('command')=='resume':control.pause.clear()
         finally:
+            control.user_stop_requested=True
             if not control.stop.is_set():control.reason='canal_do_painel_fechado'
             emitir(dict(event='log',message='Canal de controle encerrado.',reason=getattr(control,'reason','desconhecido')))
             control.stop.set()
     threading.Thread(target=comandos,daemon=True).start()
     if perfil['data_source']=='native':
-        if perfil['patrol_mode']=='mina_lenfer' and perfil['mina_repeat']:
+        if perfil['patrol_mode']=='mina_lenfer' and (perfil['mina_repeat'] or perfil.get('mina_servico_npc',True)):
             from huntingaitan.rotas.ciclo_mina import main as executar
         elif perfil['patrol_mode']=='jardim_aereo':
             from huntingaitan.rotas.ciclo_jardim import main as executar
         else:
             from huntingaitan.combate.hunt_native import main as executar
-        executar(perfil,emitir,control)
+        def emitir_motor(evento):
+            from huntingaitan.rotas.recuperacao_morte import observar_contexto
+            observar_contexto(perfil,control,evento)
+            if perfil.get('auto_revive') and perfil.get('background_keys') and evento.get('event')=='finished' and evento.get('reason')=='personagem_sem_vida':
+                emitir(dict(event='cycle',state='reviver_aguardar',message='Morte detectada; iniciando recuperação no mesmo cliente.'))
+                return
+            if perfil.get('renew_giovanni') and evento.get('event')=='finished' and evento.get('reason')=='retirada_buff':
+                emitir(dict(event='cycle',state='giovanni_inicio',message='Área segura alcançada; iniciando renovação de 50.000.'))
+            else:emitir(evento)
+        def renovar_em_thread():
+            from huntingaitan.rotas.ciclo_giovanni import executar_ciclo
+            resultado={}
+            def renovar():
+                try:resultado['ok']=executar_ciclo(perfil,control,emitir)
+                except Exception as erro:resultado['erro']=erro
+            tarefa=threading.Thread(target=renovar,name='giovanni-'+str(perfil['client_pid']),daemon=False)
+            tarefa.start()
+            while tarefa.is_alive():tarefa.join(.1)
+            if 'erro' in resultado:raise resultado['erro']
+            return resultado.get('ok',False)
+        def rodada():
+            while not control.stop.is_set():
+                control.reason=None
+                if perfil.get('renew_giovanni') and perfil['patrol_mode'] not in ('jardim_aereo','mina_lenfer'):
+                    import math
+                    from huntingaitan.leitura.dados_internos import DadosInternos
+                    from huntingaitan.rotas.renovacao_giovanni import EFEITOS,RAIO_BASE_SEGURA,zona_cidade
+                    from huntingaitan.rotas.renovacao_termes import base_segura
+                    leitor=DadosInternos()
+                    try:
+                        atual=leitor.snapshot()['player'];efeitos=leitor.estados_controle()['active_skill_ids']
+                        iniciar_ciclo=atual['hp']>0 and (zona_cidade(atual['position']) or (math.dist(atual['position'],base_segura(perfil))<=RAIO_BASE_SEGURA and not EFEITOS.intersection(efeitos)))
+                    finally:leitor.close()
+                    if iniciar_ciclo:
+                        if not renovar_em_thread() or control.stop.is_set():break
+                executar(perfil,emitir_motor,control)
+                if not perfil.get('renew_giovanni') or getattr(control,'reason',None)!='retirada_buff':break
+                if not renovar_em_thread() or control.stop.is_set():break
+                emitir(dict(event='status',state='initializing',message='Bênção e retorno confirmados; reiniciando a caça neste cliente.'))
+        from huntingaitan.rotas.recuperacao_morte import executar_recuperavel
+        if os.environ.pop('AIKA_RESUME_REVIVE','')=='1':
+            from huntingaitan.rotas.recuperacao_morte import recuperar_em_thread
+            if not recuperar_em_thread(perfil,control,emitir,retomar_vivo=True):
+                return
+        executar_recuperavel(perfil,control,emitir,rodada)
+
     else:
         raise RuntimeError('Esta distribuicao oferece apenas o motor por dados internos.')
 
 if __name__=='__main__':
+    if len(sys.argv)==4 and sys.argv[1]=='--capture-worker':
+        from huntingaitan.visao.captura_isolada import executar_worker
+        executar_worker(int(sys.argv[2]),int(sys.argv[3]))
+        sys.exit(0)
+    import multiprocessing
+    multiprocessing.freeze_support()
     try:main()
     except Exception as e:
         emitir(dict(event='error',ok=False,message=str(e)))

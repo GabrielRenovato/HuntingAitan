@@ -7,10 +7,13 @@ def alvo(hp=100,pos=(1,0)):
     return dict(id=8000,ref=1,name='Verit Mutante',template_id=1378,hp=hp,hp_max=100,hostile=True,height=0,position=pos)
 
 class NormalTeste(unittest.TestCase):
-    def test_movimento_do_mob_bloqueia_novo_ataque_ate_estabilizar(self):
+    def test_movimento_do_mob_nao_bloqueia_ataque_apos_confirmar_alvo(self):
         n=NormalTemplaria();n.observar(alvo(),0)
         self.assertFalse(n.permitir(.1));self.assertTrue(n.permitir(.2))
-        n.observar(alvo(pos=(1.3,0)),.3);self.assertFalse(n.permitir(.6));self.assertTrue(n.permitir(.71))
+        n.observar(alvo(pos=(1.3,0)),.3);self.assertTrue(n.permitir(.6))
+        for i in range(1,20):
+            n.observar(alvo(pos=(1.+i*.15,0)),i*.1+.3)
+            self.assertTrue(n.permitir(i*.1+.3))
 
     def test_dano_e_animacao_em_andamento_impedem_repetir_normal(self):
         n=NormalTemplaria();n.observar(alvo(),0);n.solicitado(.2)

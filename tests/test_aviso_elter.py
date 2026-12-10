@@ -25,4 +25,11 @@ class TesteElter(unittest.TestCase):
     def test_tela_sem_convite_nao_clica(self):
         self.assertIsNone(self.d.localizar(np.zeros((1080,1920,3),np.uint8)))
 
+    def test_convite_sobre_efeito_de_fogo_clica_apenas_cancelar(self):
+        im=cv2.imread(str(Path(__file__).parent/'fixtures'/'fixture_elter_fogo.png'))
+        x,y=self.d.localizar(im)
+        self.assertTrue(223<x<310 and 241<y<270)
+        im[240:273,220:312]=0
+        self.assertIsNone(self.d.localizar(im))
+
 if __name__=='__main__':unittest.main()

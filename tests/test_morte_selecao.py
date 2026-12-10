@@ -64,7 +64,9 @@ class MorteSelecaoTeste(unittest.TestCase):
             if e.get('message')=='Mob abatido; procurando o proximo.':controle.stop.set()
         u=MagicMock();u.GetForegroundWindow.return_value=1;u.GetWindowTextW.side_effect=lambda hwnd,buf,n:setattr(buf,'value','AikaClient')
         entrada=SimpleNamespace(PAUSE=0,keyDown=down,keyUp=up)
-        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread'),patch.object(h.time,'monotonic',lambda:t[0]),patch.object(h.time,'sleep',dormir):h.main(p,emitir,controle)
+        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread') as tarefa,patch.object(h.time,'monotonic',lambda:t[0]),patch.object(h.time,'sleep',dormir):
+            tarefa.return_value.is_alive.return_value=False
+            h.main(p,emitir,controle)
         self.assertEqual(hp_mob[0],0)
         self.assertEqual([e['atalho'] for e in eventos if e.get('message')=='Atalho de buff enviado.'],['ctrl+1','ctrl+2','ctrl+3','ctrl+4','ctrl+5'])
         self.assertGreater(teclas.index('tab'),max(i for i,k in enumerate(teclas) if k=='ctrl'))

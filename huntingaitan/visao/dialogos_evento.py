@@ -39,7 +39,7 @@ class DetectorEventos:
             tpl=cv2.resize(cancelar,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)
             if pequeno.shape[0]<tpl.shape[0] or pequeno.shape[1]<tpl.shape[1]:continue
             scores=cv2.matchTemplate(pequeno,tpl,cv2.TM_CCOEFF_NORMED)
-            scores=np.nan_to_num(scores,nan=-1)
+            scores=np.nan_to_num(scores,copy=False,nan=-1)
             for _ in range(3):
                 _,score,_,(cx,cy)=cv2.minMaxLoc(scores)
                 if score<.67:break
@@ -47,13 +47,13 @@ class DetectorEventos:
                 x0,y0=max(0,cx*2-5),max(0,cy*2-5)
                 roi=g[y0:min(g.shape[0],cy*2+cancelar.shape[0]+6),x0:min(g.shape[1],cx*2+cancelar.shape[1]+6)]
                 if roi.shape[0]<cancelar.shape[0] or roi.shape[1]<cancelar.shape[1]:continue
-                _,preciso,_,(dx,dy)=cv2.minMaxLoc(np.nan_to_num(cv2.matchTemplate(roi,cancelar,cv2.TM_CCOEFF_NORMED),nan=-1))
+                _,preciso,_,(dx,dy)=cv2.minMaxLoc(np.nan_to_num(cv2.matchTemplate(roi,cancelar,cv2.TM_CCOEFF_NORMED),copy=False,nan=-1))
                 if preciso<.89:continue
                 x,y=x0+dx,y0+dy
                 esquerda,topo=max(0,x-round(190*escala)),max(0,y-round(12*escala))
                 r=g[topo:min(g.shape[0],y+confirmar.shape[0]+round(12*escala)),esquerda:max(0,x-round(10*escala))]
                 if r.shape[0]<confirmar.shape[0] or r.shape[1]<confirmar.shape[1]:continue
-                _,score,_,(bx,by)=cv2.minMaxLoc(np.nan_to_num(cv2.matchTemplate(r,confirmar,cv2.TM_CCOEFF_NORMED),nan=-1))
+                _,score,_,(bx,by)=cv2.minMaxLoc(np.nan_to_num(cv2.matchTemplate(r,confirmar,cv2.TM_CCOEFF_NORMED),copy=False,nan=-1))
                 # O redimensionamento do HUD desloca bordas em subpixels.
                 # Cancelar permanece mais estrito e o texto e validado por OCR.
                 if score<.80:continue

@@ -61,9 +61,9 @@ class CircuitoVeritTeste(unittest.TestCase):
                 conferir_verit(td);p.write_bytes(b'mudou')
                 with self.assertRaises(RuntimeError):conferir_verit(td)
 
-    def motor(self,bloqueado=False):
+    def motor(self,bloqueado=False,modo='termes_verit'):
         import huntingaitan.combate.hunt_native as h
-        p=copy.deepcopy(DEFAULT);p.update(patrol_mode='termes_verit',radius=50,buffs_enabled=False,heal_enabled=False,minimize_on_start=False,hp_keys=['','',''])
+        p=copy.deepcopy(DEFAULT);p.update(patrol_mode=modo,radius=50,buffs_enabled=False,heal_enabled=False,minimize_on_start=False,hp_keys=['','',''])
         for s in p['skills']:s['enabled']=False
         c=SimpleNamespace(stop=threading.Event(),pause=threading.Event());tempo=[0.];pos=[(2748.5,833.5)];hp=[100];selecionado=[False];eventos=[];navs=[];inputs=[]
         def mob():return dict(ref=1,id=4093,name='Verit Mutante',position=(2779.5,844.5),height=0,hp=hp[0],hp_max=100,hostile=True)
@@ -91,7 +91,7 @@ class CircuitoVeritTeste(unittest.TestCase):
             if tempo[0]>30:c.stop.set()
         u=MagicMock();u.GetForegroundWindow.return_value=1;u.GetWindowTextW.side_effect=lambda hwnd,buf,n:setattr(buf,'value','AikaClient')
         entrada=SimpleNamespace(PAUSE=0,keyDown=down,keyUp=lambda k:None)
-        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Nav),patch.object(h,'conferir_verit'),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread'),patch.object(h.time,'monotonic',lambda:tempo[0]),patch.object(h.time,'sleep',dormir):h.main(p,eventos.append,c)
+        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Nav),patch.object(h,'conferir_verit'),patch.object(h,'conferir_oeste'),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread',return_value=SimpleNamespace(start=lambda:None,join=lambda *a,**kw:None,is_alive=lambda:False)),patch.object(h.time,'monotonic',lambda:tempo[0]),patch.object(h.time,'sleep',dormir):h.main(p,eventos.append,c)
         return eventos,navs,inputs,hp[0]
 
     def test_motor_percorre_mata_verit_e_retoma_com_alvo_mantido(self):

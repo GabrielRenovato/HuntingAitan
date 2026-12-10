@@ -60,11 +60,11 @@ def salvar_diagnostico_dificuldade(tela,leituras,arquivo=None,etapa='leitura_con
     arquivo.with_suffix('.json').write_text(json.dumps(dict(etapa=etapa,leituras=leituras,recorte=[w-largura,0,w,altura]),ensure_ascii=False,indent=2),encoding='utf-8')
     return str(arquivo.with_suffix('.png'))
 
-def conferir_dificil(auto_escala=True,emitir=None,ativo=None,parar=None,janela=None):
+def conferir_dificil(auto_escala=True,emitir=None,ativo=None,parar=None,janela=None,dificuldade='dificil'):
     import mss
     from huntingaitan.visao.captura_aika import CapturaAika
     from huntingaitan.rotas.interface_mina import VerificadorElite
-    verificador=VerificadorElite(dificuldade='dificil',auto_escala=auto_escala)
+    verificador=VerificadorElite(dificuldade=dificuldade,auto_escala=auto_escala)
     from types import SimpleNamespace
     from huntingaitan.visao.captura_interface import captura_interface
     dados=SimpleNamespace(hwnd=janela[0],pid=janela[1]) if janela else None
@@ -100,29 +100,16 @@ def conferir_dificil(auto_escala=True,emitir=None,ativo=None,parar=None,janela=N
             if emitir:emitir(dict(event='log',message='Reconfirmando indicador da dificuldade do Jardim.',leitura_interface=verificador.diagnostico,tentativa=len(leituras)))
         registrar('nao_confirmado')
         if emitir:emitir(dict(event='log',message='Indicador do Jardim nao confirmado; recorte salvo nos diagnosticos.' if arquivo else 'Indicador do Jardim nao confirmado.',arquivo=arquivo,leituras=leituras))
-        raise RuntimeError('Jardim: dificuldade Dificil nao confirmada ('+verificador.resumo()+'). '+('Use Comportamento > Escala da interface > Abrir diagnosticos para enviar o recorte.' if arquivo else ''))
+        raise RuntimeError('Jardim: dificuldade '+('Elite' if dificuldade=='elite' else 'Dificil')+' nao confirmada ('+verificador.resumo()+'). '+('Use Comportamento > Escala da interface > Abrir diagnosticos para enviar o recorte.' if arquivo else ''))
 
 class JardimAereo(MinaLenfer):
     chefe='seridunn'
     obter_plano=staticmethod(plano_jardim)
     contem=staticmethod(dentro_jardim)
 
-    def __init__(self,pos):
-        super().__init__(pos)
-        from huntingaitan.rotas.recuperacao_jardim import RecuperacaoJardim
-        self.recuperacao=RecuperacaoJardim(pos)
-
     def aplicar_grade(self,grade,pos):
         if hasattr(self,'geometria'):grade=self.geometria.aplicar(grade,saida=pos)
         return self.recuperacao.aplicar(grade,pos)
-
-    def adotar_rota(self,grade,rota,pos):
-        self.grade=grade;self.rota_planejada=rota;self.trechos[0]['caminho']=rota
-        self.indice=0;self.antecipacao=2.5;self.replanejado_em=tuple(pos);self.revisao+=1
-        self.custo_origem=None
-
-    def observar_navegacao(self,pos,agora,plano):
-        return self.recuperacao.observar(self,pos,agora,plano)
 
     def replanejar_passagem(self,pos):
         # A recuperacao possui os bloqueios e ja replaneja usando-os. O

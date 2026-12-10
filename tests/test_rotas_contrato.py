@@ -19,10 +19,20 @@ class ContratoRotasTest(unittest.TestCase):
         self.assertIs(MinaLenfer.contem,dentro_mina)
         self.assertIs(JardimAereo.contem,dentro_jardim)
 
+    def test_circuito_penza_aceita_notificacoes_do_motor(self):
+        circuito = CircuitoTermes.__new__(CircuitoTermes)
+        posicao = (2584, 587)
+        mob = {'position': posicao}
+
+        self.assertEqual(tuple(circuito.observar([mob], posicao, 1.0)), ())
+        self.assertIsNone(circuito.abate(mob, posicao, 2.0))
+
     def test_padroes_neutros_nao_mudam_comportamento(self):
         r=Rota()
         self.assertIsNone(r.conferir('x'))
         self.assertIsNone(r.pausar(1.))
+        self.assertEqual(tuple(r.observar([], (0, 0), 0.)), ())
+        self.assertIsNone(r.abate({}, (0, 0), 0.))
         self.assertIsNone(r.combate_ativo())
         mobs=[1,2]
         self.assertIs(r.filtrar_mobs(mobs,(0,0),3),mobs)

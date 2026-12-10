@@ -98,7 +98,9 @@ class ConfirmacaoReacaoTest(unittest.TestCase):
             t[0]+=max(.001,dt)
             if t[0]>10:c.stop.set()
         u=MagicMock();u.GetForegroundWindow.return_value=1
-        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=SimpleNamespace(PAUSE=0,keyDown=down,keyUp=lambda k:None)),patch.object(h,'DadosInternos',Dados),patch.object(h.threading,'Thread'),patch.object(h.ctypes.windll,'user32',u),patch.object(h.time,'monotonic',lambda:t[0]),patch.object(h.time,'sleep',dormir):h.main(p,eventos.append,c)
+        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=SimpleNamespace(PAUSE=0,keyDown=down,keyUp=lambda k:None)),patch.object(h,'DadosInternos',Dados),patch.object(h.threading,'Thread') as threads,patch.object(h.ctypes.windll,'user32',u),patch.object(h.time,'monotonic',lambda:t[0]),patch.object(h.time,'sleep',dormir):
+            threads.return_value.is_alive.return_value=False
+            h.main(p,eventos.append,c)
         self.assertIsNotNone(inicio[0]);self.assertEqual(teclas[0][1],'f2')
         posteriores=[s for s,k in teclas if k!='f2'];self.assertTrue(posteriores)
         self.assertTrue(all(s>=inicio[0]+2.9 for s in posteriores),teclas)

@@ -33,10 +33,12 @@ class LimpezaTeste(unittest.TestCase):
         self.assertEqual(self.t.limpeza_ids,{1,2,3})
         self.assertFalse(self.t.permite_limpeza(lista[3],(0,0),self.player))
 
-    def test_dupla_nao_dispara_e_npc_nao_conta(self):
+    def test_dupla_dispara_defesa_mas_npc_nao_conta(self):
         npc=mob(3);npc['hostile']=False
-        self.assertIsNone(self.t.atualizar_limpeza([mob(1),mob(2),npc],(0,0),self.player,0))
+        self.assertIsNone(self.t.atualizar_limpeza([mob(1),npc],(0,0),self.player,0))
         self.assertIsNone(self.t.limpeza_centro)
+        self.assertEqual(self.t.atualizar_limpeza([mob(1),mob(2),npc],(0,0),self.player,1),'iniciada')
+        self.assertEqual(self.t.limpeza_ids,{1,2})
 
     def test_mantem_limpeza_do_ultimo_hostil_sem_exigir_tres_novamente(self):
         lista=[mob(1),mob(2,x=2),mob(3,x=3)]
@@ -71,3 +73,17 @@ class LimpezaTeste(unittest.TestCase):
         nav=SimpleNamespace(grade=g,grade_em=0)
         r=self.t.ordenar(None,nav,(10.5,10.5),[mob(1,x=22,y=10,template=1378)],0,lambda p:True)
         self.assertEqual([m['id'] for m in r],[1])
+
+
+class LimpezaSemDanoTeste(unittest.TestCase):
+    def test_tres_alvos_sem_morrer_nao_prendem_circuito_por_quarenta_minutos(self):
+        t=CacaTemplaria();player={'height':0};lista=[mob(1),mob(2,x=2),mob(3,x=3)]
+        self.assertEqual(t.atualizar_limpeza(lista,(0,0),player,100),'iniciada')
+        self.assertIsNone(t.atualizar_limpeza(lista,(0,0),player,129))
+        self.assertEqual(t.atualizar_limpeza(lista,(0,0),player,130),'expirada por tempo; retomando circuito')
+        self.assertIsNone(t.limpeza_centro)
+        self.assertFalse(t.limpeza_ids)
+        self.assertFalse(t.permite_limpeza(lista[0],(0,0),player))
+        self.assertIsNone(t.atualizar_limpeza(lista,(0,0),player,131))
+        self.assertIsNone(t.atualizar_limpeza(lista,(0,0),player,189))
+        self.assertEqual(t.atualizar_limpeza(lista,(0,0),player,190),'iniciada')

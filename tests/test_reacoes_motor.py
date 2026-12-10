@@ -54,10 +54,14 @@ class RemediarA40PorCentoTest(unittest.TestCase):
         t=self.rodar(30,2000,None,dict(REMEDIAR,tecla='ctrl+3'))
         self.assertIn('ctrl',[k for _,_,k in t['teclas']]);self.assertGreaterEqual(len(teclas(t,'3')),1)
 
-    def test_substitui_a_cura_antiga_da_tecla_unica(self):
-        # heal_key padrao e '7': com reacao de cura configurada ela nao deve ser usada.
+    def test_cura_em_outra_tecla_preserva_emergencia_habilitada(self):
         t=self.rodar(20)
+        self.assertGreaterEqual(len(teclas(t,'7')),1)
+
+    def test_reacao_na_mesma_tecla_assume_seu_limite_personalizado(self):
+        t=reproduzir(sessao(30),perfil(REMEDIAR,heal_key='f2'),limite_segundos=6)
         self.assertEqual(teclas(t,'7'),[])
+        self.assertGreaterEqual(len(teclas(t,'f2')),1)
 
     def test_sem_reacoes_a_cura_antiga_continua(self):
         t=reproduzir(sessao(30),perfil(),limite_segundos=6)
@@ -96,8 +100,8 @@ class CombateTest(unittest.TestCase):
 
     def test_cura_continua_acima_do_ataque_em_combate(self):
         t=self.rodar([mob(1,12.),mob(2,13.)],self.EMISSAO,REMEDIAR,hp=30,segundos=4)
-        primeiras=[k for _,tipo,k in t['teclas'] if tipo=='down' and k in ('f2','4')]
-        self.assertEqual(primeiras[0],'f2')
+        primeiras=[k for _,tipo,k in t['teclas'] if tipo=='down' and k in ('7','f2','4')]
+        self.assertIn(primeiras[0],('7','f2'))
 
     def test_reacoes_ofensivas_respeitam_intervalo_e_intercalam_normal(self):
         regras=[dict(nome=f'ataque{k}',tecla=str(k),tipo='ataque',intervalo_s=.5,alcance_m=3) for k in (2,3,4)]

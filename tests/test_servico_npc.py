@@ -1,7 +1,7 @@
 import unittest,threading
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock,patch
 from huntingaitan.rotas.servico_npc import TransacaoNPC,avaliar_equipamento,inteiro_moeda,RotaLuis,durabilidade,nome_corresponde,normalizar
 from huntingaitan.rotas.ciclo_jardim import CicloJardim
 from huntingaitan.configuracao.perfil_hunt import DEFAULT
@@ -9,6 +9,13 @@ from huntingaitan.configuracao.perfil_hunt import DEFAULT
 DESC=['Espada de Termes','Classe: Guerreiro','Durabilidade: 8/151']
 
 class TransacaoTeste(unittest.TestCase):
+    def test_servico_jardim_usa_modo_nativo_sem_npcs_da_mina(self):
+        from huntingaitan.rotas.servico_npc import executar_servico
+        dados=object();control=object();emitir=Mock()
+        with patch('huntingaitan.rotas.operacoes_npc.reparar_e_vender',return_value=True) as atender:
+            self.assertTrue(executar_servico(dados,control,emitir))
+        atender.assert_called_once_with(dados,control,emitir,equipamentos_por_memoria=True)
+
     def test_nome_com_uma_letra_perdida_exige_destino_sem_ambiguidade(self):
         alvo='Globo terraqueo Tijia'
         self.assertTrue(nome_corresponde('Globo terraqueo Tiia',alvo,[alvo,'Espada de Termes']))

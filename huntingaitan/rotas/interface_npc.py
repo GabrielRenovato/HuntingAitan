@@ -11,6 +11,14 @@ class InterfaceNPC(InterfaceMina):
         for n in ('reparar_todo','pergunta_reparo','pergunta_venda','inventario','comercio','tienda','classe','nome'):
             self.tpl['npc_'+n]=cv2.imread(str(DADOS/f'tpl_npc_{n}.png'),0)
             if self.tpl['npc_'+n] is None:raise RuntimeError('Modelo do NPC ausente: '+n)
+        self.menu_atual={n:cv2.imread(str(DADOS/f'tpl_npc_menu_{n}_atual.png'),0) for n in ('reparar','tienda')}
+        for nome in ('compra','reparar_mina'):
+            self.tpl['npc_menu_'+nome]=cv2.imread(str(DADOS/f'tpl_npc_menu_{nome}.png'),0)
+        self.confirmar_atual=cv2.imread(str(DADOS/'tpl_npc_confirmar_atual.png'),0)
+        self.tpl['npc_dialogo_atual']=cv2.imread(str(DADOS/'tpl_npc_dialogo_atual.png'),0)
+        self.tpl['npc_menu_cerrar']=cv2.imread(str(DADOS/'tpl_jardim_menu_cerrar.png'),0)
+        for nome in ('inventario','comercio'):
+            self.tpl['npc_'+nome+'_atual']=cv2.imread(str(DADOS/f'tpl_npc_{nome}_atual.png'),0)
 
     def achar_npc(self,tela,nome,limiar=.90):
         anterior=self._localizados.get(nome)
@@ -25,12 +33,13 @@ class InterfaceNPC(InterfaceMina):
 
     def ler(self,tela,roi=None):
         if self.ocr is None:
-            from rapidocr_onnxruntime import RapidOCR
-            self.ocr=RapidOCR(intra_op_num_threads=1,inter_op_num_threads=1,use_cls=False)
+            from huntingaitan.rotas.texto_npc_rapido import motor
+            self.ocr=motor()
         h,w=tela.shape[:2];x0,y0,x1,y1=map(round,roi or (0,0,w,h));x0,y0=max(0,x0),max(0,y0);x1,y1=min(w,x1),min(h,y1)
         if x1<=x0 or y1<=y0:return []
         fator=max(1.,min(2.,1100/max(x1-x0,y1-y0)))
-        linhas,_=self.ocr(cv2.resize(tela[y0:y1,x0:x1],None,fx=fator,fy=fator))
+        from huntingaitan.rotas.texto_npc_rapido import LOCK
+        with LOCK:linhas,_=self.ocr(cv2.resize(tela[y0:y1,x0:x1],None,fx=fator,fy=fator))
         saida=[]
         for caixa,texto,score in linhas or []:
             c=np.asarray(caixa,dtype=float)/fator
@@ -39,11 +48,25 @@ class InterfaceNPC(InterfaceMina):
         return saida
 
     def dialogo(self,tela,tipo):
+        resultado=self._dialogo_modelo(tela,tipo)
+        if resultado is None and tipo=='reparo' and getattr(self,'_titulo_reparo',False):return self.dialogo_reparo_texto(tela)
+        return resultado
+
+    def _dialogo_modelo(self,tela,tipo):
         q=self.achar_npc(tela,'npc_pergunta_'+tipo,limiar=.90)
+        if tipo=='reparo':self._titulo_reparo=bool(q)
         if not q:return None
         x,y=q['ponto'];s=q['escala'];roi=(x-180*s,y-12*s,x+180*s,y+115*s)
         confirmar=self.achar(tela,'confirmar',roi,.88)
-        textos=self.ler(tela,roi)
+        if not confirmar and self.confirmar_atual is not None:
+            self.tpl['npc_confirmar_atual']=self.confirmar_atual
+            confirmar=self.achar(tela,'npc_confirmar_atual',roi,.9)
+        from huntingaitan.rotas.texto_npc_rapido import dialogo as ler_dialogo
+        textos=ler_dialogo(tela,x,y,s,tipo,self.ocr)
+        if textos is None:textos=self.ler(tela,roi)
+        if not confirmar:
+            botoes=[t for t in textos if t['nome'] in ('confirmar','confimar')]
+            if len(botoes)==1:confirmar=dict(ponto=botoes[0]['ponto'])
         cancelar=next((t for t in textos if t['nome'] in ('cancelar','cancel')),None)
         if not confirmar or not cancelar:return None
         r=dict(tipo=tipo,confirmar=confirmar['ponto'],cancelar=cancelar['ponto'])
@@ -63,6 +86,42 @@ class InterfaceNPC(InterfaceMina):
         assinatura=cv2.cvtColor(tela[y0:y1,x0:x1],cv2.COLOR_BGR2GRAY)>100
         return dict(r,nome=nomes[0],preco=precos[0],conferencia=(rect,assinatura))
 
+    def dialogo_reparo_texto(self,tela):
+        """Alternativa para o painel de reparo cujo título não bate com o modelo."""
+        h,w=tela.shape[:2]
+        linhas=self.ler(tela,(w*.2,h*.1,w*.8,h*.65))
+        titulos=[t for t in linhas if t['nome']=='reparartodososequipamentos']
+        if len(titulos)!=1:return None
+        titulo=titulos[0];x,y=titulo['ponto']
+        altura=max(8,titulo['caixa'][3]-titulo['caixa'][1])
+        perto=[t for t in linhas if abs(t['ponto'][0]-x)<18*altura and y<t['ponto'][1]<11*altura+y]
+        custos=[t for t in perto if t['nome']=='custodereparo']
+        confirmar=[t for t in perto if t['nome'] in ('confirmar','confimar')]
+        cancelar=[t for t in perto if t['nome']=='cancelar']
+        if len(custos)!=1 or len(confirmar)!=1 or len(cancelar)!=1:return None
+        fim=min(confirmar[0]['ponto'][1],cancelar[0]['ponto'][1])
+        inicio=custos[0]['caixa'][3]
+        numeros=self.ler(tela,(x-3.5*altura,inicio,x+3.5*altura,fim-altura))
+        valores=[inteiro_moeda(t['texto']) for t in numeros]
+        valores=[v for v in valores if v is not None]
+        if len(valores)!=1 or abs(confirmar[0]['ponto'][1]-cancelar[0]['ponto'][1])>altura:return None
+        return dict(tipo='reparo',custo=valores[0],confirmar=confirmar[0]['ponto'],cancelar=cancelar[0]['ponto'])
+
+    def cancelar_venda_pendente(self,tela):
+        """Localiza Cancelar da pergunta conhecida mesmo sem ler nome/preço."""
+        q=self.achar_npc(tela,'npc_pergunta_venda',limiar=.90)
+        if not q:return None
+        x,y=q['ponto'];s=q['escala']
+        from huntingaitan.rotas.texto_npc_rapido import faixa
+        rapido=faixa(tela,(x,y+65*s,x+170*s,y+95*s),'branco',self.ocr)
+        if rapido and rapido['nome'] in ('cancelar','cancel'):return rapido['ponto']
+        textos=self.ler(tela,(x-180*s,y-12*s,x+180*s,y+115*s))
+        cancelar=[t for t in textos if t['nome'] in ('cancelar','cancel')]
+        return cancelar[0]['ponto'] if len(cancelar)==1 else None
+
+    def pergunta_venda_presente(self,tela):
+        return self.achar_npc(tela,'npc_pergunta_venda',limiar=.90) is not None
+
     def confirmacao_estavel(self,tela,venda):
         rect,antes=venda['conferencia'];x0,y0,x1,y1=rect
         depois=cv2.cvtColor(tela[y0:y1,x0:x1],cv2.COLOR_BGR2GRAY)>100
@@ -70,8 +129,12 @@ class InterfaceNPC(InterfaceMina):
 
     def loja(self,tela,ler_saldo=True):
         inv=self.achar_npc(tela,'npc_inventario',limiar=.91)
+        if not inv and self.tpl.get('npc_inventario_atual') is not None:
+            inv=self.achar_npc(tela,'npc_inventario_atual',limiar=.94)
         if not inv:return None
         com=self.achar_npc(tela,'npc_comercio',limiar=.91)
+        if not com and self.tpl.get('npc_comercio_atual') is not None:
+            com=self.achar_npc(tela,'npc_comercio_atual',limiar=.94)
         if not com:return None
         x,y=inv['ponto'];s=inv['escala']
         moedas=[None]
@@ -93,22 +156,107 @@ class InterfaceNPC(InterfaceMina):
                     slots=[(round(x+(-124+46*c)*s),round(y+(70+47*r)*s)) for r in range(4) for c in range(5)],paginas=paginas)
 
     def menu(self,tela,opcao,texto=True):
+        cache=getattr(self,'_menu_texto',{}).get(opcao)
+        if cache and cache['shape']==tela.shape:
+            iguais=True
+            for (x0,y0,x1,y1),antes in cache['provas']:
+                atual=cv2.cvtColor(tela[y0:y1,x0:x1],cv2.COLOR_BGR2GRAY)>210
+                if atual.shape!=antes.shape or not np.array_equal(atual,antes):iguais=False;break
+            if iguais:return cache['ponto']
+        # Rótulos atuais capturados no cliente: procurar os dois controles
+        # juntos evita OCR e não confunde uma frase solta do chat com menu.
+        h,w=tela.shape[:2];roi_menu=(w*.15,h*.6,w*.85,h)
+        nome='npc_menu_compra' if opcao=='loja' else 'npc_menu_reparar_mina'
+        if self.tpl.get(nome) is not None:
+            p=self.achar(tela,nome,roi_menu,.94,binario='branco')
+            if p:
+                fechar=self.achar(tela,'npc_menu_cerrar',roi_menu,.93,binario='branco')
+                if fechar and abs(fechar['ponto'][0]-p['ponto'][0])<40*p['escala'] and 0<fechar['ponto'][1]-p['ponto'][1]<100*p['escala']:
+                    return p['ponto']
+        # Texto branco isolado do fundo animado e do realce do menu.
+        h,w=tela.shape[:2];x0,x1=round(w*.3),round(w*.7);y0=round(h*.68)
+        g=cv2.cvtColor(tela[y0:,x0:x1],cv2.COLOR_BGR2GRAY)
+        g=(g>210).astype(np.uint8)*255
+        pontos={}
+        for nome,t in getattr(self,'menu_atual',{}).items():
+            if t is None or g.shape[0]<t.shape[0] or g.shape[1]<t.shape[1]:continue
+            _,score,_,(x,y)=cv2.minMaxLoc(cv2.matchTemplate(g,t,cv2.TM_CCOEFF_NORMED))
+            if score>=.9:pontos[nome]=(x0+x+t.shape[1]//2,y0+y+t.shape[0]//2)
+        if len(pontos)==2:
+            return pontos['reparar' if opcao=='reparar' else 'tienda']
         b=self.achar_npc(tela,'npc_reparar_todo' if opcao=='reparar' else 'npc_tienda',limiar=.91)
         if b:return b['ponto']
         if not texto:return None
-        nomes={'tienda','loja','store','shop'} if opcao=='loja' else {'reparartodo','reparartodos','repairall'}
-        return next((t['ponto'] for t in self.ler(tela) if t['nome'] in nomes),None)
+        # Sem a moldura da conversa e sem rótulo conhecido não há menu para
+        # ler. Evita iniciar OCR sobre a paisagem antes de abrir o vendedor.
+        npc_mina=normalizar(getattr(self,'nome_npc','Luis Mandez')) in ('danillsalenko','annalynneklein')
+        if not npc_mina and not pontos and self.tpl.get('npc_dialogo_atual') is not None:
+            if not self.achar_npc(tela,'npc_dialogo_atual',limiar=.93):return None
+        nomes={'tienda','loja','store','shop','compradearticulos'} if opcao=='loja' else {'reparartodo','reparartodos','repairall'}
+        # O menu do vendedor fica na parte inferior. Ler o jogo inteiro
+        # quando ele está fechado atrasava a própria interação com o NPC.
+        # Modelos antigos continuam procurando na tela toda antes do OCR.
+        roi=(w*.15,h*.60,w*.85,h)
+        if npc_mina:
+            fechar=self.achar(tela,'npc_menu_cerrar',roi,.93,binario='branco')
+            if not fechar and texto=='existente':return None
+            if not fechar and not self.achar_npc(tela,'npc_dialogo_atual',limiar=.93):return None
+            if fechar:
+                x,y=fechar['ponto'];s=fechar['escala']
+                roi=(x-230*s,max(h*.5,y-200*s),x+230*s,min(h,y+18*s))
+        linhas=self.ler(tela,roi)
+        for t in linhas:
+            if t['nome'] not in nomes:continue
+            fim=next((f for f in linhas if f['nome'] in ('cerrar','fechar','close') and abs(f['ponto'][0]-t['ponto'][0])<w*.15 and 0<f['ponto'][1]-t['ponto'][1]<h*.25),None)
+            if npc_mina and not fim:continue
+            if npc_mina and 'caixa' in t and 'caixa' in fim:
+                provas=[]
+                for linha in (t,fim):
+                    x0,y0,x1,y1=map(round,linha['caixa']);x0=max(0,x0-1);y0=max(0,y0-1);x1=min(w,x1+1);y1=min(h,y1+1)
+                    provas.append(((x0,y0,x1,y1),cv2.cvtColor(tela[y0:y1,x0:x1],cv2.COLOR_BGR2GRAY)>210))
+                if not hasattr(self,'_menu_texto'):self._menu_texto={}
+                self._menu_texto[opcao]=dict(shape=tela.shape,ponto=t['ponto'],provas=provas)
+            return t['ponto']
+        return None
+
+    def fechamento_menu(self,tela):
+        """Só fornece Cancelar/Fechar de painéis conhecidos, nunca Confirmar."""
+        for tipo in ('venda','reparo'):
+            d=self.dialogo(tela,tipo)
+            if d and d.get('cancelar'):
+                return dict(tipo=tipo,ponto=d['cancelar'])
+        cancelar=self.cancelar_venda_pendente(tela)
+        if cancelar:return dict(tipo='venda',ponto=cancelar)
+        loja=self.loja(tela,False)
+        if loja:return dict(tipo='loja',ponto=loja['fechar'])
+        h,w=tela.shape[:2];roi=(w*.15,h*.6,w*.85,h)
+        moldura=self.achar_npc(tela,'npc_dialogo_atual',limiar=.93)
+        # Cerrar é comum às conversas da Liola e do vendedor. Exige também
+        # a moldura da conversa ou uma opção conhecida na mesma região.
+        fechar=self.achar(tela,'npc_menu_cerrar',roi,.93,binario='branco')
+        npc_mina=normalizar(getattr(self,'nome_npc','Luis Mandez')) in ('danillsalenko','annalynneklein')
+        if not moldura and not fechar:return None
+        if npc_mina and fechar and (self.menu(tela,'reparar',False) or self.menu(tela,'loja',False)):
+            return dict(tipo='conversa_npc',ponto=fechar['ponto'])
+        linhas=self.ler(tela,roi)
+        conhecida=any(t['nome'] in ('reparartodo','reparartodos','tienda','loja','store','shop','compradearticulos')
+                      or ('favordegiovanni' in t['nome'] and '50000' in t['nome']) for t in linhas)
+        if not moldura and not conhecida:return None
+        p=fechar['ponto'] if fechar else next((t['ponto'] for t in linhas if t['nome'] in ('cerrar','fechar','close','encerrar')),None)
+        if not p:raise RuntimeError('Menu NPC identificado sem controle Fechar; nenhum clique enviado')
+        return dict(tipo='conversa_npc',ponto=p)
 
     def npc(self,tela):
-        if hasattr(self,'tpl') and 'npc_nome' in self.tpl:
+        esperado=normalizar(getattr(self,'nome_npc','Luis Mandez'))
+        if esperado=='luismandez' and hasattr(self,'tpl') and 'npc_nome' in self.tpl:
             b,g,r=cv2.split(tela);mascara=((g>170)&(r<130)&(b<130)).astype('uint8')*255
             achado=self.achar_npc(mascara,'npc_nome',limiar=.88)
             if achado:
                 x,y=achado['ponto'];s=achado['escala'];corpo=(x,round(y+43*s))
                 if corpo[1]<tela.shape[0]-10:return corpo
         roi=getattr(self,'_npc_roi',None)
-        nome=next((t for t in self.ler(tela,roi) if t['nome']=='luismandez'),None) if roi else None
-        if not nome:nome=next((t for t in self.ler(tela) if t['nome']=='luismandez'),None)
+        nome=next((t for t in self.ler(tela,roi) if t['nome']==esperado),None) if roi else None
+        if not nome:nome=next((t for t in self.ler(tela) if t['nome']==esperado),None)
         if not nome:return None
         x0,y0,x1,y1=nome['caixa'];self._npc_roi=(x0-30,y0-20,x1+30,y1+20)
         # O nome flutua acima do personagem e nao e uma superficie clicavel.
@@ -169,7 +317,7 @@ class InterfaceNPC(InterfaceMina):
         if ampliar:
             x,y=ponto;regioes.append((x-500*escala,y-450*escala,x+450*escala,y+400*escala))
         for regiao in regioes:
-            linhas=self.ler(tela,regiao)
+            linhas=self.ler_tooltip(tela,regiao)
             titulo=next((t for t in linhas if nome_corresponde(re.sub(r'[+＋]\s*\d+','',t['texto']),nome,getattr(self,'nomes_inventario',()))),None)
             if not titulo:continue
             x0,y0,_,_=titulo['caixa']
@@ -180,3 +328,12 @@ class InterfaceNPC(InterfaceMina):
             if ok:return nome,textos
             self.motivo_descricao=motivo if motivo in ('Equipamento refinado','Painel de equipamento equipado','Item vinculado ou bloqueado') else 'leitura'
         return None
+
+    def ler_tooltip(self,tela,regiao):
+        # A segunda tentativa amplia a região da mesma captura. Não relê
+        # por OCR os recortes já examinados; nunca conserva texto de outro frame.
+        if getattr(self,'_tooltip_frame',None) is not tela:
+            self._tooltip_frame=tela;self._tooltip_textos={}
+        chave=tuple(map(round,regiao))
+        if chave not in self._tooltip_textos:self._tooltip_textos[chave]=self.ler(tela,regiao)
+        return self._tooltip_textos[chave]

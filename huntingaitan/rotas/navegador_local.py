@@ -2,6 +2,7 @@
 import math
 from dataclasses import replace
 from huntingaitan.rotas.navegacao_grade import ler_grade
+from huntingaitan.rotas.caminhos_alternados import CaminhosAlternados
 
 class NavegadorLocal:
     def __init__(self,leitor=ler_grade):
@@ -10,6 +11,7 @@ class NavegadorLocal:
         self.movendo=False;self.virando=None;self.giro_em=0.
         self.erro_melhor=None;self.alinhamento_em=0.
         self.passagens_falhas={}
+        self.alternancia=CaminhosAlternados()
     def invalidar(self):self.rota=None;self.planejado=-100.
 
     def replanejar_agora(self,dados,pos,heading,destino,chave,agora,plano,**opcoes):
@@ -38,10 +40,11 @@ class NavegadorLocal:
                 if not permitido:return False
             anterior=c
         return True
-    def planejar(self,dados,pos,heading,destino,chave,agora,alcance=0,limite=None,parcial=False,controle_interno=False):
+    def planejar(self,dados,pos,heading,destino,chave,agora,alcance=0,limite=None,parcial=False,controle_interno=False,avanco=7.,alternativa=None,prazo_sem_avanco=2.):
         if heading is None and not controle_interno:return self.parar('sem_orientacao')
         if chave!=self.chave:
             self.chave=chave;self.invalidar();self.falhas=0;self.suspender(pos,agora)
+        if alternativa is not None and self.alternancia.concluiu_etapa(pos,alternativa):self.invalidar()
         if self.pos_ancora is None or math.dist(pos,self.pos_ancora)>=.6:
             self.ancorar(pos,agora);self.falhas=0
             self.erro_melhor=None;self.alinhamento_em=agora
@@ -61,10 +64,11 @@ class NavegadorLocal:
         if self.rota is None or agora-self.planejado>=5. or self.meta is None or math.dist(destino,self.meta)>1.5:
             argumentos=dict(alcance=alcance,limite=limite)
             if parcial:argumentos['parcial']=True
-            self.rota=self.grade.caminho(pos,destino,**argumentos)
+            self.rota=(self.alternancia.caminho(self.grade,pos,destino,alternativa,**argumentos)
+                       if alternativa is not None else self.grade.caminho(pos,destino,**argumentos))
             self.meta=tuple(destino);self.planejado=agora
         if not self.rota:return self.parar('sem_caminho')
-        ponto=self.grade.proximo(pos,self.rota,7.)
+        ponto=self.grade.proximo(pos,self.rota,min(11.,max(1.5,avanco)))
         if ponto is None:return self.parar('sem_caminho')
         dx,dy=ponto[0]-pos[0],ponto[1]-pos[1]
         erro=(math.degrees(math.atan2(dx,dy))-(heading or 0)+540)%360-180
@@ -91,7 +95,7 @@ class NavegadorLocal:
                 self.invalidar()
                 return self.parar('bloqueado',motivo='alinhamento_sem_progresso',erro=erro,ponto=ponto)
         else:self.erro_melhor=None;self.alinhamento_em=agora
-        if andar and agora-self.ancora_em>=2.:
+        if andar and agora-self.ancora_em>=max(1.,prazo_sem_avanco):
             self.falhas+=1;self.ancora_em=agora;self.invalidar()
             # Excluir a primeira aresta do segmento realmente enviado. O sinal
             # de dx/dy inventava uma diagonal em trajetos quase retos; a linha
@@ -110,4 +114,5 @@ class NavegadorLocal:
         giro=self.virando if not controle_interno and agora>=self.giro_em else None
         tempo=min(.08,max(.006 if abs(erro)<3 else .012,abs(erro)/240*.65)) if giro else 0.
         if giro:self.giro_em=agora+tempo+.045
-        return dict(estado='andando',w=andar,giro=giro,tempo=tempo,erro=erro,ponto=ponto,pontos=len(self.rota))
+        return dict(estado='andando',w=andar,giro=giro,tempo=tempo,erro=erro,ponto=ponto,pontos=len(self.rota),
+                    rota_variante=self.alternancia.variante if alternativa is not None else None)

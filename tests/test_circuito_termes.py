@@ -53,6 +53,22 @@ class CircuitoTermesTeste(unittest.TestCase):
         self.assertEqual(c.trecho,trecho)
         self.assertGreater(c.destino((2580,665),11)['destino'][1],654)
 
+    def test_duas_leituras_vazias_recentes_eliminam_parada_fixa(self):
+        c=CircuitoTermes((2584,587));fim=plano()['trechos'][0]['caminho'][-1]
+        c.observar_area([],fim,0);self.assertEqual(c.destino(fim,0)['estado'],'aguardar')
+        c.observar_area([],fim,.4)
+        self.assertEqual(c.destino(fim,.4)['estado'],'andar');self.assertEqual(c.trecho,1)
+
+    def test_leitura_velha_ou_mob_presente_nao_pulam_confirmacao(self):
+        for modo in ('velha','mob','movimento'):
+            c=CircuitoTermes((2584,587));fim=plano()['trechos'][0]['caminho'][-1]
+            c.observar_area([],fim,0);c.observar_area([],fim,.4)
+            agora=1.5 if modo=='velha' else .5
+            if modo=='mob':c.observar_area([dict(id=1)],fim,.5)
+            if modo=='movimento':c.observar_area([], (fim[0]+4,fim[1]),.5)
+            self.assertEqual(c.destino(fim,agora)['estado'],'aguardar')
+            self.assertEqual(c.trecho,0)
+
     def test_recusa_inicio_fora_da_regiao(self):
         with self.assertRaises(RuntimeError):CircuitoTermes((2785,837))
 
@@ -96,6 +112,7 @@ class CircuitoTermesTeste(unittest.TestCase):
         def mob():return dict(ref=1,id=4093,name='Penza Poderosa Mutante',position=(2584.5,607.5),height=0,hp=hp[0],hp_max=100,hostile=True)
         class Dados:
             hwnd=1;caminho=Path('AIKACL.exe')
+            def estados_controle(self):return dict(active_skill_ids=[4960])
             def snapshot(self):return dict(player=dict(position=pos[0],heading=90,height=0,hp=100,hp_max=100,mp=100,mp_max=100),target=mob() if selecionado[0] else None)
             def listar_mobs(self,*args):return [mob()] if pos[0][1]>=600 and hp[0]>0 else []
             def cena_validada(self):return 1
@@ -118,7 +135,8 @@ class CircuitoTermesTeste(unittest.TestCase):
             if tempo[0]>30:ctrl.stop.set()
         u=MagicMock();u.GetForegroundWindow.return_value=1;u.GetWindowTextW.side_effect=lambda hwnd,buf,n:setattr(buf,'value','AikaClient')
         entrada=SimpleNamespace(PAUSE=0,keyDown=down,keyUp=lambda k:None)
-        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Nav),patch.object(h,'conferir_arquivos'),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread'),patch.object(h.time,'monotonic',lambda:tempo[0]),patch.object(h.time,'sleep',dormir):
+        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Nav),patch.object(h,'conferir_arquivos'),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread') as threads,patch.object(h.time,'monotonic',lambda:tempo[0]),patch.object(h.time,'sleep',dormir):
+            threads.return_value.is_alive.return_value=False
             h.main(p,eventos.append,ctrl)
         return eventos,navs,inputs,hp[0]
 

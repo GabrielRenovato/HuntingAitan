@@ -51,7 +51,7 @@ class ReaproximacaoTeste(unittest.TestCase):
    if e.get('message')=='Mob abatido; procurando o proximo.':c.stop.set()
   u=MagicMock();u.GetForegroundWindow.return_value=1;u.GetWindowTextW.side_effect=lambda hwnd,buf,n:setattr(buf,'value','AikaClient')
   entrada=SimpleNamespace(PAUSE=0,keyDown=down,keyUp=lambda k:None)
-  with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Navegador),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread'),patch.object(h.time,'monotonic',lambda:t[0]),patch.object(h.time,'sleep',dormir):h.main(perfil,emitir,c)
+  with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Navegador),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread',return_value=SimpleNamespace(start=lambda:None,join=lambda *a,**k:None,is_alive=lambda:False)),patch.object(h.time,'monotonic',lambda:t[0]),patch.object(h.time,'sleep',dormir):h.main(perfil,emitir,c)
   self.assertTrue(navegacoes);self.assertEqual(teclas.count('tab'),1);self.assertEqual(teclas.count('1'),2)
   self.assertEqual(sum(e.get('message')=='Mob abatido; procurando o proximo.' for e in eventos),1)
   self.assertTrue(any(e.get('message','').startswith('Alvo saiu do alcance;') for e in eventos))

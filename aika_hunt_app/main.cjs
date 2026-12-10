@@ -1,6 +1,7 @@
 const {app,BrowserWindow,ipcMain,dialog,shell,screen}=require('electron');
 const {spawn}=require('node:child_process');
 const fs=require('node:fs');const path=require('node:path');
+const {StringDecoder}=require('node:string_decoder');
 const runtime=require('./runtime.cjs')({app,dirname:__dirname});
 // Cada perfil recebe uma identidade própria no Windows para não agrupar as
 // três instâncias do Hunting no mesmo ícone da barra de tarefas.
@@ -16,8 +17,9 @@ let clientSelection={client_pid:0,client_hwnd:0};
 let profileLoadFailure=null;
 const clientEnv=()=>({...process.env,PYTHONUTF8:'1',AIKA_DATA_DIR:runtime.dataRoot,AIKA_CLIENT_PID:String(clientSelection.client_pid||0),AIKA_CLIENT_HWND:String(clientSelection.client_hwnd||0)});
 function registrarPainel(evento,dados={}){
- try{const dir=path.join(runtime.dataRoot,'app_sessions');fs.mkdirSync(dir,{recursive:true});fs.appendFileSync(path.join(dir,'painel.jsonl'),JSON.stringify({t:new Date().toISOString(),evento,...dados})+'\n','utf8');}catch{}
+ try{const dir=path.join(runtime.dataRoot,'app_sessions');fs.mkdirSync(dir,{recursive:true});fs.appendFileSync(path.join(dir,'painel.jsonl'),JSON.stringify({t:new Date().toISOString(),evento,painel_pid:process.pid,...dados})+'\n','utf8');}catch{}
 }
+process.on('exit',code=>registrarPainel('painel-processo-encerrado',{code}));
 process.on('uncaughtException',e=>{registrarPainel('uncaughtException',{erro:e.stack||String(e)});stopWorker();if(win&&!win.isDestroyed()){win.restore();win.show();send({event:'error',message:'Falha no painel: '+e.message});}});
 process.on('unhandledRejection',e=>{registrarPainel('unhandledRejection',{erro:e?.stack||String(e)});send({event:'error',message:'Falha no painel: '+String(e?.message||e)});});
 if(process.env.AIKA_UI_TEST==='1')app.setPath('userData',path.join(runtime.root,'aika_hunt_app','ui-test-profile'));
@@ -33,11 +35,12 @@ function utility(mode,data={}){
  });
 }
 async function saveProfile(p){if(profileLoadFailure)throw new Error('Perfil preservado apos erro de carregamento. Corrija o perfil e reabra o app antes de salvar.');const validated=await utility('validate',p);if(worker&&((validated.client_pid||0)!==(clientSelection.client_pid||0)||(validated.client_hwnd||0)!==(clientSelection.client_hwnd||0)))throw new Error('Pare a caça antes de trocar de cliente.');clientSelection={client_pid:validated.client_pid||0,client_hwnd:validated.client_hwnd||0};fs.mkdirSync(path.dirname(profilePath()),{recursive:true});if(fs.existsSync(profilePath()))fs.copyFileSync(profilePath(),profilePath()+'.bak');const temp=profilePath()+'.tmp';fs.writeFileSync(temp,JSON.stringify(validated,null,2),'utf8');fs.renameSync(temp,profilePath());return validated;}
-function stopWorker(){
+function stopWorker(origem='painel'){
  if(!worker)return;
+ registrarPainel('parada-solicitada',{origem,motor_pid:worker.pid});
  try{worker.stdin.write(JSON.stringify({command:'stop'})+'\n');}catch{}
  clearTimeout(stopTimer);const child=worker;
- stopTimer=setTimeout(()=>{if(worker===child){child.kill();send({event:'status',state:'stopped',message:'Processo encerrado.'});}},5000);
+ stopTimer=setTimeout(()=>{if(worker===child){registrarPainel('parada-forcada',{motor_pid:child.pid});child.kill();send({event:'status',state:'stopped',message:'Processo encerrado.'});}},5000);
 }
 function startWatcher(){
  if(quitting||worker||watcher||!win||win.isDestroyed()||process.env.AIKA_UI_TEST==='1')return;
@@ -54,8 +57,8 @@ function stopWatcher(){
 }
 function createWindow(){
  win=new BrowserWindow({width:390,height:600,minWidth:390,maxWidth:390,minHeight:600,maxHeight:600,frame:false,resizable:false,transparent:true,backgroundColor:'#00000000',title:'Caça automática',icon:path.join(__dirname,'assets/app.ico'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
- win.setMenu(null);win.loadFile('index.html',{query:process.argv?.includes('--flow-editor')?{editor:'flow'}:{}});
- registrarPainel('aberto');
+ win.setMenu(null);win.loadFile('index.html',{query:{...(process.argv?.includes('--flow-editor')?{editor:'flow'}:{}),...(process.argv?.includes('--resume-hunt')&&process.env.AIKA_UI_TEST!=='1'?{resume:'1'}:{})}});
+ registrarPainel('aberto',{versao:app.getVersion()});
  updates=require('./updates.cjs')({app,send,isHunting:()=>!!worker,getWindow:()=>win,log:registrarPainel,dialog});
  win.webContents.once('did-finish-load',()=>{startWatcher();updates.check();});
  const updateTimer=setInterval(()=>updates.check(),30*60*1000);updateTimer.unref();win.once('closed',()=>clearInterval(updateTimer));
@@ -133,21 +136,70 @@ ipcMain.handle('profile:native',async(_,p)=>{
  return utility('native',{path:r.filePaths[0],profile:p});
 });
 ipcMain.handle('hunt:start',async(_,p)=>{
+ registrarPainel('inicio-solicitado',{cliente_pid:p?.client_pid||null});
  if(worker)throw new Error('A caça já está aberta. Pare antes de começar novamente.');
  const validated=await saveProfile(p);
  await stopWatcher();
- registrarPainel('inicio-caca',{alvo:validated.target});
+ registrarPainel('inicio-caca',{alvo:validated.target,cliente_pid:clientSelection.client_pid||null});
  const child=spawn(runtime.command,[...runtime.args,'run',profilePath()],{cwd:runtime.root,windowsHide:true,env:clientEnv(),stdio:['pipe','pipe','pipe']});worker=child;
- let buffer='',error='';
- child.stdout.on('data',d=>{buffer+=d.toString('utf8');let at;while((at=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,at);buffer=buffer.slice(at+1);try{const event=JSON.parse(line);send(event);if(event.event==='error'&&!quitting){win.restore();win.show();}}catch{if(line.trim())send({event:'log',message:line});}}});
+ // A retomada explícita vale só para esta execução, sem alterar próximos Começar.
+ delete process.env.AIKA_RESUME_REVIVE;
+ const decoder=new StringDecoder('utf8');
+ const contexto={motor_pid:child.pid,cliente_pid:clientSelection.client_pid||null};
+ let buffer='',error='',motivo=null,ultimaPosicao=null;
+ child.once('spawn',()=>registrarPainel('motor-iniciado',contexto));
+ function receberLinha(line){
+  if(!line.trim())return;
+  let event;
+  try{event=JSON.parse(line);}catch{
+   registrarPainel('motor-stdout-invalido',contexto);
+   send({event:'log',message:line});
+   return;
+  }
+  if(!event||typeof event.event!=='string'){
+   registrarPainel('motor-stdout-invalido',contexto);
+   return;
+  }
+  if(event.event==='telemetry'&&Array.isArray(event.position)&&event.position.length===2&&event.position.every(Number.isFinite)){
+   const amostra={posicao:event.position,hp:event.hp,t:event.t};
+   if(!ultimaPosicao){
+    registrarPainel('primeira-posicao',{...contexto,amostra});
+   }else if(Math.hypot(amostra.posicao[0]-ultimaPosicao.posicao[0],amostra.posicao[1]-ultimaPosicao.posicao[1])>=100){
+    registrarPainel('salto-de-posicao',{...contexto,antes:ultimaPosicao,depois:amostra});
+   }
+   ultimaPosicao=amostra;
+  }
+  if(event.event==='finished')motivo=event.reason||null;
+  if(event.event==='finished'||event.event==='cycle'||(event.event==='log'&&event.atalho)){
+   registrarPainel('evento-motor',{...contexto,tipo:event.event,estado:event.state,mensagem:event.message,atalho:event.atalho,motivo});
+  }
+  send(event);
+  if(event.event==='error'&&!quitting&&win&&!win.isDestroyed()){win.restore();win.show();}
+ }
+ child.stdout.on('data',d=>{
+  buffer+=decoder.write(d);
+  let at;
+  while((at=buffer.indexOf('\n'))>=0){
+   const line=buffer.slice(0,at);
+   buffer=buffer.slice(at+1);
+   receberLinha(line);
+  }
+ });
  child.stderr.on('data',d=>{error+=d.toString('utf8');if(error.length>6000)error=error.slice(-6000);});
- child.on('error',e=>{send({event:'error',message:e.message});worker=null;});
- child.on('close',code=>{clearTimeout(stopTimer);if(worker===child)worker=null;send({event:'exit',code,message:code?'A caça encerrou com erro. Confira o aviso no painel.':'Caça encerrada.'});if(quitting)win?.destroy();else startWatcher();});
+ child.on('error',e=>{registrarPainel('motor-falha-ao-iniciar',{...contexto,erro:e.message});send({event:'error',message:e.message});});
+ child.on('close',(code,signal)=>{
+  receberLinha(buffer+decoder.end());
+  registrarPainel('motor-encerrado',{...contexto,code,signal,motivo,ultima_posicao:ultimaPosicao,stderr:error.trim()||undefined});
+  clearTimeout(stopTimer);
+  if(worker===child)worker=null;
+  send({event:'exit',code,message:code||signal?'A caça encerrou com erro. Confira o aviso no painel.':'Caça encerrada.'});
+  if(quitting)win?.destroy();else startWatcher();
+ });
  if(validated.minimize_on_start)setTimeout(()=>{if(worker){registrarPainel('minimizado-ao-iniciar');win.minimize();}},400);
  return {started:true};
 });
 ipcMain.handle('hunt:stop',()=>{stopWorker();return true;});
-ipcMain.handle('hunt:pause',(_,paused)=>{if(worker)worker.stdin.write(JSON.stringify({command:paused?'pause':'resume'})+'\n');return !!worker;});
+ipcMain.handle('hunt:pause',(_,paused)=>{if(worker){registrarPainel(paused?'pausa-solicitada':'retomada-solicitada',{motor_pid:worker.pid});worker.stdin.write(JSON.stringify({command:paused?'pause':'resume'})+'\n');}return !!worker;});
 ipcMain.handle('window:minimize',()=>win.minimize());
 ipcMain.handle('window:title',(_,title)=>{const nome=String(title||'').trim().slice(0,80);win.setTitle(nome||'Caça automática');return true;});
 let boundsAntesFluxo=null;
@@ -168,5 +220,5 @@ ipcMain.handle('app:info',()=>({version:app.getVersion(),packaged:app.isPackaged
 ipcMain.handle('updates:check',()=>updates.check());
 ipcMain.handle('logs:open',()=>{const pasta=path.join(runtime.dataRoot,'app_sessions');fs.mkdirSync(pasta,{recursive:true});return shell.openPath(pasta);});
 app.on('window-all-closed',()=>app.quit());
-app.on('before-quit',()=>{if(worker)stopWorker();stopWatcher();});
+app.on('before-quit',()=>{registrarPainel('app-encerramento-solicitado',{motor_ativo:!!worker});if(worker)stopWorker('encerramento-do-app');stopWatcher();});
 app.whenReady().then(createWindow);

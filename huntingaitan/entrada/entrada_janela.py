@@ -114,14 +114,36 @@ class EntradaJanela:
         flags=(1 if 'left' in self.botoes else 0)|(2 if 'right' in self.botoes else 0)
         return bool(self.u.PostMessageW(self.hwnd,0x202 if button=='left' else 0x205,flags,self.posicao))
 
-    def clique_sincrono(self,x,y,esperar):
+    def clique_sincrono(self,x,y,esperar,button='left',duplo=False):
         """Entrega um clique diretamente ao thread da janela, sem fila global."""
         if not self._posicionar(x,y) or not hasattr(self.u,'SendMessageTimeoutW'):return False
         resultado=ctypes.c_size_t()
         enviar=self.u.SendMessageTimeoutW
         flags=0x2|0x1  # SMTO_ABORTIFHUNG | SMTO_BLOCK
+        if button not in ('left','right'):raise ValueError('Botão não suportado')
+        down,up,mask=(0x201,0x202,1) if button=='left' else (0x204,0x205,2)
         if not enviar(self.hwnd,0x200,0,self.posicao,flags,500,ctypes.byref(resultado)):return False
-        if not enviar(self.hwnd,0x201,1,self.posicao,flags,500,ctypes.byref(resultado)):return False
+        if not enviar(self.hwnd,down,mask,self.posicao,flags,500,ctypes.byref(resultado)):return False
         try:esperar(.045)
-        finally:enviar(self.hwnd,0x202,0,self.posicao,flags,500,ctypes.byref(resultado))
-        return True
+        finally:liberado=enviar(self.hwnd,up,0,self.posicao,flags,500,ctypes.byref(resultado))
+        if not liberado:return False
+        if duplo:
+            esperar(.1);self.validar()
+            if not enviar(self.hwnd,0x203 if button=='left' else 0x206,mask,self.posicao,flags,500,ctypes.byref(resultado)):return False
+            try:esperar(.045)
+            finally:liberado=enviar(self.hwnd,up,0,self.posicao,flags,500,ctypes.byref(resultado))
+        return bool(liberado)
+
+    def tecla_sincrona(self,tecla,esperar):
+        """Entrega o atalho na thread da janela com confirmação de despacho."""
+        self.validar()
+        if not self.modificadores_livres() or not hasattr(self.u,'SendMessageTimeoutW'):return False
+        vk=self.vk(tecla);lp=1|(self.u.MapVirtualKeyW(vk,0)<<16)
+        resultado=ctypes.c_size_t();enviar=self.u.SendMessageTimeoutW
+        flags=0x2|0x1
+        try:
+            if not enviar(self.hwnd,0x100,vk,lp,flags,500,ctypes.byref(resultado)):return False
+            esperar(.3)
+        finally:
+            liberado=enviar(self.hwnd,0x101,vk,lp|0xc0000000,flags,500,ctypes.byref(resultado))
+        return bool(liberado)

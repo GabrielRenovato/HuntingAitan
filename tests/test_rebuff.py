@@ -4,6 +4,27 @@ from huntingaitan.configuracao.perfil_hunt import DEFAULT,validar
 K=['ctrl+1','ctrl+2','ctrl+3','ctrl+4','ctrl+5']
 
 class TesteRebuff(unittest.TestCase):
+ def test_f3_confirmado_e_f2_em_recarga_nao_prendem_o_ciclo(self):
+  a=AgendaBuffs(0,['f3','f2'],intervalo=2)
+  recargas={'f3':{'ready':True},'f2':{'ready':False}}
+  self.assertEqual(a.proximo(0,True,recargas=recargas),'f3');a.confirmar(3)
+  for t in (3.1,4,5,20,83):
+   self.assertIsNone(a.proximo(t,True,recargas=recargas))
+   self.assertFalse(a.em_andamento)
+  recargas['f2']['ready']=True
+  self.assertEqual(a.proximo(84,True,recargas=recargas),'f2')
+ def test_buff_recusado_nao_volta_a_bloquear_antes_da_nova_tentativa(self):
+  a=AgendaBuffs(0,['f2'])
+  self.assertEqual(a.proximo(0,True),'f2');a.adiar(0,2)
+  for t in (.2,.5,1.9):
+   self.assertIsNone(a.proximo(t,True));self.assertFalse(a.em_andamento)
+  self.assertEqual(a.proximo(2,True),'f2')
+ def test_recarga_nao_impede_outros_buffs_prontos(self):
+  a=AgendaBuffs(0,['f2','f8','f10'])
+  self.assertEqual(a.proximo(0,True,{'f2':2,'f8':6,'f10':6},{'f2':{'ready':False}}),'f8')
+  a.confirmar(0)
+  self.assertEqual(a.proximo(2,True,recargas={'f2':{'ready':False}}),'f10')
+  a.confirmar(2);self.assertFalse(a.em_andamento)
  def test_slots_vazios_nao_suspendem_percurso_nem_enviam_buffs(self):
   a=AgendaBuffs(0,K)
   tipos={k:0 for k in K}

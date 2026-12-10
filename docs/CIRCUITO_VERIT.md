@@ -1,5 +1,19 @@
 # Circuito Verit Mutante de Termes
 
+## Novo circuito oeste: oito pontos perto de 2749, 876 (2026-12-05)
+
+No painel: **Comportamento → Modo de caça → Verits · Termes oeste · 8 pontos · 2749, 876**. A volta visita os slots **18 → 20 → 5 → 1 → 2 → 3 → 19 → 4 → 18**, iniciando também perto de qualquer trecho. O grupo foi selecionado no cadastro binário pelo raio de 100 unidades ao redor da coordenada enviada. Exclui os sete slots do leste: 6, 7, 11, 14, 15, 16 e 17. Os demais cinco cadastros ficam fora desta região e não foram incorporados.
+
+Plano separado em `circuito_termes_verit_oeste.json`, com colisão, alturas e oito passagens estáticas conferidas, inclusive o fechamento. O circuito antigo `termes_verit` e os sete do leste permanecem disponíveis. A região de alvos acompanha os caminhos validados; o filtro aceita somente Verit Mutante vivo, com alcance local de 50. Em segundo plano usa destinos na thread do cliente, seleção por caminho e observações recentes para seguir por pontos vazios sem repetir pausas. A templária herda o mesmo tratamento do leste.
+
+Selecionar o novo modo no painel habilita segundo plano e renovação. Usa a base segura compartilhada de Termes e o desvio já existente dos Verits; após renovar na Liola retorna ao setor salvo deste modo. Recuperação após morte também identifica o circuito oeste. Skills e atalhos do perfil não são substituídos. Salve o retorno do personagem nesta região e mantenha os pergaminhos configurados como nos demais circuitos. A navegação continua reconferindo a colisão carregada; uma volta real ainda precisa ser validada no jogo.
+
+```powershell
+python tools/validar_circuito_verit_oeste.py --game-dir "C:\GoLevel\AikaOnline" --out huntingaitan/dados/circuito_termes_verit_oeste.json
+```
+
+Validação desta inclusão: 55 testes direcionados aprovados; motor simulado confirma abate/retomada e não pula trecho bloqueado. Gerar novamente pelos arquivos locais reproduziu o JSON salvo; os oito trechos somam 354,47 unidades por volta. JavaScript e módulos Python passaram na verificação de sintaxe. Não houve execução real da nova rota nem alteração dos perfis salvos dos personagens.
+
 ## Regiao leste: sete pontos sem os grupos de Verit normal
 
 A opcao **Verits · Termes leste · 7 pontos** cobre os slots 15 → 14 → 7 → 17 → 16 → 6 → 11 → 15. Comece perto de 2864, 821 ou 2889, 794, ou de outro trecho dessa regiao. Ela fica separada do circuito oeste descrito abaixo e filtra somente Verit Mutante.
