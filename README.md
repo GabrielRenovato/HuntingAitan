@@ -68,3 +68,7 @@ Se o Jardim informar indicador ilegível, use **Comportamento → Escala da inte
 No cliente em inglês, o indicador **Hard** é aceito como **Difícil** no Jardim; a escolha das demais dificuldades continua sendo verificada.
 
 Em **Comportamento → Ataque normal**, configure **Pausa entre teclas** e **Intervalo entre sequências** separadamente. Os padrões são 0 ms entre teclas e repetição estimada do Windows (valor 0). Os controles permitem ajustar o ritmo sem importar um perfil do X-Mouse.
+
+## App Android e acesso remoto mobile
+
+O código do Aika Drops e do painel remoto fica em [`aika_web_control/`](aika_web_control/README.md). Inclui o app Android nativo, coletor de drops e chat, backend de acesso remoto e interface mobile. Veja [Android e alertas](docs/aika-drops-android.md), [controle remoto](docs/aika-web-control.md) e [coletor](docs/aika-drops.md).

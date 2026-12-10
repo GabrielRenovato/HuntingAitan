@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /drop_devices/{uid}/replies/{id} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && exists(/databases/$(database)/documents/drop_devices/$(uid)/state/current)
+        && id.matches('[A-Za-z0-9_-]{1,80}')
+        && request.resource.data.keys().hasOnly(['reply_to','text','created_at','expires_at','status'])
+        && request.resource.data.reply_to is int && request.resource.data.reply_to > 0
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 120
+        && request.resource.data.created_at == request.time
+        && request.resource.data.expires_at is timestamp
+        && request.resource.data.expires_at > request.time
+        && request.resource.data.expires_at <= request.time + duration.value(3, 'm')
+        && request.resource.data.status == 'pending';
+      allow update, delete: if false;
+    }
+    match /drop_devices/{uid}/state/{state} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /drop_devices/{uid}/settings/main {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['enabled','keywords','item_ids','accounts','fcm_token','chat_enabled','chat_local','chat_whisper','chat_accounts','chat_ring','chat_app_version'])
+        && (!('enabled' in request.resource.data) || request.resource.data.enabled is bool)
+        && (!('keywords' in request.resource.data) || request.resource.data.keywords is list && request.resource.data.keywords.size() <= 50)
+        && (!('item_ids' in request.resource.data) || request.resource.data.item_ids is list && request.resource.data.item_ids.size() <= 50)
+        && (!('accounts' in request.resource.data) || request.resource.data.accounts is list && request.resource.data.accounts.size() <= 4)
+        && (!('chat_enabled' in request.resource.data) || request.resource.data.chat_enabled is bool)
+        && (!('chat_local' in request.resource.data) || request.resource.data.chat_local is bool)
+        && (!('chat_whisper' in request.resource.data) || request.resource.data.chat_whisper is bool)
+        && (!('chat_ring' in request.resource.data) || request.resource.data.chat_ring is bool)
+        && (!('chat_app_version' in request.resource.data) || request.resource.data.chat_app_version is int && request.resource.data.chat_app_version >= 0 && request.resource.data.chat_app_version <= 10000)
+        && (!('chat_accounts' in request.resource.data) || request.resource.data.chat_accounts is list && request.resource.data.chat_accounts.size() <= 4)
+        && (!('fcm_token' in request.resource.data) || request.resource.data.fcm_token is string && request.resource.data.fcm_token.size() <= 4096);
+      allow delete: if false;
+    }
+  }
+}

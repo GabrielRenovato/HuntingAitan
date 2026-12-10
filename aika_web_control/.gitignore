@@ -1,0 +1,18 @@
+# Dados privados e estado de execução
+hunt_data/
+.venv/
+__pycache__/
+*.pyc
+*.log
+.env*
+!.env.example
+*service-account*.json
+google-services.json
+*.jks
+*.keystore
+# Artefatos gerados
+downloads/
+mobile_android/.gradle/
+mobile_android/.tools/
+mobile_android/local.properties
+mobile_android/**/build/

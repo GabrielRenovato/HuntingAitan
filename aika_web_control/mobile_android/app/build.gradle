@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.huntingaitan.drops'
+    compileSdk 35
+    buildToolsVersion '35.0.1'
+    defaultConfig { applicationId 'com.huntingaitan.drops'; minSdk 26; targetSdk 35; versionCode 12; versionName '1.10.0'; testInstrumentationRunner 'com.huntingaitan.drops.DesignSmoke' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    testOptions { unitTests.includeAndroidResources = true }
+}
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:34.0.0')
+    implementation 'com.google.firebase:firebase-messaging'
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-firestore'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}
