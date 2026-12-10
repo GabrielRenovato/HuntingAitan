@@ -1,0 +1,1188 @@
+tests/test_cadencia_avisos.py
+  s_584910f7c1e27f::t_ba28e25e871c40 1-64
+tests/test_entrada_mina_nativa.py
+  s_127d1487d3ad0e::t_696d67ce76cd6e 1,4,12,73,78-79,83-84
+  s_127d1487d3ad0e::t_e7a7a8ffe7144b 2-3,5-11,13-72,74-77,80,82
+  s_127d1487d3ad0e::t_8e7e431eeeb125 81
+huntingaitan/entrada/prontidao_janela.py
+  s_127d1487d3ad0e::t_0a9d6df5988226 1-23
+tests/test_chegada_circuito.py
+  s_127d1487d3ad0e::t_9f8186fc275ba8 1-106
+tests/test_limpeza_templaria.py
+  s_127d1487d3ad0e::t_606adf292aef6e 36,38,40-41
+  s_7341164d077f5a::t_a5a20419d26fb3 76-89
+tests/test_regressao_renovacao.py
+  s_127d1487d3ad0e::t_e57df70044a8aa 1-101
+tests/test_servico_npc.py
+  s_7341164d077f5a::t_0d0c818b5c39f2 4,12-18
+huntingaitan/rotas/servico_npc.py
+  s_127d1487d3ad0e::t_d06d70f05a5b3c 96-101
+  s_127d1487d3ad0e::t_8fbb2944860d2d 102-107
+  s_127d1487d3ad0e::t_10c067d5f512e6 10-14
+docs/RENOVACAO_GIOVANNI.md
+  s_7341164d077f5a::t_e344b87383ba32 178-180
+  s_7341164d077f5a::t_59e060828b8f13 195-197
+  s_7341164d077f5a::t_fd9e3503aae997 201-202
+  s_7341164d077f5a::t_1c07558b8966b6 203-205
+  s_7341164d077f5a::t_128c95014e94f2 206-208
+  s_7341164d077f5a::t_5051b6f43cb145 215-217
+  s_7341164d077f5a::t_732e74c3e6f14c 92
+  s_7341164d077f5a::t_cb78f2e209ebf7 181-182
+  s_7341164d077f5a::t_bd85c3e3cdc6de 198-200
+  s_127d1487d3ad0e::t_c6597ac5302ad2 226-235
+  s_7341164d077f5a::t_e4634835be3977 87-88
+  s_7341164d077f5a::t_d4f0d06c2bde07 212-214
+  s_7341164d077f5a::t_751fee95f706eb 189-191
+  s_7341164d077f5a::t_2f055b71caa329 153
+  s_7341164d077f5a::t_3414ae81323888 186-188
+  s_7341164d077f5a::t_a30a84c4bfab85 94
+  s_127d1487d3ad0e::t_ee58abd046a396 218-225
+  s_7341164d077f5a::t_95dc73952b214e 147
+  s_7341164d077f5a::t_f837f1326f0b19 209-211
+  s_7341164d077f5a::t_5259cc891f0604 192-194
+  s_7341164d077f5a::t_d076035da41151 183-185
+  s_7341164d077f5a::t_ea973a1324c299 117
+  s_7341164d077f5a::t_9559956151fb9f 3,86,89-91,93,95-116,118-146,148-152,154-165
+  s_281489d6a7cab5::t_a3028bb85b7569 166-177
+tests/test_reaproximacao.py
+  s_127d1487d3ad0e::t_48b8ac2b48135c 54
+huntingaitan/rotas/base.py
+  s_127d1487d3ad0e::t_ef7a8c800b1d53 20
+  s_281489d6a7cab5::t_c12682ba699a03 13-14
+huntingaitan/combate/confirmacao_reacao.py
+  s_127d1487d3ad0e::t_61edcc48650c8c 78
+  s_127d1487d3ad0e::t_8b6823cd52bf10 3,13-14,19,68-69
+huntingaitan/rotas/retorno_caca.py
+  s_127d1487d3ad0e::t_a3b60a398d22e8 1-44
+huntingaitan/rotas/entrada_mina.py
+  s_127d1487d3ad0e::t_40c333a34d0bcd 9
+  s_127d1487d3ad0e::t_033caf0c5b2b78 26
+  s_127d1487d3ad0e::t_3d23fbd96fe3ca 27-28,30-31,34-35,41,47,51,63,65,80,87,90,95,108-109,114,116
+tests/test_circuito_penza_leste.py
+  s_7341164d077f5a::t_ae192c79c138a0 1-107
+huntingaitan/rotas/ciclo_mina.py
+  s_127d1487d3ad0e::t_8d1288b3d935f6 3,8,13,27-37,39-52,130-134,165-181
+  s_127d1487d3ad0e::t_cfbec00a6325fb 12,69-72,75-95,160-164
+  s_127d1487d3ad0e::t_f99eff2d4f0e1f 11,20,54,57,61,118,143-146,148-154,188
+  s_127d1487d3ad0e::t_da284c54a0a195 140-141
+  s_127d1487d3ad0e::t_6548aebf7b88a2 198-201
+tests/test_interacao_portal_mina.py
+  s_127d1487d3ad0e::t_544342957cc6d5 1-55
+huntingaitan/rotas/interface_mina.py
+  s_127d1487d3ad0e::t_786fc163be387a 77-80
+  s_127d1487d3ad0e::t_50519af1500d0a 161
+  s_127d1487d3ad0e::t_bb83f87aeceac2 60,63,67,70-76,81-83,87-88,92-97,104-112,118-119,126-127,139,143
+  s_127d1487d3ad0e::t_ab4457403edff6 84-86,89-91
+  s_127d1487d3ad0e::t_aeb3dd9a89d1a7 24-28
+  s_127d1487d3ad0e::t_1029c778fefc49 39-48,50-52
+tests/test_fluidez_jardim.py
+  s_127d1487d3ad0e::t_a066a2fd6896c3 1-15,23-49
+  s_127d1487d3ad0e::t_ef7a8c800b1d53 16-20,22
+  s_127d1487d3ad0e::t_66f2d359cb6be0 21
+huntingaitan/leitura/inventario.py
+  s_127d1487d3ad0e::t_f81c05dc16625c 54-56
+  s_7341164d077f5a::t_ed516255bdd22b 22,25-26
+  s_281489d6a7cab5::t_3061dc21b21a7c 9,11-17,36
+huntingaitan/rotas/caminhos_alternados.py
+  s_127d1487d3ad0e::t_47d9788baa817d 1-96
+tests/test_fallback_vida_renovacao.py
+  s_127d1487d3ad0e::t_a3cd459d740932 1-14,16-64
+  s_127d1487d3ad0e::t_36079d77327774 15
+tests/test_mina_segundo_plano.py
+  s_127d1487d3ad0e::t_3cbffbddda69d1 40,185
+  s_127d1487d3ad0e::t_2d70e4d8654653 81-94
+  s_127d1487d3ad0e::t_4f7707b6ea48ea 104-106
+  s_127d1487d3ad0e::t_544342957cc6d5 52,54-69
+  s_127d1487d3ad0e::t_9943844de8c714 113,129-156
+  s_127d1487d3ad0e::t_247d9e6b88e021 15-35
+  s_127d1487d3ad0e::t_06cb8b87487d89 118
+  s_127d1487d3ad0e::t_0dd8ec7a1ccdfb 1-14,36-39,41-51,53,70-80,95-103,107,158-184,186-213
+  s_127d1487d3ad0e::t_48cac1104cfb0d 108-112,114-117,119-128,157
+huntingaitan/rotas/jardim_aereo.py
+  s_7341164d077f5a::t_cfc33d1a654050 63,67
+  s_7341164d077f5a::t_ae7447ae777905 103
+huntingaitan/rotas/recuperacao_morte.py
+  s_127d1487d3ad0e::t_7adedfa348db3b 11
+  s_127d1487d3ad0e::t_afb726a7e900e2 177-178
+  s_127d1487d3ad0e::t_755f27f0657084 55-60,98-100,104-106,208-228
+  s_127d1487d3ad0e::t_fe50f14f61f139 68-87,157-176,179
+  s_127d1487d3ad0e::t_ef7a8c800b1d53 102,110-111,115,195,198
+  s_127d1487d3ad0e::t_a34cd8ccaf9fce 182
+  s_127d1487d3ad0e::t_9eb6ac00df4884 183-185
+  s_127d1487d3ad0e::t_6d6946708cd414 16
+  s_127d1487d3ad0e::t_0a9d6df5988226 93,95,118-124,126-143,149,151
+  s_127d1487d3ad0e::t_4cf787b9f0c9c6 17
+  s_127d1487d3ad0e::t_e557e3005a3f65 13
+  s_127d1487d3ad0e::t_625c284c7cacf5 1-10,12,14-15,18-54,61-67,88-92,94,96-97,101,103,107-109,112-114,116-117,125,144-148,150,152-156,180-181,186-194,196-197,199-207
+huntingaitan/visao/aviso_elter.py
+  s_7341164d077f5a::t_41a03232269c09 13-18
+  s_127d1487d3ad0e::t_1480bfb6e10705 20,22,26,29,36
+tools/ativar_repeticao_mina_swethc.py
+  s_127d1487d3ad0e::t_9381fd72c0262d 1-18
+huntingaitan/combate/cancelamento_animacao.py
+  s_584910f7c1e27f::t_beb719432be90f 1-81
+huntingaitan/leitura/replay.py
+  s_7341164d077f5a::t_0d05ebba7287cf 35-36
+tests/test_texto_npc_rapido.py
+  s_127d1487d3ad0e::t_aca3ea2a7eaa0c 1-50,57-58
+  s_127d1487d3ad0e::t_7a57183df6faf2 51-56
+tests/test_caminhos_alternados.py
+  s_127d1487d3ad0e::t_25a481ca3a1d5e 1-58,66-138
+  s_127d1487d3ad0e::t_9e10b8e64b5c55 59-65
+tests/test_renovacao_cinzas.py
+  s_7341164d077f5a::t_0211fb706e22b1 18,60,62-63,65
+  s_7341164d077f5a::t_5bf5b0cfe01b92 41-57
+  s_7341164d077f5a::t_bb20def9a98437 1-17,19-40
+  s_7341164d077f5a::t_cb78f2e209ebf7 61,64
+  s_7341164d077f5a::t_f1d2fab2ecbab2 58-59
+huntingaitan/combate/normal_templaria.py
+  s_127d1487d3ad0e::t_75057cd9dc8133 6,12,27-29
+tools/vincular_swethc.py
+  s_127d1487d3ad0e::t_df84331ac318a3 1-37
+huntingaitan/dados/circuito_cinzenta_butos.json
+  s_7341164d077f5a::t_88fee095c94c48 1-3749
+tests/test_vigia_dg_vazia.py
+  s_127d1487d3ad0e::t_bac708658f9e48 1,4,6-52,79-81
+  s_127d1487d3ad0e::t_3f638631cf3e1e 2-3,5,53-78
+tests/test_circuito_verit_oeste.py
+  s_127d1487d3ad0e::t_15894f14340c11 1-86
+  s_127d1487d3ad0e::t_c058dfce9b0ae2 87-101
+huntingaitan/combate/hunt_core.py
+  s_127d1487d3ad0e::t_32e78696eb9b0e 75,80,87-88,90-98,102,110,112
+  s_127d1487d3ad0e::t_8a042fbcc71eae 53-55
+tests/test_circuito_plantas.py
+  s_127d1487d3ad0e::t_7dbbb51aaba6d5 74-76
+tools/preparar_perfil_personagem.py
+  s_127d1487d3ad0e::t_ed5fdfd9259fea 1-37
+tests/test_otimizacao_cpu.py
+  s_127d1487d3ad0e::t_310c09bef16513 1-74
+huntingaitan/entrada/entrada_janela.py
+  s_7341164d077f5a::t_676ad60310dba4 136-149
+  s_127d1487d3ad0e::t_aeb3dd9a89d1a7 117,129-134
+  s_281489d6a7cab5::t_7ba39de937f6bc 123-124,126,128,135
+tools/configurar_penza_leste_swethc.py
+  s_127d1487d3ad0e::t_54405e51e8cc6a 1-24
+tests/test_circuito_verit_misto.py
+  s_7341164d077f5a::t_ae192c79c138a0 1-138
+tests/test_jardim_seridunn.py
+  s_7341164d077f5a::t_ae7447ae777905 112,131
+  s_127d1487d3ad0e::t_f2b6c280e82cd3 82,86,99-101,107,114-117,123-130
+tests/test_npc_liola.py
+  s_7341164d077f5a::t_45cdcbb2f63b0f 1-17,19-22
+  s_7341164d077f5a::t_9559956151fb9f 23-45
+  s_7341164d077f5a::t_9b931174b9d712 18
+tools/provar_liola_binaria.py
+  s_7341164d077f5a::t_9419fa8cd76933 1-21
+tests/test_grupo_croshu_cinzas.py
+  s_127d1487d3ad0e::t_1d389a609549ab 96-98
+tools/configurar_butos_swethc.py
+  s_127d1487d3ad0e::t_ffc9c652a43700 1-29
+huntingaitan/rotas/circuito_leopold.py
+  s_127d1487d3ad0e::t_7adedfa348db3b 1-43
+huntingaitan/rotas/servico_mina.py
+  s_7341164d077f5a::t_30e59cdc6b7035 1-13
+  s_127d1487d3ad0e::t_8fbb2944860d2d 14
+tests/test_captura_sob_demanda.py
+  s_584910f7c1e27f::t_4934a8fc5da142 1-28,30-47,58-62
+  s_584910f7c1e27f::t_6eacd3837b8475 29
+  s_584910f7c1e27f::t_42f28998ecf06c 48-57
+tests/test_cancelamento_animacao.py
+  s_584910f7c1e27f::t_beb719432be90f 63-66
+  s_584910f7c1e27f::t_2b806bc1a20667 1-62,67-81
+huntingaitan/combate/selecao_regional.py
+  s_7341164d077f5a::t_89d685518457a4 6-10,33-43
+  s_127d1487d3ad0e::t_4bfa6f81e3e10b 4
+  s_127d1487d3ad0e::t_e557e3005a3f65 5
+tests/test_cura_prioritaria.py
+  s_7341164d077f5a::t_1ad09629da1df1 53-55,74,95-96
+  s_7341164d077f5a::t_ce96306031274f 49,52,71,75-76,93-94
+  s_7341164d077f5a::t_0d05ebba7287cf 50-51
+  s_281489d6a7cab5::t_c161f38aaa5de7 45,70,72-73,77-84,91-92
+tests/test_ciclo_mina.py
+  s_127d1487d3ad0e::t_e6d29fcf98bf89 34-48
+huntingaitan/rotas/circuito_verit_oeste.py
+  s_127d1487d3ad0e::t_fe8be4c866615f 1-53
+tools/calibrar_autoataque_alfeim.py
+  s_127d1487d3ad0e::t_e06d7f1782bbea 85,90-98
+  s_127d1487d3ad0e::t_f86065af9613c7 31,45,52-53,62,65,67,69-81
+  s_127d1487d3ad0e::t_b68fc87df47fe5 1,3-21,27-30,32-44,46-51,54-61,63-64,66,68,82-84,86-89,99-127,129-141
+  s_127d1487d3ad0e::t_c25ae5cc9d4988 2,22-26,128
+tools/provar_entrada_domination.py
+  s_127d1487d3ad0e::t_e6a93d9a5704d7 1-27,49-60
+  s_127d1487d3ad0e::t_093a08a6fce2f1 28-48
+tools/configurar_leopold_domination.py
+  s_127d1487d3ad0e::t_61a328d3d56d0a 1-24
+tests/test_retorno_fora_area.py
+  s_127d1487d3ad0e::t_eaa2c375cd3ad9 68-70
+tools/testar_seletores.cjs
+  s_127d1487d3ad0e::t_33a4d2332e1c7e 1-38
+tests/test_captura_encerramento.py
+  s_7341164d077f5a::t_c339fa8b6f6acc 1-15
+tools/provar_interacao_liola_binaria.py
+  s_7341164d077f5a::t_b76faf26ba7fd9 1-19,29-36
+  s_7341164d077f5a::t_621a7dc5d95b80 20-28
+tests/test_latencia_fluxo.py
+  s_7341164d077f5a::t_40d51d0b3fc79a 1-105
+tools/analisar_menus_nativos.py
+  s_127d1487d3ad0e::t_64bb5ed229f8c3 41-42,53-57
+  s_127d1487d3ad0e::t_ab259ed35ad63f 45-46
+  s_127d1487d3ad0e::t_e2bd33005fc924 27
+  s_127d1487d3ad0e::t_e9cfeb759cd1b3 1-26,28-40,47-52,58-76
+  s_127d1487d3ad0e::t_879bb535d07c27 43-44
+aika_hunt_app/renderer.js
+  s_7341164d077f5a::t_b6c2cfdcc7e78c 100,131
+  s_584910f7c1e27f::t_db85d857d37442 202
+  s_584910f7c1e27f::t_8774468f8a229e 3-15,180,182,201
+  s_127d1487d3ad0e::t_8babbacd2514c0 181,206
+  s_7341164d077f5a::t_41c51b8d25878c 96,152
+  s_7341164d077f5a::t_b37c4790c00c39 92,146,149
+  s_127d1487d3ad0e::t_d3af4450a82aae 98,144,151,176
+  s_7341164d077f5a::t_d195df8d64c65f 99
+  s_584910f7c1e27f::t_df8fea3d078f78 197
+  s_7341164d077f5a::t_0e765a7261b12e 91,145,150
+  s_127d1487d3ad0e::t_b65e7ff43aea97 93-94,132
+  s_7341164d077f5a::t_bb20def9a98437 17,102,104,124-126,128
+  s_7341164d077f5a::t_ea8d72f905cb28 97,103,123,127,153
+  s_7341164d077f5a::t_53bc717a4c176e 105
+  s_127d1487d3ad0e::t_01a485cc489250 107,136
+  s_127d1487d3ad0e::t_e57df70044a8aa 80,95
+  s_7341164d077f5a::t_6e4367788f687b 18
+tools/validar_circuito_butos.py
+  s_127d1487d3ad0e::t_2481c8256b6a15 1-64
+tests/test_normal_templaria.py
+  s_127d1487d3ad0e::t_606adf292aef6e 10,13-16
+tools/vincular_alfeim.py
+  s_127d1487d3ad0e::t_f490b8df7fbd20 1-19
+tests/test_menu_npc_rapido.py
+  s_127d1487d3ad0e::t_a14f8819c9b5e5 21-23,32-43
+  s_127d1487d3ad0e::t_8dee803564a419 1-20,24-31,44-46
+test_penza_leste.cjs
+  s_127d1487d3ad0e::t_e91ccb4d0bfa27 1-12
+tests/test_catalogo_vendas.py
+  s_127d1487d3ad0e::t_9a1020f8f8738c 1-30
+tests/test_circuito_croshu.py
+  s_127d1487d3ad0e::t_7dbbb51aaba6d5 91-93
+huntingaitan/rotas/recuperacao_jardim.py
+  s_127d1487d3ad0e::t_2388db82775afb 3,13-32,39-43
+  s_584910f7c1e27f::t_69305c5c253001 83-84
+  s_584910f7c1e27f::t_bf194f666861e2 56
+  s_127d1487d3ad0e::t_ef496f68b64d2d 12,46,48-51,55,57
+  s_584910f7c1e27f::t_4704c2ec3733f8 58,63-64
+tests/test_recuperacao_alvo.py
+  s_127d1487d3ad0e::t_f60457fdbb55cc 45
+huntingaitan/visao/captura_interface.py
+  s_127d1487d3ad0e::t_b2bddf515ccf6b 5,7-10
+huntingaitan/rotas/navegador_local.py
+  s_127d1487d3ad0e::t_8a042fbcc71eae 43,98
+  s_7341164d077f5a::t_23606eeb5cbaf0 71
+  s_127d1487d3ad0e::t_9866cb7d815ae0 5,14,47,67-68,117-118
+tests/test_transferencia_entrada_jardim.py
+  s_127d1487d3ad0e::t_5ffb2f3e7789d6 1-39
+huntingaitan/combate/vigia_dg_vazia.py
+  s_127d1487d3ad0e::t_d647a484979b39 1-25
+huntingaitan/rotas/entrada_mina_visual.py
+  s_127d1487d3ad0e::t_4714a72ed6371c 45,47-50,54-56,60,64-67
+  s_127d1487d3ad0e::t_c5f258a49a859d 83
+  s_127d1487d3ad0e::t_aeb3dd9a89d1a7 1-13,17-18,20-21,23-33,35-44,46,51-53,57-59,61-63,68-82,85-86,89-92,94-97
+  s_127d1487d3ad0e::t_50519af1500d0a 14-16,19,22,34,93
+  s_127d1487d3ad0e::t_233649cad6092b 84
+  s_127d1487d3ad0e::t_fa601eb0482692 87-88
+tools/validar_circuito_leopold.py
+  s_127d1487d3ad0e::t_7adedfa348db3b 1-39
+tools/observar_autoataque_alfeim.py
+  s_127d1487d3ad0e::t_05ab564c5ffbb2 1-21,36-44,46-57,60-79,81-88
+  s_127d1487d3ad0e::t_923b6e1a084722 22-35,45,58-59,80
+huntingaitan/rotas/texto_npc_rapido.py
+  s_127d1487d3ad0e::t_728691af48789a 1-28,31-34,36,40-41,50-69,73-82
+  s_127d1487d3ad0e::t_599b7535beda09 29-30
+  s_127d1487d3ad0e::t_bd0636588de575 35,37-39,42-49,70-72
+tests/test_prontidao_janela.py
+  s_127d1487d3ad0e::t_0a9d6df5988226 1-23
+huntingaitan/visao/captura_isolada.py
+  s_7341164d077f5a::t_23606eeb5cbaf0 1,9-26,44-47,76,78-109
+  s_7341164d077f5a::t_a7fcc4eb982a9b 3-8,27-43,48-75,110-112
+  s_7341164d077f5a::t_933e2ee478e1cb 2,77
+huntingaitan/rotas/renovacao_giovanni.py
+  s_7341164d077f5a::t_baeaeb52fa9826 7-8,10-12,31-69
+  s_281489d6a7cab5::t_64ddbccefbe2a3 26,28
+huntingaitan/combate/reacoes.py
+  s_127d1487d3ad0e::t_8b6823cd52bf10 17-18,22-25,66-67,77-78,81-82,89,117,120
+  s_7341164d077f5a::t_ce96306031274f 74,83
+  s_127d1487d3ad0e::t_732520073d5a74 79-80,97,102,105,118
+test_verit_misto.cjs
+  s_127d1487d3ad0e::t_9f33e1b555961d 1-13
+tests/test_reacoes_motor.py
+  s_7341164d077f5a::t_7b7f53595caa38 57,59-62,64,103-104
+hunt_bridge.py
+  s_127d1487d3ad0e::t_40c333a34d0bcd 167
+  s_7341164d077f5a::t_f71344dfebc9b6 153,163
+  s_7341164d077f5a::t_a7fcc4eb982a9b 194-197
+  s_127d1487d3ad0e::t_ef7a8c800b1d53 184-187
+  s_7341164d077f5a::t_933e2ee478e1cb 18-29
+  s_7341164d077f5a::t_d195df8d64c65f 164-166,168-183,188
+  s_127d1487d3ad0e::t_9c40c1f1a6b94e 138
+  s_127d1487d3ad0e::t_755f27f0657084 128,132,145-149
+  s_7341164d077f5a::t_53bc717a4c176e 144,150-152,154-162,189
+  s_7341164d077f5a::t_23606eeb5cbaf0 198-199
+tools/configurar_verit_misto_domination.py
+  s_127d1487d3ad0e::t_2ab0edef8cce1d 1-25
+tests/test_confirmacao_reacao.py
+  s_127d1487d3ad0e::t_732520073d5a74 101-103
+tools/medir_servico_mina.py
+  s_127d1487d3ad0e::t_db888db0a7a5f2 1-15
+huntingaitan/rotas/circuito_penza_leste.py
+  s_127d1487d3ad0e::t_4c34310d533e12 1-48
+huntingaitan/dados/circuito_termes_penza_leste.json
+  s_7341164d077f5a::t_f0bcd458656565 1-1106
+tests/test_chegada_cinzas.py
+  s_127d1487d3ad0e::t_c58259c824d83b 1-114
+tests/test_troca_mina_renovacao.py
+  s_127d1487d3ad0e::t_0d2cca949d84ad 1-10,12-14,16-26
+  s_127d1487d3ad0e::t_d69c19d71da58f 11,15
+tests/test_selecao_regional.py
+  s_127d1487d3ad0e::t_1d389a609549ab 106-108
+  s_127d1487d3ad0e::t_8c8794ca1dbb53 77,84
+tests/test_paineis_nativos.py
+  s_127d1487d3ad0e::t_46585d2db04435 58-59,62-78
+  s_127d1487d3ad0e::t_62bbf2c28c1578 1-57,60-61
+tests/test_ciclo_giovanni.py
+  s_127d1487d3ad0e::t_002ec261c9440a 143-144,146-164
+  s_7341164d077f5a::t_0717c893d2dfe1 376-385
+  s_7341164d077f5a::t_d71d3626af29e4 209
+  s_7341164d077f5a::t_1fe3c8956daacd 386-392,394-405,454-460
+  s_7341164d077f5a::t_cac8f6233c2a4f 140,490,501-509
+  s_127d1487d3ad0e::t_99635dfd4122b2 211-212,491-500
+  s_7341164d077f5a::t_baeaeb52fa9826 229-252
+  s_127d1487d3ad0e::t_158b60bebd950b 20,54,59,406,410-414,416-443
+  s_127d1487d3ad0e::t_f19282464190d9 415
+  s_127d1487d3ad0e::t_c97176ed497bdd 145
+  s_7341164d077f5a::t_f53f6f073f43f5 511-529
+  s_7341164d077f5a::t_d8dc3384784228 326
+  s_7341164d077f5a::t_2ca1d984617b22 464-474,476-477,479-489,510
+  s_7341164d077f5a::t_439156c5f5511d 461-462
+  s_7341164d077f5a::t_d722f562b6a91a 218-228
+  s_7341164d077f5a::t_eb7d23ea898537 463
+  s_7341164d077f5a::t_1f8513dcfa02c5 273,278-305,310
+  s_7341164d077f5a::t_e4634835be3977 215-216
+  s_7341164d077f5a::t_6308553c1344ac 1-17,109-129,131-139,141-142,165-208,210,213-214
+  s_7341164d077f5a::t_f86dad7fbfe663 253-254
+  s_7341164d077f5a::t_5b98970e7455d3 255-270,272,274-275,277
+  s_7341164d077f5a::t_14705b4a54a663 271,276,311-325
+  s_127d1487d3ad0e::t_0c13999290e7fc 38-39
+  s_7341164d077f5a::t_c5b27a7852eae0 306-308,327-333,336
+  s_7341164d077f5a::t_e5660c330708eb 335,353,358-375
+  s_7341164d077f5a::t_bf3212fe0c6757 309,334,337-352,354-357
+  s_7341164d077f5a::t_9b19342d6f4d1b 130,217
+  s_127d1487d3ad0e::t_f027aafb64d7a8 21-23,35-37
+  s_127d1487d3ad0e::t_339a43ba1f1439 40-42,51-53
+  s_127d1487d3ad0e::t_94b94805386894 55-58
+  s_7341164d077f5a::t_e98d237ed6784e 393
+  s_127d1487d3ad0e::t_fa63cb687d1975 407-409
+  s_7341164d077f5a::t_66d82c550f580d 475
+  s_7341164d077f5a::t_85f94840a593eb 478
+  s_127d1487d3ad0e::t_2badbc134e1849 18-19,24-34,43-50,60-108,444-453
+tests/test_inventario.py
+  s_7341164d077f5a::t_ed516255bdd22b 58-63,66-76
+  s_127d1487d3ad0e::t_a999532c81d430 6-13
+  s_281489d6a7cab5::t_b3271944474ec5 64-65,77-89
+tools/ajustar_renovacao_alfeim.py
+  s_127d1487d3ad0e::t_c17a3649d3000c 20-25,30
+  s_127d1487d3ad0e::t_9b39d8934ff68d 1-19,26-29,31-35
+tests/test_retorno_sem_combate.py
+  s_127d1487d3ad0e::t_9f8186fc275ba8 1-15,17-24,26-75,78-83
+  s_127d1487d3ad0e::t_a3cd459d740932 16,25,76-77,84
+tests/test_entrada_mina.py
+  s_127d1487d3ad0e::t_8045a161dbed68 115
+  s_127d1487d3ad0e::t_8d598e91bc7308 49
+tests/test_sustento_templaria.py
+  s_127d1487d3ad0e::t_61edcc48650c8c 1,3-46,54-86,89-95,97-102,104-108,110-119
+  s_127d1487d3ad0e::t_6f115168b0752d 2
+  s_127d1487d3ad0e::t_f8208414c4b6f9 47-53,87-88,96,103,109,120-125
+tools/parar_prova_servico.py
+  s_127d1487d3ad0e::t_1f31eb6de5664f 1-5
+tests/test_combo_w.py
+  s_127d1487d3ad0e::t_2752ee6b64c34f 101-103
+tools/medir_reconhecimento_npc.py
+  s_127d1487d3ad0e::t_1862b46e8377ac 3,26
+  s_127d1487d3ad0e::t_197767424bfcf0 1-2,4-25,27-36
+aika_hunt_app/main.cjs
+  s_127d1487d3ad0e::t_282629bbc13938 145-146
+  s_127d1487d3ad0e::t_8babbacd2514c0 60
+  s_281489d6a7cab5::t_641522f9055d3c 4,20,22,38,40,43,61,139,143,147-187,189-197,202,223
+tests/test_alocacao_ponte.py
+  s_127d1487d3ad0e::t_a8ea465f72a3dc 3
+  s_127d1487d3ad0e::t_59b2be10ffbe75 1-2,4-55
+huntingaitan/leitura/npc_mina.py
+  s_7341164d077f5a::t_30e59cdc6b7035 1-39
+huntingaitan/rotas/interacao_altar.py
+  s_584910f7c1e27f::t_87df774e683197 46-62,64-68
+  s_127d1487d3ad0e::t_461eafc7fdda13 8-17
+  s_127d1487d3ad0e::t_b5e78c243d077c 63
+tests/test_entrada_jardim_rapida.py
+  s_127d1487d3ad0e::t_a876b4fa2f303e 3,8,15-55
+  s_127d1487d3ad0e::t_4a99bf2eae55a6 1-2,4-7,9-14,56-80,82-96,98-103,105-125,132-134
+  s_127d1487d3ad0e::t_3691bce8749b0c 81,97,126-131
+  s_127d1487d3ad0e::t_46585d2db04435 104
+tools/diagnosticar_inventario_visual.py
+  s_7341164d077f5a::t_c2a62db77dcac6 1-19
+huntingaitan/rotas/interface_npc.py
+  s_127d1487d3ad0e::t_7a57183df6faf2 203,238-240
+  s_127d1487d3ad0e::t_728691af48789a 36-37,64-66
+  s_127d1487d3ad0e::t_da80e05b7c7029 320,331-339
+  s_127d1487d3ad0e::t_a25e7f39584a53 159-165,200-202,204-206,210-218
+  s_127d1487d3ad0e::t_599b7535beda09 15-16,41-42,166-175
+  s_127d1487d3ad0e::t_34259dd45cb412 14,17-21,51-55,57,61-63,67-69,89-114,118-120,124,132-133,136-137,176-186,190-199,207-209,219-237,241-247,250-251,258-259
+  s_127d1487d3ad0e::t_12c341ef5cbd97 115-117,121-123
+docs/CIRCUITO_VERIT.md
+  s_127d1487d3ad0e::t_15894f14340c11 3-14
+  s_127d1487d3ad0e::t_a008e0d3b460d9 15-16
+tests/test_mina_lenfer.py
+  s_127d1487d3ad0e::t_4bfa6f81e3e10b 115-116
+  s_127d1487d3ad0e::t_e6d29fcf98bf89 102
+huntingaitan/configuracao/perfil_hunt.py
+  s_127d1487d3ad0e::t_755f27f0657084 46
+  s_127d1487d3ad0e::t_e57df70044a8aa 93
+  s_7341164d077f5a::t_cb78f2e209ebf7 8
+  s_127d1487d3ad0e::t_7adedfa348db3b 31-32
+  s_7341164d077f5a::t_f2e73412865104 50-51,53-56
+  s_127d1487d3ad0e::t_07c81a33633b1b 4
+  s_7341164d077f5a::t_cfc33d1a654050 38
+  s_127d1487d3ad0e::t_e557e3005a3f65 33-34
+  s_127d1487d3ad0e::t_40c333a34d0bcd 57-58
+  s_127d1487d3ad0e::t_953b9ff1167d0c 135-137
+  s_127d1487d3ad0e::t_4cf787b9f0c9c6 35-36
+  s_127d1487d3ad0e::t_9c40c1f1a6b94e 10,73
+  s_7341164d077f5a::t_89d685518457a4 52,96-97
+  s_127d1487d3ad0e::t_6d6946708cd414 94-95
+  s_127d1487d3ad0e::t_9866cb7d815ae0 7,47
+  s_281489d6a7cab5::t_269f2881cf36e7 48-49
+tools/diagnosticar_chegada_mapa.py
+  s_127d1487d3ad0e::t_0cf9fe10854a39 1-24
+huntingaitan/leitura/npc_liola.py
+  s_7341164d077f5a::t_cac8f6233c2a4f 1-33
+huntingaitan/rotas/retomada_morte.py
+  s_127d1487d3ad0e::t_78b3e9f9838e7e 1-27
+tools/medir_custo_avisos.py
+  s_127d1487d3ad0e::t_221d33115adc63 1-31
+tools/diagnosticar_servico_contas.py
+  s_127d1487d3ad0e::t_f8adf549d20123 1-29
+tests/test_saida_rapida.py
+  s_127d1487d3ad0e::t_0afc28c3cc2bcc 1-27,37-78
+  s_127d1487d3ad0e::t_ab4457403edff6 28-36
+huntingaitan/rotas/catalogo_vendas.py
+  s_127d1487d3ad0e::t_8fbb2944860d2d 1-29
+huntingaitan/dados/circuito_termes_verit_oeste.json
+  s_127d1487d3ad0e::t_31b1587f1b3d5c 1-1353
+tools/diagnosticar_entrada_domination.py
+  s_127d1487d3ad0e::t_0255a2f34fc464 1-18
+huntingaitan/rotas/circuito_verit_misto.py
+  s_127d1487d3ad0e::t_bae5d3ef1b8d87 1-61
+  s_127d1487d3ad0e::t_a684c1398f0e7c 62-71
+tests/test_bencao_mina.py
+  s_7341164d077f5a::t_bde297dfc99bfd 1-69
+tools/ler_barra_domination.py
+  s_127d1487d3ad0e::t_f753c7d57e567a 1-12,21-25
+  s_127d1487d3ad0e::t_e24e4cbde805f0 13-20
+tests/test_repeticao_jardim.py
+  s_127d1487d3ad0e::t_5ffb2f3e7789d6 117
+  s_127d1487d3ad0e::t_efaa11bdd4e30c 82-84
+  s_281489d6a7cab5::t_42991e4c11488b 37,40-41,56-65
+tests/test_rota_retomada.py
+  s_127d1487d3ad0e::t_9f8186fc275ba8 1-28
+docs/CIRCUITO_PENZA_LESTE.md
+  s_127d1487d3ad0e::t_4c566850eedb74 1-31
+huntingaitan/rotas/circuito_butos.py
+  s_127d1487d3ad0e::t_e6ce3796a3ebce 39-43
+  s_127d1487d3ad0e::t_3fdee48a7a2699 1-38,44-58
+aika_hunt_app/seletores.js
+  s_127d1487d3ad0e::t_33a4d2332e1c7e 11-13
+  s_127d1487d3ad0e::t_94dd78b508776b 1-10,14-44
+tools/provar_servico_mina.py
+  s_127d1487d3ad0e::t_3a980314cb391a 55-57
+  s_127d1487d3ad0e::t_81a38b516047ea 1,6-7,30-31,33
+  s_127d1487d3ad0e::t_63afc2c53ef33a 2-5,8-14,16-29,32,34-54,58-64
+  s_127d1487d3ad0e::t_6d9ad634e2319d 15
+huntingaitan/rotas/ciclo_jardim.py
+  s_127d1487d3ad0e::t_b2bddf515ccf6b 5-19,218,221
+  s_7341164d077f5a::t_cfc33d1a654050 181
+  s_127d1487d3ad0e::t_10c067d5f512e6 213,215
+  s_127d1487d3ad0e::t_f99eff2d4f0e1f 20,40,43
+  s_281489d6a7cab5::t_4ed178ed2407d6 71,76,92-97,100-106,144-146,154-159,161-169,189-191,217,219-220,222-228
+tools/configurar_cami_por_barra.py
+  s_127d1487d3ad0e::t_6a1c5192c57fa7 6,17-20
+  s_127d1487d3ad0e::t_3809ccf508b9c7 36,58,71-75,79-82,86
+  s_127d1487d3ad0e::t_29727d1e830227 1-5,7-16,21-35,37-57,59-70,76-78,83-85
+docs/MOTOR_SEGUNDO_PLANO.md
+  s_127d1487d3ad0e::t_f62701dcf096f1 142-144
+  s_127d1487d3ad0e::t_b5941bce640700 108-113
+  s_7341164d077f5a::t_099c2e454b0240 176-188
+  s_127d1487d3ad0e::t_400c311ffe58c8 114-123,125-127
+  s_127d1487d3ad0e::t_4c566850eedb74 190-193
+  s_127d1487d3ad0e::t_a34cd8ccaf9fce 196-209
+  s_127d1487d3ad0e::t_cdf8156d77a861 210-211
+  s_127d1487d3ad0e::t_bc22b7d33cb398 253-260
+  s_7341164d077f5a::t_3c349a7ef9ed1f 70-89,91-95,97,136-141,145-147
+  s_127d1487d3ad0e::t_c695eb8f691f44 261-270
+  s_127d1487d3ad0e::t_b680ce64d90234 3-10
+  s_127d1487d3ad0e::t_61ae1ad388b012 149-159
+  s_127d1487d3ad0e::t_a97236020f0122 90
+  s_7341164d077f5a::t_cf737b1c4929dd 148
+  s_127d1487d3ad0e::t_121ef9ec5ffd08 194-195
+  s_127d1487d3ad0e::t_3bd5590b3ffb47 160-168
+  s_127d1487d3ad0e::t_f8208414c4b6f9 219-226
+  s_127d1487d3ad0e::t_eac676d3073dc2 239-242,247
+  s_7341164d077f5a::t_cdd7876000ac36 96
+  s_127d1487d3ad0e::t_da0fbc5704bb79 98-107
+  s_127d1487d3ad0e::t_a8ea465f72a3dc 128-135
+  s_127d1487d3ad0e::t_5d4ea99533894d 238,243-246
+  s_127d1487d3ad0e::t_aa2dc292cc58dc 189,212-218
+  s_127d1487d3ad0e::t_8fb58fd90f62d0 227-237,248-252
+  s_127d1487d3ad0e::t_36079d77327774 271-278
+  s_7341164d077f5a::t_99f4ee862fee88 169-175
+  s_127d1487d3ad0e::t_0b5a4b276f570e 124
+huntingaitan/rotas/retirada_penza.py
+  s_7341164d077f5a::t_676ad60310dba4 35-36,75,77
+  s_7341164d077f5a::t_c0ce7b47f11e87 1-30,32,34,38-70,73,78-88
+  s_7341164d077f5a::t_f2e73412865104 33,71-72,76
+  s_7341164d077f5a::t_9489f52c155541 31
+  s_7341164d077f5a::t_886483e8f31890 37
+  s_7341164d077f5a::t_58f0879f99c848 74
+docs/CIRCUITO_LEOPOLD.md
+  s_127d1487d3ad0e::t_cdf8156d77a861 1-23
+huntingaitan/rotas/venda_mina.py
+  s_127d1487d3ad0e::t_8fbb2944860d2d 3,23-24
+  s_127d1487d3ad0e::t_d06d70f05a5b3c 1-2,4-19,25-44
+  s_127d1487d3ad0e::t_6d9ad634e2319d 20-22
+tests/test_circuito_verit.py
+  s_127d1487d3ad0e::t_2f1d9ecbcbbf8e 94
+  s_7341164d077f5a::t_69a7a500fe86a5 64,66
+huntingaitan/rotas/circuito_termes.py
+  s_127d1487d3ad0e::t_85be140997b66b 47-49,54-56
+  s_127d1487d3ad0e::t_06108a2901cdf1 45-46,50-51,57-58
+tools/inspecionar_menus_jardim.py
+  s_127d1487d3ad0e::t_73409a95dbd077 31-32,34-36
+  s_127d1487d3ad0e::t_2c04475e773d30 1-30,33,37-64
+huntingaitan/rotas/entrada_jardim_nativa.py
+  s_127d1487d3ad0e::t_d26bc56a1e16af 1-21,25-48
+  s_127d1487d3ad0e::t_2b5f16937911d1 22-24
+tests/test_renovacao_termes.py
+  s_7341164d077f5a::t_180a61d2be4f21 1-11,13-19,21-55,57,59-66,73-74
+  s_7341164d077f5a::t_c7f2ee711e6383 67-68,71-72,75-98
+  s_127d1487d3ad0e::t_002ec261c9440a 56,69-70
+  s_7341164d077f5a::t_676ad60310dba4 99-106
+  s_127d1487d3ad0e::t_603827733fa6ce 58
+  s_127d1487d3ad0e::t_15894f14340c11 12,20
+huntingaitan/combate/hunt_native.py
+  s_127d1487d3ad0e::t_06108a2901cdf1 176,861-862,866,1093
+  s_127d1487d3ad0e::t_c7e727da5abdba 8,229,564,569-570,726
+  s_7341164d077f5a::t_f71344dfebc9b6 1121-1123
+  s_7341164d077f5a::t_b50594f9359958 364,447,450,453-476,478,488-491,671,721,1080-1081,1083-1084,1091,1098,1249-1250,1252-1254,1361,1363
+  s_584910f7c1e27f::t_4f26af32a68f5d 1428-1432,1434,1436-1440
+  s_127d1487d3ad0e::t_732520073d5a74 1270,1272,1275
+  s_127d1487d3ad0e::t_d647a484979b39 23,395,914,946,1078,1105-1114
+  s_7341164d077f5a::t_6ee81d41760056 1418-1422
+  s_127d1487d3ad0e::t_6d6946708cd414 30,66,240-244,250-252
+  s_584910f7c1e27f::t_525975a3a995e3 305
+  s_127d1487d3ad0e::t_8b6823cd52bf10 1223-1224,1226-1228
+  s_127d1487d3ad0e::t_75057cd9dc8133 162-168,232,518-519,531,842-843
+  s_127d1487d3ad0e::t_8a042fbcc71eae 1376
+  s_127d1487d3ad0e::t_2388db82775afb 495-496,499,1379-1381
+  s_127d1487d3ad0e::t_4cf787b9f0c9c6 31,67,234-239,323
+  s_127d1487d3ad0e::t_a3b60a398d22e8 169-171
+  s_127d1487d3ad0e::t_667daf8e20ffe3 178-182,233
+  s_7341164d077f5a::t_f2e73412865104 327-329
+  s_127d1487d3ad0e::t_61edcc48650c8c 13
+  s_127d1487d3ad0e::t_e6811381fbada4 22,71,74-78,89,338,359,362
+  s_127d1487d3ad0e::t_449f3841cfb041 210
+  s_7341164d077f5a::t_c339fa8b6f6acc 200,403,1461-1462,1467-1468
+  s_127d1487d3ad0e::t_221d33115adc63 400
+  s_127d1487d3ad0e::t_ef496f68b64d2d 102-105,114-126,133,762-764,767-769,926,997,1205,1337,1397
+  s_7341164d077f5a::t_cfc33d1a654050 314
+  s_7341164d077f5a::t_89d685518457a4 36,57,228,266-270,281,333,337
+  s_127d1487d3ad0e::t_f8208414c4b6f9 1225
+  s_7341164d077f5a::t_c0ce7b47f11e87 324,326,1056-1058
+  s_7341164d077f5a::t_676ad60310dba4 325,1355
+  s_127d1487d3ad0e::t_7adedfa348db3b 32,56,72,282-287,534
+  s_127d1487d3ad0e::t_f019d8fe68437c 161
+  s_127d1487d3ad0e::t_1480bfb6e10705 397-399
+  s_127d1487d3ad0e::t_e557e3005a3f65 27,63,73,288-299
+  s_127d1487d3ad0e::t_2b5f16937911d1 932-943
+  s_7341164d077f5a::t_6e4367788f687b 952,958
+  s_127d1487d3ad0e::t_606adf292aef6e 1015,1099-1100
+  s_584910f7c1e27f::t_6d50899a9151af 1360,1364-1371
+  s_127d1487d3ad0e::t_755f27f0657084 203-204
+  s_127d1487d3ad0e::t_32e78696eb9b0e 1307,1327-1329
+  s_127d1487d3ad0e::t_141df7c30afa28 351,494,497-498,718,1378,1389,1396,1399,1402-1403
+  s_584910f7c1e27f::t_fde7a82eb3b959 26
+  s_7341164d077f5a::t_ce96306031274f 341-342,344
+  s_7341164d077f5a::t_b37c4790c00c39 546
+  s_127d1487d3ad0e::t_d0e64f5924540c 315-318
+  s_7341164d077f5a::t_53bc717a4c176e 303-304,383-385,1433,1435
+  s_127d1487d3ad0e::t_4fd6c08935ad3b 396
+  s_127d1487d3ad0e::t_d419ea02da6691 477,1362
+  s_127d1487d3ad0e::t_d800d2399003ca 533
+  s_7341164d077f5a::t_1ad09629da1df1 1212-1222,1229-1245,1261
+  s_127d1487d3ad0e::t_9866cb7d815ae0 1345-1347,1374,1414
+  s_127d1487d3ad0e::t_8045a161dbed68 565-568,571,727
+  s_127d1487d3ad0e::t_0108451e5abaa4 21,340,666,745-760,1013
+  s_127d1487d3ad0e::t_bac708658f9e48 1082
+  s_7341164d077f5a::t_460aef537786a6 1054-1055,1059-1071,1263,1266,1308,1332
+  s_127d1487d3ad0e::t_a066a2fd6896c3 765-766,785-787
+  s_584910f7c1e27f::t_af3b62a7290e31 1348,1353-1354,1356-1359
+  s_281489d6a7cab5::t_aa54448ff5762e 90-101,330-332,334-336,446,514-517,948,975-980
+tests/test_transicoes_jardim.py
+  s_127d1487d3ad0e::t_326eb0c3707501 7,21-27
+  s_127d1487d3ad0e::t_7eb0d1b86591c9 10-20
+  s_127d1487d3ad0e::t_154fff3844ece4 1-6,8-9,28-57
+tests/test_operacoes_npc.py
+  s_7341164d077f5a::t_a7428bc1a38b65 15,44-47,89,108-111,193-210
+  s_127d1487d3ad0e::t_0c3e0b07803ca7 19-20,32,123-124,129,143-144,324-329,331-333
+  s_127d1487d3ad0e::t_4343b5e4c8ac97 25-28,91
+  s_127d1487d3ad0e::t_154fff3844ece4 49,54-55,366,368-377
+  s_127d1487d3ad0e::t_9a1020f8f8738c 246-257
+  s_127d1487d3ad0e::t_b84be8e36f14c7 14,29,73-78,101-103,378
+  s_7341164d077f5a::t_66b4a39bdd3647 228,330
+  s_7341164d077f5a::t_3090ee6a55a9f0 95,140-141
+  s_127d1487d3ad0e::t_a1a05e29169c32 120-122,224-227,229-230,274-275,282
+  s_7341164d077f5a::t_0d0c818b5c39f2 138,147-166,172-173,178-179
+  s_127d1487d3ad0e::t_06d9b8b345c067 21,31,56-60,71-72,79,119,125-128,284-305,323
+  s_7341164d077f5a::t_3f036ad5777002 13,35-38,171,177,211-223
+  s_127d1487d3ad0e::t_4e99c8d117f561 131,133-134,136-137,142,231-237,262-267
+  s_127d1487d3ad0e::t_b47c7105cd532e 12,68,185
+  s_127d1487d3ad0e::t_e42304357bcd12 238-245,258-261
+  s_127d1487d3ad0e::t_93e012a101beed 276-281,283
+  s_127d1487d3ad0e::t_e7f49066a64060 315,320-321,335-340,343
+  s_7341164d077f5a::t_86a0b6fb728a2d 51,180-184,186-192
+  s_127d1487d3ad0e::t_105249fc4cb6f1 106-107,135,268-273
+  s_127d1487d3ad0e::t_a999532c81d430 381-396
+  s_281489d6a7cab5::t_22a3faef922f61 2,10,16-18,22,30,33-34,39-41,112-115,130,132,139,167-170,174-176,306,313-314,316-319,322,334,341-342,344-347,380
+tests/test_rebuff.py
+  s_127d1487d3ad0e::t_32e78696eb9b0e 7-27
+docs/MINA_LENFER.md
+  s_127d1487d3ad0e::t_1892080607383e 160-170
+  s_127d1487d3ad0e::t_993aaea968d0a3 153-157
+  s_127d1487d3ad0e::t_5430d9dd2336a7 159
+  s_7341164d077f5a::t_9200bdf7b665b9 171,173,188
+  s_7341164d077f5a::t_bffbdf13758657 5-70,140-141,149-150,152
+  s_127d1487d3ad0e::t_f17e772d3a99de 172,174-187,195-196
+  s_127d1487d3ad0e::t_f327e2e2cae8ca 158
+  s_127d1487d3ad0e::t_91f04815de6882 142-148,151
+  s_127d1487d3ad0e::t_21a0b11356f1f6 193-194
+  s_127d1487d3ad0e::t_5ae49650bcc914 189-190
+  s_7341164d077f5a::t_ef5ad32646c6f8 191-192
+huntingaitan/rotas/interacao_portal_mina.py
+  s_127d1487d3ad0e::t_825c1a5804baf5 1-5,7,9-37
+  s_127d1487d3ad0e::t_544342957cc6d5 6,8
+huntingaitan/leitura/npc_luis.py
+  s_7341164d077f5a::t_bf1d1f049bebc3 2-11,17-32,34-35,37
+  s_7341164d077f5a::t_7b27d22132bfb5 1,12-16,33,36
+huntingaitan/entrada/ponte_interface.py
+  s_127d1487d3ad0e::t_9301ed0e9b009b 1-18,22-30
+  s_127d1487d3ad0e::t_15c0b7976a345c 19-21
+huntingaitan/visao/captura_adiada.py
+  s_127d1487d3ad0e::t_093a08a6fce2f1 1-11
+huntingaitan/entrada/ponte_reviver.py
+  s_127d1487d3ad0e::t_f182f39b9c936c 1-34
+tests/test_ciclo_mina_integracao.py
+  s_127d1487d3ad0e::t_8327b9f6c9ec15 1-41
+tools/validar_circuito_verit_oeste.py
+  s_127d1487d3ad0e::t_fe8be4c866615f 1-50
+tests/test_captura_isolada.py
+  s_7341164d077f5a::t_2911edbbc32dfa 1-26
+tests/test_limpeza_local.py
+  s_127d1487d3ad0e::t_e1f33fe25d7178 1-17,20-60
+  s_127d1487d3ad0e::t_4ad4c7d8f88c22 18-19
+tools/provar_interacao_luis.py
+  s_7341164d077f5a::t_e22be8bdf49fbd 1-30,32-40,46-50,52-57
+  s_7341164d077f5a::t_f7667c283ced3c 31
+  s_7341164d077f5a::t_6160bdf43447d1 41-45
+  s_7341164d077f5a::t_27dc50e43c6be1 51
+tests/test_jardim_segundo_plano.py
+  s_127d1487d3ad0e::t_e6d29fcf98bf89 55-59
+  s_127d1487d3ad0e::t_ce7ea03ee8a918 29
+  s_127d1487d3ad0e::t_4a99bf2eae55a6 36-37
+  s_7341164d077f5a::t_ae7447ae777905 27
+huntingaitan/visao/controle_avisos.py
+  s_127d1487d3ad0e::t_4fd6c08935ad3b 17,55-58,60-61,63
+  s_584910f7c1e27f::t_f0fcdf56356a5f 4-6
+  s_127d1487d3ad0e::t_1480bfb6e10705 13,18,37-43
+  s_7341164d077f5a::t_23606eeb5cbaf0 109
+  s_127d1487d3ad0e::t_61e1270ce1c945 19,48,51,59
+  s_127d1487d3ad0e::t_2b5f16937911d1 69-76
+  s_584910f7c1e27f::t_c744125a8da0ed 116
+  s_584910f7c1e27f::t_a28b1cd3e8e500 96-101
+tests/test_ciclo_jardim.py
+  s_7341164d077f5a::t_ae7447ae777905 70
+huntingaitan/combate/caca_templaria.py
+  s_7341164d077f5a::t_7d8d7210148ec3 6,8,11
+aika_hunt_app/package.json
+  s_127d1487d3ad0e::t_94dd78b508776b 22-23
+  s_281489d6a7cab5::t_dd9b0bdd61c692 81-86
+huntingaitan/rotas/validacao_menu_npc.py
+  s_127d1487d3ad0e::t_cf80a05326339d 42,48-51,53
+  s_127d1487d3ad0e::t_52025eabfae1fa 14,19,25-31,52,97,111
+  s_127d1487d3ad0e::t_fba4e654eef1b2 59-60,77-86,92-96,98-101,112-114
+  s_127d1487d3ad0e::t_d1d57a289c4fc0 1-13,15-18,20-24,32-41,43-47,54-58,61-76,87-91,102-110,115-123
+tests/test_caminhada_retorno_unificada.py
+  s_127d1487d3ad0e::t_9209b7ab47a0e4 1-74
+tests/test_circuito_cinzas_sul.py
+  s_127d1487d3ad0e::t_ebcdcc07da22cb 62
+huntingaitan/rotas/chegada_circuito.py
+  s_127d1487d3ad0e::t_75057cd9dc8133 2-6,8-10,15,17-22,24-35,37-40,42-45,47,52-60,62,65-68,70-72,74-83,86-89,92-98,100,102-104,106-108
+  s_127d1487d3ad0e::t_eac676d3073dc2 12-14,36,69,84
+  s_127d1487d3ad0e::t_f019d8fe68437c 7,11,16,23,41,105
+  s_127d1487d3ad0e::t_a3b60a398d22e8 1,63-64
+  s_127d1487d3ad0e::t_39081da175a835 46,48-51,73,85,99
+  s_127d1487d3ad0e::t_667daf8e20ffe3 61,90-91,101
+tests/test_protecao_falhas.py
+  s_127d1487d3ad0e::t_61e1270ce1c945 1-5,7-14,17-19,22-37,39-44,46-61
+  s_127d1487d3ad0e::t_a1d466aef0e288 6,15-16,20-21,38,45
+tools/provar_captura_isolada.py
+  s_7341164d077f5a::t_2911edbbc32dfa 1-13
+  s_7341164d077f5a::t_d25103ed4c69e4 14-20
+docs/OTIMIZACAO_CPU.md
+  s_127d1487d3ad0e::t_5430d9dd2336a7 1,3,5-118,141,145
+  s_127d1487d3ad0e::t_91f04815de6882 2,4,119-121
+  s_127d1487d3ad0e::t_d83846a30e665f 159-160
+  s_127d1487d3ad0e::t_f327e2e2cae8ca 137-140,142-144
+  s_127d1487d3ad0e::t_5ae49650bcc914 161-165
+  s_7341164d077f5a::t_ef5ad32646c6f8 168-182
+  s_127d1487d3ad0e::t_21a0b11356f1f6 183-194
+  s_7341164d077f5a::t_9200bdf7b665b9 146-158
+  s_127d1487d3ad0e::t_d8522f02aed74a 204
+  s_7341164d077f5a::t_57c99af7f9cc2e 205-207
+  s_127d1487d3ad0e::t_f17e772d3a99de 195-203
+  s_127d1487d3ad0e::t_993aaea968d0a3 122-136
+  s_127d1487d3ad0e::t_4b624514ffff2a 166-167
+tools/ajustar_domination_barra_atual.py
+  s_127d1487d3ad0e::t_fd62ec6a355878 1-44
+huntingaitan/rotas/entrada_mina_nativa.py
+  s_127d1487d3ad0e::t_15c0b7976a345c 1-5,16-46
+  s_127d1487d3ad0e::t_201e41c28dc9d1 6-15
+huntingaitan/combate/alvo_movel.py
+  s_127d1487d3ad0e::t_0108451e5abaa4 1-37
+tests/test_motor_limpeza_templaria.py
+  s_127d1487d3ad0e::t_6f115168b0752d 2
+  s_7341164d077f5a::t_a5a20419d26fb3 41,91,93,113
+  s_127d1487d3ad0e::t_2752ee6b64c34f 16,61-66,71,129-134
+  s_127d1487d3ad0e::t_ab4ee0d1c456fb 35,96
+  s_127d1487d3ad0e::t_d419ea02da6691 10,26-27,34,106-112
+  s_127d1487d3ad0e::t_c97f046e8737a5 1,17,30-33,54,57,135-145
+  s_127d1487d3ad0e::t_9df039780082aa 95
+  s_127d1487d3ad0e::t_6d1cf48ff82335 15,23,49-53,97,99-101,146-153
+tests/test_circuito_leopold.py
+  s_127d1487d3ad0e::t_61a328d3d56d0a 1-48
+aika_hunt_app/seletores.css
+  s_127d1487d3ad0e::t_94dd78b508776b 1-2
+tools/testar_ponte_emulador.py
+  s_127d1487d3ad0e::t_953e76c66114c3 48-49,52-53,55
+  s_127d1487d3ad0e::t_62bbf2c28c1578 56-75
+  s_127d1487d3ad0e::t_9eb6ac00df4884 76-87
+docs/CIRCUITO_VERIT_MISTO.md
+  s_127d1487d3ad0e::t_121ef9ec5ffd08 25
+  s_127d1487d3ad0e::t_daf189403952b7 1-24
+tools/ativar_servico_jardim_domination.py
+  s_127d1487d3ad0e::t_b8fc46c389f3d5 1-20
+tests/test_entrada_mina_visual.py
+  s_127d1487d3ad0e::t_4f7707b6ea48ea 1-34,81-90,92,105-124
+  s_127d1487d3ad0e::t_ffe829f3b1654c 42-58
+  s_127d1487d3ad0e::t_9943844de8c714 59-80
+  s_127d1487d3ad0e::t_fa601eb0482692 91,93-104
+  s_127d1487d3ad0e::t_233649cad6092b 35-41
+huntingaitan/rotas/operacoes_mina.py
+  s_127d1487d3ad0e::t_8e7e431eeeb125 167,169
+  s_127d1487d3ad0e::t_825c1a5804baf5 320,322-328,330-334
+  s_127d1487d3ad0e::t_4714a72ed6371c 329
+  s_127d1487d3ad0e::t_786fc163be387a 24-25,51,68-71,76,81-82
+  s_127d1487d3ad0e::t_879a2683dd0422 62,65-67
+  s_127d1487d3ad0e::t_aeb3dd9a89d1a7 146-147
+  s_127d1487d3ad0e::t_8bb3adcd22efe7 347-349,386
+  s_127d1487d3ad0e::t_9e217b3b153d7d 8-13,55,297
+  s_127d1487d3ad0e::t_772570cdc9df3c 208-209,214
+  s_127d1487d3ad0e::t_15c0b7976a345c 164-166,168,239-243
+  s_7341164d077f5a::t_cfc33d1a654050 98,118,276
+  s_127d1487d3ad0e::t_f99eff2d4f0e1f 29,37,163
+  s_127d1487d3ad0e::t_093a08a6fce2f1 177-182,227-238,244
+  s_127d1487d3ad0e::t_b2bddf515ccf6b 120,306,310-311,313-316,399,410-411,413
+  s_127d1487d3ad0e::t_326eb0c3707501 307-309,312
+  s_584910f7c1e27f::t_f9fc9e73a75672 395
+  s_127d1487d3ad0e::t_ab4457403edff6 80
+  s_584910f7c1e27f::t_b02256f8610a2c 357
+  s_584910f7c1e27f::t_0023350f592630 264
+  s_127d1487d3ad0e::t_2b5f16937911d1 383,385
+  s_127d1487d3ad0e::t_4bd1a7adecdb7f 121,142,215-222,224-226,295-296,298,317
+  s_584910f7c1e27f::t_7155bfbf61efb5 376-382,384,387-389
+  s_127d1487d3ad0e::t_2d70e4d8654653 122,319,321
+  s_127d1487d3ad0e::t_696d67ce76cd6e 5,193,195,198-199,202-204
+  s_127d1487d3ad0e::t_ce7ea03ee8a918 170-171,189
+  s_127d1487d3ad0e::t_b5e78c243d077c 335-343,360-369
+  s_127d1487d3ad0e::t_d0e64f5924540c 172-175,205-207,210-213,223,258
+  s_127d1487d3ad0e::t_50519af1500d0a 123-141,176,270-271,318,370,415
+  s_584910f7c1e27f::t_2c8ea3f810fd3f 412
+  s_127d1487d3ad0e::t_201e41c28dc9d1 194,196-197,200-201
+  s_281489d6a7cab5::t_60b48f3e076fe3 119,159-162,247-255,259-262,265-269,272-275,277,350-356,373,392-394,396-398,400-407,409
+huntingaitan/leitura/dados_internos.py
+  s_127d1487d3ad0e::t_1480bfb6e10705 140-150
+huntingaitan/leitura/paineis_nativos.py
+  s_127d1487d3ad0e::t_9301ed0e9b009b 1-28,31-40,43-48,57-59,61,63-64,66-68
+  s_127d1487d3ad0e::t_15c0b7976a345c 29-30,41-42,49-56,60,62,65
+  s_127d1487d3ad0e::t_1480bfb6e10705 69-83
+huntingaitan/visao/captura_janela.py
+  s_584910f7c1e27f::t_c2bca4ff3c2202 63-64
+  s_584910f7c1e27f::t_7bed2b9220739f 45-54
+  s_584910f7c1e27f::t_ef8473738ccefb 55-62,65
+  s_584910f7c1e27f::t_85b21d82fed11d 81
+  s_584910f7c1e27f::t_6a64d928d88222 92-93,95-100
+  s_7341164d077f5a::t_c339fa8b6f6acc 9,67-73
+  s_584910f7c1e27f::t_c118228c66e647 5-8,16
+  s_584910f7c1e27f::t_72a602496137d5 36,39-41
+huntingaitan/rotas/renovacao_termes.py
+  s_127d1487d3ad0e::t_4cf787b9f0c9c6 12,46,52,65
+  s_127d1487d3ad0e::t_40c333a34d0bcd 22-24
+  s_7341164d077f5a::t_0211fb706e22b1 7
+  s_127d1487d3ad0e::t_e557e3005a3f65 60
+  s_127d1487d3ad0e::t_cf80a05326339d 37-45,47-51,53-58,93-97
+  s_127d1487d3ad0e::t_6d6946708cd414 64
+  s_127d1487d3ad0e::t_e57df70044a8aa 17,69
+  s_7341164d077f5a::t_cb78f2e209ebf7 8
+  s_127d1487d3ad0e::t_3fdee48a7a2699 15-16,68
+  s_7341164d077f5a::t_f2e73412865104 19-21,28-33,66-67
+  s_7341164d077f5a::t_c0ce7b47f11e87 1-6,18,34-36,59,61-63,70-92,98-100
+  s_127d1487d3ad0e::t_afb726a7e900e2 9-11,13-14
+  s_7341164d077f5a::t_c385ac694852ca 25-27
+huntingaitan/rotas/confirmacao_entrada_jardim.py
+  s_127d1487d3ad0e::t_d0e64f5924540c 1-37,39-40
+  s_127d1487d3ad0e::t_772570cdc9df3c 38
+huntingaitan/visao/dialogos_evento.py
+  s_7341164d077f5a::t_11d6d775510c05 42,50,56
+tools/calibrar_cancelamento_animacao.py
+  s_584910f7c1e27f::t_09fb3e9265ca6f 1-215
+huntingaitan/rotas/mina_lenfer.py
+  s_127d1487d3ad0e::t_696d67ce76cd6e 9
+  s_127d1487d3ad0e::t_141df7c30afa28 34-51,60-61
+  s_127d1487d3ad0e::t_247d9e6b88e021 119-126
+tools/diagnosticar_luis_swethc.py
+  s_7341164d077f5a::t_c87da08827119d 1-12
+huntingaitan/entrada/ponte_camera.py
+  s_127d1487d3ad0e::t_59b2be10ffbe75 355,372-373,394-410
+  s_127d1487d3ad0e::t_461eafc7fdda13 79-80,460-462,532-538
+  s_7341164d077f5a::t_6ee81d41760056 7-9,420
+  s_127d1487d3ad0e::t_15c0b7976a345c 87-88,432,435-436,441,559-565
+  s_127d1487d3ad0e::t_d26bc56a1e16af 423,433-434,437-440,487,513,553-558,566-572
+  s_127d1487d3ad0e::t_825c1a5804baf5 85-86,457-459,539-545
+  s_127d1487d3ad0e::t_4fd6c08935ad3b 10-12,492-493
+  s_127d1487d3ad0e::t_b8e34a9e0795fc 380-381,384
+  s_127d1487d3ad0e::t_f2be30078cd4dc 382-383
+  s_127d1487d3ad0e::t_9301ed0e9b009b 81-82,171-177,200,211-212,329-330
+  s_7341164d077f5a::t_cac8f6233c2a4f 71-72,148-163,375,411,416,447-451,463-467,469-470,482-484,517-519,530-531
+  s_7341164d077f5a::t_7dbaf46e09cf39 73-74,178-195,202-203,207,209-210,214,223,227-229,520-522
+  s_127d1487d3ad0e::t_3d23fbd96fe3ca 78,89-90,417,446,453-456,468,527-528,546-552
+  s_127d1487d3ad0e::t_f182f39b9c936c 83-84,164-170,331-335,424-431,488,573-578
+  s_281489d6a7cab5::t_0cd81cfbc4c363 14,20,75-77,196-199,201,204-206,208,213,215-222,224-226,377,452,500-512,523-526,529
+tests/test_morte_selecao.py
+  s_127d1487d3ad0e::t_8045a161dbed68 67-69
+huntingaitan/rotas/ciclo_giovanni.py
+  s_7341164d077f5a::t_d722f562b6a91a 243,245-248
+  s_7341164d077f5a::t_eb7d23ea898537 411
+  s_127d1487d3ad0e::t_ed226d68fd51e4 417-420,428,491-500
+  s_127d1487d3ad0e::t_fe50f14f61f139 54,59,775-783,789,798
+  s_7341164d077f5a::t_cac8f6233c2a4f 385-387,394-403
+  s_7341164d077f5a::t_f2e73412865104 57-58,290,305,553-554,560-561,597,600,603,617,620,628,632,635,647,651,679,707,735,737
+  s_7341164d077f5a::t_6ee81d41760056 364-365
+  s_7341164d077f5a::t_5b98970e7455d3 16,698-706,708-712,715-719,724-727,729-730,736,738-740
+  s_127d1487d3ad0e::t_40c333a34d0bcd 526,537-549
+  s_7341164d077f5a::t_e5660c330708eb 604,618-619,621-623
+  s_127d1487d3ad0e::t_afb726a7e900e2 570-571
+  s_7341164d077f5a::t_120d8c6063bf19 1-6,8-15,17-20,22,25-43,45-53,55-56,70-71,74-92,114,197-205,213,216-232,242,244,249-253,289,297-298,300-303,306,308-313,315,317-318,324,327-333,345,347-350,352-357,359-363,366-382,384,415-416,444-447,449-458,463-465,473-475,477-481,483-485,490,501,517,531-536,551-552,576,761,768-771,784-788,790-797,799-804
+  s_7341164d077f5a::t_f86dad7fbfe663 502
+  s_7341164d077f5a::t_c5b27a7852eae0 633-634,636-638,649-650,652-656
+  s_7341164d077f5a::t_d8dc3384784228 741,747,756,760
+  s_127d1487d3ad0e::t_a3cd459d740932 125,132-133
+  s_7341164d077f5a::t_1fe3c8956daacd 61-63,66,112,206-212,233,236-241,254-255,259-280,284-288
+  s_7341164d077f5a::t_f53f6f073f43f5 334,337,344,346,388-390,393
+  s_7341164d077f5a::t_14705b4a54a663 731
+  s_7341164d077f5a::t_23606eeb5cbaf0 21,64,335-336,343,358
+  s_127d1487d3ad0e::t_0c13999290e7fc 7,68-69,104,116-124,126-131,134-194
+  s_127d1487d3ad0e::t_59c6d0bc861077 256-258,443
+  s_7341164d077f5a::t_1f8513dcfa02c5 606-616,624-627,629-631,639-646,648,657-668,670-678,680-697,723,732-734
+  s_7341164d077f5a::t_2ca1d984617b22 503,522-525,529-530,743-746,748-755,759,772-774
+  s_7341164d077f5a::t_9b19342d6f4d1b 404-410,412-414
+  s_7341164d077f5a::t_c0ce7b47f11e87 572
+  s_7341164d077f5a::t_45cdcbb2f63b0f 391
+  s_7341164d077f5a::t_bf3212fe0c6757 596,598-599,601-602,605
+  s_127d1487d3ad0e::t_a3b60a398d22e8 562-569,573-575
+  s_7341164d077f5a::t_c7f2ee711e6383 351
+  s_127d1487d3ad0e::t_8271fd8bac9a61 24,72,94,98,110,195,234-235,421-427,429-442,459-462,466-472,482
+  s_7341164d077f5a::t_baeaeb52fa9826 550,577-584,586-595,767
+  s_7341164d077f5a::t_7139e01badcc38 23,504-516,518-521
+  s_7341164d077f5a::t_237cc67077c68f 486-489
+  s_127d1487d3ad0e::t_cf80a05326339d 73,95-97,527-528,762-766
+  s_127d1487d3ad0e::t_2b5f16937911d1 93,100
+  s_7341164d077f5a::t_6f3c3761491773 60,392
+  s_7341164d077f5a::t_8138ae720539cd 383
+  s_127d1487d3ad0e::t_158b60bebd950b 99,341-342
+  s_127d1487d3ad0e::t_122788c2d9e83a 106-108,113,338-340
+  s_127d1487d3ad0e::t_c58259c824d83b 307
+  s_127d1487d3ad0e::t_482bb9e4920e77 65,109,291-296,299,304,314,319-323,325-326,555-559
+  s_127d1487d3ad0e::t_879bb535d07c27 215
+  s_127d1487d3ad0e::t_c17a3649d3000c 742
+  s_7341164d077f5a::t_ed516255bdd22b 44,448,476,585
+  s_127d1487d3ad0e::t_c16263fc9f70b4 67,101-103,105,111,115,196,214,281-283,316,669,713-714,720-722,728,757-758
+huntingaitan/entrada/entrada_motor.py
+  s_127d1487d3ad0e::t_85be140997b66b 142-143
+  s_127d1487d3ad0e::t_4fd6c08935ad3b 5,114-117
+  s_127d1487d3ad0e::t_879bb535d07c27 37
+  s_127d1487d3ad0e::t_06108a2901cdf1 64,66,68-72,75,80-81,83,85,90,92,94-98
+  s_127d1487d3ad0e::t_2b5f16937911d1 36,84,111,130,155-158,160-161,163-164
+  s_281489d6a7cab5::t_3a66fc0f335c14 169
+  s_281489d6a7cab5::t_8767eed0406054 137-141,144-148,150
+  s_127d1487d3ad0e::t_449f3841cfb041 65,76,79,82,86-89,91,93
+  s_127d1487d3ad0e::t_d800d2399003ca 67,73-74,77-78
+  s_281489d6a7cab5::t_fe34ea235b8e21 9
+  s_7341164d077f5a::t_6ee81d41760056 38,118-125,131-136,149,168
+  s_127d1487d3ad0e::t_8271fd8bac9a61 159,162
+  s_281489d6a7cab5::t_8b82561126f634 151-154
+tests/test_servico_mina.py
+  s_7341164d077f5a::t_30e59cdc6b7035 1-8,10-14,30-151
+  s_127d1487d3ad0e::t_806988ea03d862 9,15-19,21-22,24,26,28-29
+  s_127d1487d3ad0e::t_6b824ac22cb83e 20,23,25,27
+huntingaitan/leitura/modal_morte.py
+  s_127d1487d3ad0e::t_f182f39b9c936c 1-20
+tests/test_segundo_plano.py
+  s_127d1487d3ad0e::t_4f7707b6ea48ea 21-37
+  s_127d1487d3ad0e::t_f99eff2d4f0e1f 96,100
+  s_7341164d077f5a::t_676ad60310dba4 112-114,117-118,122-137
+  s_281489d6a7cab5::t_3532f8ab7aa671 115-116,119-121
+tests/test_circuito_butos.py
+  s_127d1487d3ad0e::t_dbb94f88988c2b 17-18
+  s_127d1487d3ad0e::t_e6ce3796a3ebce 1-16,19-63
+huntingaitan/rotas/operacoes_npc.py
+  s_127d1487d3ad0e::t_a6ee5c28e54c28 303,305,334-339,341-345,347-369,466
+  s_127d1487d3ad0e::t_a25e7f39584a53 156
+  s_127d1487d3ad0e::t_dfc8f9093490af 229,287
+  s_127d1487d3ad0e::t_2a9aab04b39101 2,30,36,44,65-70,313-318,333,380-388,410,417,459-461
+  s_127d1487d3ad0e::t_d06d70f05a5b3c 31,34,55-59,62,80,169-172,174-175,180,284-286,288-289,292,304,309-311,415-416,418,453,465,470
+  s_127d1487d3ad0e::t_4e99c8d117f561 295,464
+  s_127d1487d3ad0e::t_6d9ad634e2319d 61
+  s_127d1487d3ad0e::t_698cf51d3c1dac 329-332,346,371-376,468
+  s_127d1487d3ad0e::t_6b824ac22cb83e 393-395
+  s_127d1487d3ad0e::t_235c75fc1acb69 238
+  s_127d1487d3ad0e::t_12c341ef5cbd97 134-135,138-143,212-227,370
+  s_127d1487d3ad0e::t_bec6b802e4429f 32,38,40
+  s_127d1487d3ad0e::t_db7f49009e2835 145-151,230-231,325,340
+  s_127d1487d3ad0e::t_4d7741a408bf8b 157,181-185,249
+  s_127d1487d3ad0e::t_7ce2af7dd4197c 377-378
+  s_127d1487d3ad0e::t_89f3e559429997 96,133,136,153,165-168,173,176-179,232-233,235,239,241
+  s_127d1487d3ad0e::t_a1a05e29169c32 100-103
+  s_127d1487d3ad0e::t_47553f6727b6f9 112-118,258-273
+  s_127d1487d3ad0e::t_2c09c824260151 234,236
+  s_127d1487d3ad0e::t_59c6d0bc861077 49
+  s_127d1487d3ad0e::t_10c067d5f512e6 60,277,429,434-435
+  s_127d1487d3ad0e::t_45563b3ae11b3e 189-204
+  s_127d1487d3ad0e::t_a428124e0f3bf5 7,33,35,37,39,41-43,72-79,81-93,97-99,104-105,119,247,281,283,462-463,472-476
+  s_584910f7c1e27f::t_54e0bec2827135 164
+  s_127d1487d3ad0e::t_1c6f796b09d9a8 436-437
+  s_127d1487d3ad0e::t_52025eabfae1fa 94-95
+  s_127d1487d3ad0e::t_d55441d4b590a6 111,274,422-428,430-432,438-444
+  s_281489d6a7cab5::t_8d44d49a1499e7 3,9-29,71,120-123,154-155,159-163,186-187,242-245,293-294,299,306,433,445-447
+tests/test_busca_buffs_individuais.py
+  s_127d1487d3ad0e::t_8045a161dbed68 41,66,71,82-84,87-91
+  s_127d1487d3ad0e::t_d705dd8ab2d492 45
+huntingaitan/rotas/interface_jardim.py
+  s_7341164d077f5a::t_cfc33d1a654050 21,199,203,205,236,238
+  s_127d1487d3ad0e::t_89e260be7063b3 8,25-26,37,68-72,86-90,140-141,176-178,181-182,185-187,196-198,207-209
+  s_127d1487d3ad0e::t_ce1af021bcdafc 27-28,30,45,54,142,210-217,223-224,246
+  s_127d1487d3ad0e::t_b2bddf515ccf6b 92-102,194
+  s_127d1487d3ad0e::t_b846aaa3e86e50 38,41-44,46,48-49,55-58,63-67,133-135,172,189,200,218-220,228
+  s_127d1487d3ad0e::t_4bd1a7adecdb7f 109,221-222,226-227
+  s_127d1487d3ad0e::t_e8824da648eec9 3-4,29,31-36,39,47,50-53,59-62,73-80,225
+  s_127d1487d3ad0e::t_326eb0c3707501 10-15
+  s_281489d6a7cab5::t_4da2cb6ff58818 9,40,91,145-162,248-251,253-256
+tests/test_validacao_menu_npc.py
+  s_127d1487d3ad0e::t_99de7d55d64059 120-183
+  s_127d1487d3ad0e::t_c3d4605abefea3 1-119
+tools/validar_circuito_penza_leste.py
+  s_127d1487d3ad0e::t_4c34310d533e12 1-53
+tests/test_alvo_movel.py
+  s_127d1487d3ad0e::t_c97f046e8737a5 1-48
+tests/test_circuito_termes.py
+  s_7341164d077f5a::t_f2f65964a88e82 138-139
+  s_127d1487d3ad0e::t_b2b22ed2f7e5d5 56-71
+  s_281489d6a7cab5::t_46a5c97482783a 115
+tests/test_recuperacao_jardim.py
+  s_127d1487d3ad0e::t_29dcb17cec260c 2,23-44,55-88
+  s_127d1487d3ad0e::t_f55ba713751176 9,45-54
+  s_127d1487d3ad0e::t_f2b6c280e82cd3 103-104
+tools/validar_circuito_verit_misto.py
+  s_127d1487d3ad0e::t_bae5d3ef1b8d87 1-58
+docs/JARDIM_AEREO.md
+  s_7341164d077f5a::t_a58db7f82570fa 198-208
+  s_7341164d077f5a::t_7bebb6de65cc0a 92
+  s_7341164d077f5a::t_da4b1c97669d82 89
+  s_7341164d077f5a::t_ede3a1c7391974 136
+  s_127d1487d3ad0e::t_64bc61377aafbc 151-157
+  s_7341164d077f5a::t_495f2938be89b3 175
+  s_127d1487d3ad0e::t_fe040461c66694 210-217
+  s_7341164d077f5a::t_5adeff4b23ba53 129
+  s_7341164d077f5a::t_9be02355063747 135
+  s_7341164d077f5a::t_095720935e5e9a 125
+  s_127d1487d3ad0e::t_3bd5590b3ffb47 187-197
+  s_7341164d077f5a::t_d930e9df622ed9 167
+  s_7341164d077f5a::t_b2ed4eb69eab59 126
+  s_127d1487d3ad0e::t_ee58abd046a396 209,218-220
+  s_7341164d077f5a::t_7d1e427556c625 121
+  s_7341164d077f5a::t_9e95933b323ab8 132
+  s_127d1487d3ad0e::t_75a98d20df1c8c 176-186
+  s_7341164d077f5a::t_57c99af7f9cc2e 87-88,90-91,93-120,123-124,127,130-131,134,137-138,141-150,158-166,168-174,221-231
+  s_7341164d077f5a::t_8207062254b369 122
+  s_7341164d077f5a::t_575ad481b629f0 133
+  s_127d1487d3ad0e::t_3391d93a9711e0 8-19
+  s_7341164d077f5a::t_6e9209ec22b51c 128
+  s_7341164d077f5a::t_0920f64ac987d3 139
+  s_281489d6a7cab5::t_feba901994d62c 140
+tests/test_recuperacao_morte.py
+  s_127d1487d3ad0e::t_afb726a7e900e2 34-36,38-78
+  s_127d1487d3ad0e::t_ef7a8c800b1d53 84-92
+  s_127d1487d3ad0e::t_002ec261c9440a 79-83
+  s_127d1487d3ad0e::t_9eb6ac00df4884 1-33,37,94-99,132-158
+  s_127d1487d3ad0e::t_0a9d6df5988226 93,100-131
+  s_127d1487d3ad0e::t_ab259ed35ad63f 159-175
+tools/diagnosticar_ponte_domination.py
+  s_127d1487d3ad0e::t_b8e34a9e0795fc 1-36
+huntingaitan/dados/circuito_leopold_ancioes.json
+  s_127d1487d3ad0e::t_869774323a422a 1-942
+tests/test_entrada_motor.py
+  s_7341164d077f5a::t_a5a20419d26fb3 101,106,215-237
+  s_127d1487d3ad0e::t_449f3841cfb041 36-37,43-44,47-48,58-59,81-97,107
+  s_127d1487d3ad0e::t_f62701dcf096f1 33,50,76
+  s_127d1487d3ad0e::t_b2b22ed2f7e5d5 26-32,34-35,38-42,45-46,49,51-57,60-70,77-80,98
+  s_281489d6a7cab5::t_e06cf6e6a06093 158-159,161,166,172,177-194
+  s_127d1487d3ad0e::t_d800d2399003ca 71-75
+  s_127d1487d3ad0e::t_25a481ca3a1d5e 171,173-176,195
+  s_281489d6a7cab5::t_5f05c7e251f54d 99-100,102-105
+tools/diagnosticar_npcs_mina.py
+  s_127d1487d3ad0e::t_7f02dfab18ff8d 7,14-20,34-37,43-45
+  s_127d1487d3ad0e::t_aff807b379fe10 2,21-33
+  s_127d1487d3ad0e::t_646d68439a0460 1,3-6,8-13,38-42
+tools/provar_portal_mina.py
+  s_127d1487d3ad0e::t_5d4db8f5cfb500 1-33,38,52-59
+  s_127d1487d3ad0e::t_6bd36acaca38a4 51
+  s_127d1487d3ad0e::t_685f0b694a8971 40-50
+  s_127d1487d3ad0e::t_ae90ba8b32b166 34-37,39
+tests/test_troca_alvo_dg.py
+  s_127d1487d3ad0e::t_d705dd8ab2d492 1-2,4-6,19-48
+  s_127d1487d3ad0e::t_c7e727da5abdba 3,7-18
+huntingaitan/visao/avisos_hunt.py
+  s_127d1487d3ad0e::t_1480bfb6e10705 13,81-82,86
+  s_584910f7c1e27f::t_07ae6765f6c023 17-18,23-25,27-37,40-62
+  s_584910f7c1e27f::t_d585d10d5111d3 39
+  s_584910f7c1e27f::t_3762fe997e3a5d 4
+huntingaitan/rotas/chegada_cinzas.py
+  s_127d1487d3ad0e::t_482bb9e4920e77 1-26
+huntingaitan/combate/limpeza_local.py
+  s_7341164d077f5a::t_7d8d7210148ec3 1-47
+aika_hunt_app/index.html
+  s_127d1487d3ad0e::t_01a485cc489250 3,28,30,34,57
+  s_281489d6a7cab5::t_4613113d3532b8 27
+  s_127d1487d3ad0e::t_2a9aab04b39101 31
+aika_hunt_app/package-lock.json
+  s_281489d6a7cab5::t_215522b7c3b2c9 12-168,177-195,209-250,268-371,388-482,497-589,596-630,653-667,680-689,709-742,749-872,894-939,946-966,975-992
+docs/RETIRADA_BENCAO.md
+  s_7341164d077f5a::t_afda78700d413c 1-11
+huntingaitan/combate/cura_prioritaria.py
+  s_281489d6a7cab5::t_0cedf516af76ee 44-50
+huntingaitan/dados/circuito_termes_verit_misto.json
+  s_127d1487d3ad0e::t_1cfc110147b9fb 1-6370
+huntingaitan/rotas/estado_bencao.py
+  s_7341164d077f5a::t_50fab7cd61734e 1-39
+tests/test_aviso_elter.py
+  s_281489d6a7cab5::t_91ad7e65568091 28-34
+tests/test_captura_servico.py
+  s_7341164d077f5a::t_2ee8b5ba856eb9 1-17
+tests/test_estado_bencao.py
+  s_7341164d077f5a::t_428a861ffe2846 1-61
+tests/test_modal_cte.py
+  s_7341164d077f5a::t_fccd5b0d76a7dc 1-59
+tests/test_renovacao_giovanni.py
+  s_281489d6a7cab5::t_15b7f167d6d22a 2-4,7-33
+tests/test_retirada_penza_leitura.py
+  s_7341164d077f5a::t_6aa811b476804c 1-57
+tests/test_rotas_contrato.py
+  s_281489d6a7cab5::t_d899ef15681f4d 22-29,34-35
+tools/provar_servico_sem_transacao.py
+  s_7341164d077f5a::t_0435ef76074275 1-54
+huntingaitan/leitura/estado_inventario.py
+  s_7341164d077f5a::t_9707e2f0693922 1-24
+huntingaitan/leitura/modal_cte.py
+  s_7341164d077f5a::t_177481558c57eb 1-33
+huntingaitan/rotas/retirada_cinzas.py
+  s_7341164d077f5a::t_8854d6a10e67af 1-46
+tests/test_bencao_jardim.py
+  s_7341164d077f5a::t_59ec2ac9cec551 1-85
+tests/test_dialogo_reparo.py
+  s_7341164d077f5a::t_8855d3eddee877 1-32
+tests/test_estado_inventario.py
+  s_7341164d077f5a::t_46c8c137ce0b04 1-21
+tests/test_jardim_elite.py
+  s_7341164d077f5a::t_15aa3556c43dac 1-34
+tests/test_npc_luis.py
+  s_7341164d077f5a::t_802fa4668cf517 1-32
+tests/test_retirada_cinzas.py
+  s_7341164d077f5a::t_9e76c428e31a20 1-33
+tools/analisar_convite_elter.py
+  s_7341164d077f5a::t_83b380c5e98ecc 1-45
+tools/diagnosticar_bencao_leitura.py
+  s_7341164d077f5a::t_62f4b2941bc555 1-60
+tools/diagnosticar_inventario_swethc.py
+  s_7341164d077f5a::t_c5f631d8c24759 1-27
+tools/diagnosticar_luis_domination.py
+  s_7341164d077f5a::t_91412f83f9dbf7 1-31
+tools/diagnosticar_modal_cte.py
+  s_7341164d077f5a::t_025ec445121563 1-19
+tools/executar_servico_swethc.py
+  s_7341164d077f5a::t_19fef1042b9784 1-25
+tools/medir_menu_luis.py
+  s_7341164d077f5a::t_d6930c24b99092 1-30
+tools/provar_clique_reparo.py
+  s_7341164d077f5a::t_eae1277c590aab 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "26453554cb1e4886c1d1c0761da2552a4e1f9ea1",
+  "prompts": {},
+  "sessions": {
+    "s_127d1487d3ad0e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d731-6cb3-7372-b371-b08a6ef56605",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Gabriel Renovato <86806861+GabrielRenovato@users.noreply.github.com>"
+    },
+    "s_281489d6a7cab5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1c90c0a8-4dc7-4034-b05d-355b3fc00c92",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Gabriel Renovato <86806861+GabrielRenovato@users.noreply.github.com>"
+    },
+    "s_584910f7c1e27f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "764d1c0c-78a7-4639-a7b2-8e651e7e4374",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Gabriel Renovato <86806861+GabrielRenovato@users.noreply.github.com>"
+    },
+    "s_7341164d077f5a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1d731-6cb3-7372-b371-b08a6ef56605",
+        "model": "unknown"
+      },
+      "human_author": "Gabriel Renovato <86806861+GabrielRenovato@users.noreply.github.com>"
+    }
+  }
+}
