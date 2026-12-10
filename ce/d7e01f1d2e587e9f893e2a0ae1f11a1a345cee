@@ -1,0 +1,265 @@
+aika_web_control/README.md
+  s_491ac16cf9acdd::t_83e546fd16a8f4 1-37
+README.md
+  s_491ac16cf9acdd::t_c4d96869a50fa0 71-74
+aika_web_control/.gitignore
+  s_491ac16cf9acdd::t_9921a3ebc8ada8 1-18
+aika_web_control/abrir_multiview.bat
+  s_491ac16cf9acdd::t_68bb192448a294 1-3
+aika_web_control/aika_multiview.py
+  s_491ac16cf9acdd::t_1b75320498e7cd 1-275
+aika_web_control/build_android.ps1
+  s_491ac16cf9acdd::t_9e9f1eead21db1 1-38
+aika_web_control/calibrar_autoataque_alfeim.ps1
+  s_491ac16cf9acdd::t_c623d6e70b660b 1-34
+aika_web_control/chat_monitor.py
+  s_491ac16cf9acdd::t_2ff2555bb1341f 1-154
+aika_web_control/chat_replies.py
+  s_491ac16cf9acdd::t_b01f4b012dbd99 1-120
+aika_web_control/configure_cami.ps1
+  s_491ac16cf9acdd::t_023b055d825bbe 1-32
+aika_web_control/desktop_control.py
+  s_491ac16cf9acdd::t_888356f172a320 1-143
+aika_web_control/desktop_hunting.py
+  s_491ac16cf9acdd::t_f632c23bfd7b07 1-112
+aika_web_control/diagnosticar_ponte_domination.ps1
+  s_491ac16cf9acdd::t_e1039ef665f429 1-11
+aika_web_control/drop_monitor.py
+  s_491ac16cf9acdd::t_ed5e9c6d192d40 1-288
+aika_web_control/drops_server.py
+  s_491ac16cf9acdd::t_05bcf02626043b 1-150
+aika_web_control/dwm_preview.py
+  s_491ac16cf9acdd::t_a1c4929a8c3846 1-67
+aika_web_control/farm_history.py
+  s_491ac16cf9acdd::t_a389449291ad22 1-44
+aika_web_control/farm_history_sync.py
+  s_491ac16cf9acdd::t_051c1735d2c4f5 1-61
+aika_web_control/farm_rate.py
+  s_491ac16cf9acdd::t_21fee66226e62e 1-92
+aika_web_control/firebase/firestore.indexes.json
+  s_491ac16cf9acdd::t_e32a05c5bf2f9c 1
+aika_web_control/firebase/firestore.rules
+  s_491ac16cf9acdd::t_508943c2df6081 1-41
+aika_web_control/hunting_integration.py
+  s_491ac16cf9acdd::t_3a9dc5033a89f0 1-265
+aika_web_control/inspecionar_menus_jardim.ps1
+  s_491ac16cf9acdd::t_a47ff257f30b19 1-13
+aika_web_control/item_prices.json
+  s_491ac16cf9acdd::t_afeda3e2d2aff6 1-58
+aika_web_control/item_valuation.py
+  s_491ac16cf9acdd::t_066e280eaba207 1-83
+aika_web_control/mobile_android/.gitignore
+  s_491ac16cf9acdd::t_edb63fdb394c00 1-6
+aika_web_control/mobile_android/app/build.gradle
+  s_491ac16cf9acdd::t_bb0b257dee76d6 1-17
+aika_web_control/mobile_android/app/src/androidTest/java/com/huntingaitan/drops/DesignSmoke.java
+  s_491ac16cf9acdd::t_15525be3b0772b 1-55
+aika_web_control/mobile_android/app/src/main/AndroidManifest.xml
+  s_491ac16cf9acdd::t_8e713c18af76f4 1-26
+aika_web_control/mobile_android/app/src/main/assets/item_icons/index.json
+  s_491ac16cf9acdd::t_2e2dfa2d3e7ad3 1
+aika_web_control/mobile_android/app/src/main/java/com/huntingaitan/drops/ChatAlertActionReceiver.java
+  s_491ac16cf9acdd::t_6674ef5b9760a2 1-8
+aika_web_control/mobile_android/app/src/main/java/com/huntingaitan/drops/ChatAlertService.java
+  s_491ac16cf9acdd::t_c039ae160b7d80 1-102
+aika_web_control/mobile_android/app/src/main/java/com/huntingaitan/drops/ChatOverlay.java
+  s_491ac16cf9acdd::t_a2a5ea6b9a5348 1-40
+aika_web_control/mobile_android/app/src/main/java/com/huntingaitan/drops/DropApplication.java
+  s_491ac16cf9acdd::t_b238f8f12a1c8d 1-62
+aika_web_control/mobile_android/app/src/main/java/com/huntingaitan/drops/DropMessagingService.java
+  s_491ac16cf9acdd::t_6d1523e58b6b38 1-47
+aika_web_control/mobile_android/app/src/main/java/com/huntingaitan/drops/DropUi.java
+  s_491ac16cf9acdd::t_ad99ad8f081158 1-84
+aika_web_control/mobile_android/app/src/main/java/com/huntingaitan/drops/FarmChart.java
+  s_491ac16cf9acdd::t_01eb369da69a4f 1-73
+aika_web_control/mobile_android/app/src/main/java/com/huntingaitan/drops/FarmHistoryData.java
+  s_491ac16cf9acdd::t_7337c6051cedce 1-12
+aika_web_control/mobile_android/app/src/main/java/com/huntingaitan/drops/GoldQuote.java
+  s_491ac16cf9acdd::t_a09b4449675515 1-50
+aika_web_control/mobile_android/app/src/main/java/com/huntingaitan/drops/ItemIconView.java
+  s_491ac16cf9acdd::t_3b6f4885bf8565 1-27
+aika_web_control/mobile_android/app/src/main/java/com/huntingaitan/drops/ItemIcons.java
+  s_491ac16cf9acdd::t_e95e4ba1f7c98e 1-96
+aika_web_control/mobile_android/app/src/main/java/com/huntingaitan/drops/MainActivity.java
+  s_491ac16cf9acdd::t_069fa3568f6cb3 1-438
+aika_web_control/mobile_android/app/src/main/java/com/huntingaitan/drops/ReplyActivity.java
+  s_491ac16cf9acdd::t_3d446acbef209f 1-78
+aika_web_control/mobile_android/app/src/main/res/drawable/ic_drop.xml
+  s_491ac16cf9acdd::t_29cca3b8180811 1-4
+aika_web_control/mobile_android/app/src/main/res/drawable/launcher_background.xml
+  s_491ac16cf9acdd::t_f3b759c626a752 1-3
+aika_web_control/mobile_android/app/src/main/res/drawable/launcher_foreground.xml
+  s_491ac16cf9acdd::t_ee31a78aa267fe 1-8
+aika_web_control/mobile_android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+  s_491ac16cf9acdd::t_b16e63d0a19f4f 1-4
+aika_web_control/mobile_android/app/src/main/res/values/styles.xml
+  s_491ac16cf9acdd::t_798b2ce58889dd 1-10
+aika_web_control/mobile_android/app/src/main/res/xml/data_extraction_rules.xml
+  s_491ac16cf9acdd::t_e16cffde094bb8 1-10
+aika_web_control/mobile_android/app/src/test/java/com/huntingaitan/drops/ChatAlertTest.java
+  s_491ac16cf9acdd::t_a40bc185de0c75 1-80
+aika_web_control/mobile_android/app/src/test/java/com/huntingaitan/drops/ChatOverlayTest.java
+  s_491ac16cf9acdd::t_92c2660b7fba6f 1-44
+aika_web_control/mobile_android/app/src/test/java/com/huntingaitan/drops/DecodedRegionShadow.java
+  s_491ac16cf9acdd::t_a15aaffbd88c00 1-25
+aika_web_control/mobile_android/app/src/test/java/com/huntingaitan/drops/GoldQuoteTest.java
+  s_491ac16cf9acdd::t_cd4f5e0439bbce 1-130
+aika_web_control/mobile_android/app/src/test/java/com/huntingaitan/drops/ItemIconsTest.java
+  s_491ac16cf9acdd::t_a82d4964576deb 1-53
+aika_web_control/mobile_android/app/src/test/java/com/huntingaitan/drops/LootRateTest.java
+  s_491ac16cf9acdd::t_d063cf38cc0e44 1-63
+aika_web_control/mobile_android/app/src/test/java/com/huntingaitan/drops/ReplyTest.java
+  s_491ac16cf9acdd::t_47bc6a03c40bca 1-23
+aika_web_control/mobile_android/app/src/test/java/com/huntingaitan/drops/ScreenDesignTest.java
+  s_491ac16cf9acdd::t_78715a7357af91 1-118
+aika_web_control/mobile_android/build.gradle
+  s_491ac16cf9acdd::t_b96ba7efca3948 1
+aika_web_control/mobile_android/gradle.properties
+  s_491ac16cf9acdd::t_9f9eb1c3c3746e 1-4
+aika_web_control/mobile_android/settings.gradle
+  s_491ac16cf9acdd::t_efe9c54263b0f4 1-4
+aika_web_control/mobile_push.py
+  s_491ac16cf9acdd::t_33e27def9676e4 1-385
+aika_web_control/native_chat_send.py
+  s_491ac16cf9acdd::t_6ea610c2657d4f 1-255
+aika_web_control/observar_autoataque_alfeim.ps1
+  s_491ac16cf9acdd::t_253c23d05f4e35 1-8
+aika_web_control/open_alfeim.ps1
+  s_491ac16cf9acdd::t_adc20f71a422ad 1-45
+aika_web_control/open_domination.ps1
+  s_491ac16cf9acdd::t_d852dac0121fff 1-64
+aika_web_control/open_hunting_character.ps1
+  s_491ac16cf9acdd::t_f45826acaaee28 1-20
+aika_web_control/open_hunting_clients.ps1
+  s_491ac16cf9acdd::t_b60f15a9e1283e 1-29
+aika_web_control/open_hunting_outros_tres.ps1
+  s_491ac16cf9acdd::t_461a847f8ec5b7 1-25
+aika_web_control/probe_accessories.ps1
+  s_491ac16cf9acdd::t_8c2f7c48f789cb 1-9
+aika_web_control/probe_accessories.py
+  s_491ac16cf9acdd::t_2f38ac756a88e1 1-65
+aika_web_control/probe_chat.py
+  s_491ac16cf9acdd::t_c68d245e1b30f9 1-35
+aika_web_control/probe_reply_thread.py
+  s_491ac16cf9acdd::t_39ea04855002ca 1-17
+aika_web_control/process_elevation.ps1
+  s_491ac16cf9acdd::t_e70ee11448ec8b 1-24
+aika_web_control/provar_entrada_domination.ps1
+  s_491ac16cf9acdd::t_694dea68aa25db 1-31
+aika_web_control/reopen_domination_erza.ps1
+  s_491ac16cf9acdd::t_244c56670c8ba2 1-31
+aika_web_control/requirements.txt
+  s_491ac16cf9acdd::t_90f4d51bf79845 1-10
+aika_web_control/restart_all_hunting.ps1
+  s_491ac16cf9acdd::t_c3c30557621627 1-54
+aika_web_control/restart_erza_swethc.ps1
+  s_491ac16cf9acdd::t_d7879ad298cd10 1-31
+aika_web_control/restart_hunting_domination.ps1
+  s_491ac16cf9acdd::t_5b26bdf5bcbbb0 1-37
+aika_web_control/restart_hunting_erza.ps1
+  s_491ac16cf9acdd::t_ea69a569a9da8b 1-40
+aika_web_control/restart_hunting_field_profiles.ps1
+  s_491ac16cf9acdd::t_881ffe221e259a 1-43
+aika_web_control/restart_hunting_swethc.ps1
+  s_491ac16cf9acdd::t_e5ed0697f995fe 1-63
+aika_web_control/restart_swethc_domination.ps1
+  s_491ac16cf9acdd::t_286123f7c287d1 1-31
+aika_web_control/restart_three_profiles.ps1
+  s_491ac16cf9acdd::t_c8366208cca8b7 1-31
+aika_web_control/server.py
+  s_491ac16cf9acdd::t_4cf69d68b8aa45 1-480
+aika_web_control/start.bat
+  s_491ac16cf9acdd::t_e78a4390c1da92 1-8
+aika_web_control/start_admin.bat
+  s_491ac16cf9acdd::t_f1b4ac544726c2 1-4
+aika_web_control/start_admin.ps1
+  s_491ac16cf9acdd::t_ab0bbcf98237dd 1-29
+aika_web_control/start_drops.bat
+  s_491ac16cf9acdd::t_cd9a5ae9541a9c 1-3
+aika_web_control/start_drops.ps1
+  s_491ac16cf9acdd::t_c56d0edd998da8 1-54
+aika_web_control/start_multiview.ps1
+  s_491ac16cf9acdd::t_af47284dceb7eb 1-26
+aika_web_control/static/drops.html
+  s_491ac16cf9acdd::t_f962779fb5ca2b 1-83
+aika_web_control/static/hunt-desktop.html
+  s_491ac16cf9acdd::t_46aeddcf9c2906 1-38
+aika_web_control/static/hunt-mobile.css
+  s_491ac16cf9acdd::t_50501e752ec951 1-3
+aika_web_control/static/hunt-web.js
+  s_491ac16cf9acdd::t_9ee7435adb8457 1-27
+aika_web_control/static/index.html
+  s_491ac16cf9acdd::t_2578f13b6f2c27 1-159
+aika_web_control/static/mobile_setup.html
+  s_491ac16cf9acdd::t_1e00259510a5f5 1-24
+aika_web_control/tests/test_chat_monitor.py
+  s_491ac16cf9acdd::t_0aea04bf1dd142 1-123
+aika_web_control/tests/test_chat_replies.py
+  s_491ac16cf9acdd::t_6c14b1a28b3faa 1-62
+aika_web_control/tests/test_desktop_hunting.py
+  s_491ac16cf9acdd::t_1ee74491d1a2e1 1-132
+aika_web_control/tests/test_drop_monitor.py
+  s_491ac16cf9acdd::t_2c7a32d51158d9 1-256
+aika_web_control/tests/test_dwm_preview.py
+  s_491ac16cf9acdd::t_e50f95ae82d62c 1-30
+aika_web_control/tests/test_farm_history.py
+  s_491ac16cf9acdd::t_9cf2781d357838 1-44
+aika_web_control/tests/test_farm_history_sync.py
+  s_491ac16cf9acdd::t_d0d5cb623d0f64 1-36
+aika_web_control/tests/test_farm_rate.py
+  s_491ac16cf9acdd::t_ab3662a34d6e0f 1-119
+aika_web_control/tests/test_hunting_integration.py
+  s_491ac16cf9acdd::t_539832b71d8335 1-104
+aika_web_control/tests/test_hunting_menus.js
+  s_491ac16cf9acdd::t_b904b1813b4cd5 1-24
+aika_web_control/tests/test_item_valuation.py
+  s_491ac16cf9acdd::t_db557c15af5459 1-102
+aika_web_control/tests/test_mobile_push.py
+  s_491ac16cf9acdd::t_3b055e7477094d 1-163
+aika_web_control/tests/test_multiview_layout.py
+  s_491ac16cf9acdd::t_f741aa9e38c18f 1-65
+aika_web_control/tests/test_remote_control.py
+  s_491ac16cf9acdd::t_1877664b13604b 1-167
+aika_web_control/tests/test_touchpad.js
+  s_491ac16cf9acdd::t_f7369eafb69218 1-39
+aika_web_control/tests/test_window_activation.py
+  s_491ac16cf9acdd::t_8cc8a11f1fa086 1-59
+aika_web_control/tools/export_item_icons.py
+  s_491ac16cf9acdd::t_a7729e4de96a0b 1-58
+aika_web_control/update_chat_replies.ps1
+  s_491ac16cf9acdd::t_446dceafbc38f6 1-9
+aika_web_control/win32_input.py
+  s_491ac16cf9acdd::t_a78bfa5ff458c0 1-352
+aika_web_control/window_activation.py
+  s_491ac16cf9acdd::t_fdede3fe48f8cf 1-29
+aika_web_control/window_capture.py
+  s_491ac16cf9acdd::t_c6d985c7f7f326 1-111
+aika_web_control/window_registry.py
+  s_491ac16cf9acdd::t_cdc8008b9f13f6 1-145
+docs/aika-drops-android.md
+  s_491ac16cf9acdd::t_fb43396999ad34 1-167
+docs/aika-drops.md
+  s_491ac16cf9acdd::t_c258e76847b1d4 1-171
+docs/aika-multiview.md
+  s_491ac16cf9acdd::t_46e70540c1aea7 1-60
+docs/aika-reabertura-hunting.md
+  s_491ac16cf9acdd::t_d17218eb8faa58 1-21
+docs/aika-web-control.md
+  s_491ac16cf9acdd::t_03828261eb01a2 1-349
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ced7e01f1d2e587e9f893e2a0ae1f11a1a345cee",
+  "prompts": {},
+  "sessions": {
+    "s_491ac16cf9acdd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25fd8-1f32-78d2-9ce8-ca1875ec2f27",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Gabriel Renovato <86806861+GabrielRenovato@users.noreply.github.com>"
+    }
+  }
+}
