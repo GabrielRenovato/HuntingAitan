@@ -59,7 +59,9 @@ alterar o executavel, abra o primeiro pelo Lutris e rode:
 
     tools/bazzite/segundo_aika.sh
 
-O script abre o launcher no mesmo prefixo e wineserver, com o ambiente do DXVK
-copiado do primeiro cliente. Enquanto o segundo cliente abre, o primeiro fica
+O script abre o launcher dentro do container do Steam Runtime em que o Lutris
+rodou o primeiro (nsenter no namespace de usuario e de montagem dele), com o
+mesmo ambiente. Aberto de fora do container, o segundo cliente aparece, mas o
+wineserver nao le a memoria dele e o bot recebe acesso negado. Enquanto o segundo cliente abre, o primeiro fica
 com outro titulo, que volta a `AikaClient` em seguida, e o painel enxerga os
 dois clientes.
