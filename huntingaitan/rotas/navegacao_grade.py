@@ -88,19 +88,21 @@ class Grade:
 
 def ler_grade(dados,centro,raio=48):
     if not 4<=raio<=64:raise ValueError('Raio da grade fora dos limites')
-    b=dados.base-0x400000;cena=dados.cena_validada();mapa=dados.u32(cena+0x38)
-    origem=struct.unpack('<2i',dados.read(b+0x322c3b4,8))[::-1]
+    from huntingaitan.leitura.contrato_cliente import rvas_de
+    r=rvas_de(dados);b=dados.base;cena=dados.cena_validada();mapa=dados.u32(cena+0x38)
+    o,a,f=b+r['grade_origem'],b+r['grade_alturas'],b+r['grade_flags']
+    origem=struct.unpack('<2i',dados.read(o,8))[::-1]
     x=math.floor(centro[0]-origem[0]);y=math.floor(centro[1]-origem[1])
     if not 0<=x<768 or not 0<=y<768:raise RuntimeError('Origem da grade nao corresponde a posicao atual')
-    hp=dados.u32(b+0x7c5bc8)
+    hp=dados.u32(a)
     if not 0x10000<=hp<=0xffff0000-768*768*2:raise RuntimeError('Tabela de alturas indisponivel')
     x0,x1=max(0,x-raio),min(767,x+raio);y0,y1=max(0,y-raio),min(767,y+raio)
     largura=x1-x0+1;flags=bytearray();alturas=[]
     for linha in range(y0,y1+1):
         offset=(linha*768+x0)*2
-        r=dados.read(b+0xb8b2f0+offset,largura*2);flags.extend(r[::2])
+        linha_raw=dados.read(f+offset,largura*2);flags.extend(linha_raw[::2])
         alturas.extend(struct.unpack('<'+'h'*largura,dados.read(hp+offset,largura*2)))
-    if dados.cena_validada()!=cena or dados.u32(cena+0x38)!=mapa or struct.unpack('<2i',dados.read(b+0x322c3b4,8))[::-1]!=origem or dados.u32(b+0x7c5bc8)!=hp:
+    if dados.cena_validada()!=cena or dados.u32(cena+0x38)!=mapa or struct.unpack('<2i',dados.read(o,8))[::-1]!=origem or dados.u32(a)!=hp:
         raise RuntimeError('Mapa mudou durante a leitura da grade')
     grade=Grade(origem,(x0,y0),largura,y1-y0+1,bytes(flags),tuple(alturas),mapa)
     if not grade.livre((x,y)):raise RuntimeError('Celula do personagem aparece bloqueada; grade nao validada nesta posicao')

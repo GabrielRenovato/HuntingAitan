@@ -15,6 +15,8 @@ _ANTIGO = dict(
     acao_cena=0x10f720, movimento=0x7d820, vt_movimento=0x32bb34, reviver=0xe60d0,
     reviver_modo1=0x2e267d4, reviver_modo2=0x2e267c4, cena_ativa=0x2b9b148,
     contexto=0x2b9b1e0, itens=0x159a290, cte_cancelar=0,
+    # Grade de colisao do mapa (navegacao_grade): origem, ponteiro de alturas, flags.
+    grade_origem=0x2e2c3b4, grade_alturas=0x3c5bc8, grade_flags=0x78b2f0,
     # Rotinas dos controles de interface (paineis_nativos.CONTROLES).
     ctl_dificuldade=0x132010, ctl_entrar=0x131e50, ctl_grupo=0xd4c20, ctl_passe=0x14d4c0,
 )
@@ -27,6 +29,7 @@ RVAS = {
         acao_cena=0x10f8a0, movimento=0x7d980, vt_movimento=0x32be74, reviver=0xe6220,
         reviver_modo1=0x2e2b3f4, reviver_modo2=0x2e2b3e4, cena_ativa=0x2b9fdd4,
         contexto=0x2b9fe08, itens=0x159eec0, cte_cancelar=0x1b0bb0,
+        grade_origem=0x2e30fd4, grade_alturas=0x3c6bc8, grade_flags=0x78c2f0,
         ctl_dificuldade=0x132160, ctl_entrar=0x131fa0, ctl_grupo=0xd4da0, ctl_passe=0x14d670,
     ),
 }
