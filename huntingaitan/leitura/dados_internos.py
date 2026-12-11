@@ -79,6 +79,19 @@ class DadosInternos:
         if not self.k.ReadProcessMemory(self.handle,address,buf,size,ctypes.byref(n)) or n.value!=size:raise RuntimeError('Dado interno indisponivel. O personagem pode estar carregando o mapa.')
         return buf.raw
     def u32(self,a):return struct.unpack('<I',self.read(a,4))[0]
+    def espera_habilidade(self):
+        """Segundos ate o cliente aceitar uma habilidade (trava de 500 ms apos o ultimo
+        golpe ou skill). None quando o contrato desta versao nao tem o relogio."""
+        from huntingaitan.leitura.contrato_cliente import rvas_de
+        relogio=rvas_de(self).get('relogio')
+        if not relogio:return None
+        try:
+            cena=self.u32(self.base+self.layout['active_scene_rva']);agora=self.u32(self.u32(self.base+relogio)+0x84)
+            ultimo=self.u32(cena+0xd8dc0)
+        except RuntimeError:return None
+        decorrido=(agora-ultimo)&0xffffffff
+        if decorrido>=0x80000000:return None
+        return max(0.,(500-decorrido)/1000) if decorrido<500 else 0.
     def entidade(self,ptr):
         if not ptr:return None
         # Campos usados pela validacao de alvo e pelo calculo de HP/MP do assistente.

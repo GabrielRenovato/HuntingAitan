@@ -892,7 +892,11 @@ def _executar_motor(profile,event_sink,control,percurso=None):
                     if tecla!='1':log('Tecla de habilidade enviada.',tecla=tecla,intervalo=cadencia.recargas[tecla],recarga_real=real)
                 elif tecla and not item and p['background_keys']:
                     resposta=entrada.ultima_resposta or {}
-                    if resposta.get('motivo')=='recusado_pelo_cliente':
+                    if resposta.get('motivo')=='janela_do_cliente':
+                        # Sem pedido enviado: volta a tentar quando a trava do cliente abrir.
+                        metricas['janela_cliente']=metricas.get('janela_cliente',0)+1
+                        cadencia.livre_em=max(cadencia.livre_em,agora+resposta['espera'])
+                    elif resposta.get('motivo')=='recusado_pelo_cliente':
                         metricas['recusas']+=1;vigia_ataque.enviado()
                         cadencia.recusada(tecla,agora)
                         event_sink(dict(event='action_rejected',**resposta,target_id=target['id']))
@@ -1307,8 +1311,11 @@ def _executar_motor(profile,event_sink,control,percurso=None):
                         event_sink(dict(event='action',key=tecla_r,kind='reacao',rule_index=reacoes.indices[id(escolhida)],nome=escolhida['nome'],tipo=escolhida['tipo'],hp=hp_atual,mp=player['mp'],target_id=target['id'] if target else None))
                         log('Reacao de sobrevivencia enviada.',nome=escolhida['nome'],tecla=tecla_r,tipo=escolhida['tipo'],hp=round(hp_atual,3))
                     else:
-                        reacoes.recusada(escolhida,time.monotonic())
                         resposta=getattr(entrada,'ultima_resposta',None) or {}
+                        if resposta.get('motivo')=='janela_do_cliente':
+                            chave_r=escolhida['nome'] or escolhida['tecla']
+                            reacoes.proximo_em[chave_r]=time.monotonic()+resposta['espera']
+                        else:reacoes.recusada(escolhida,time.monotonic())
                         if resposta.get('motivo')=='recusado_pelo_cliente':
                             metricas['recusas']+=1;event_sink(dict(event='action_rejected',**resposta,target_id=target['id'] if target else None))
                     esperar(.015);continue

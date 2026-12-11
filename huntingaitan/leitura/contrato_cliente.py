@@ -19,6 +19,7 @@ _ANTIGO = dict(
     grade_origem=0x2e2c3b4, grade_alturas=0x3c5bc8, grade_flags=0x78b2f0,
     # Rotinas dos controles de interface (paineis_nativos.CONTROLES).
     ctl_dificuldade=0x132010, ctl_entrar=0x131e50, ctl_grupo=0xd4c20, ctl_passe=0x14d4c0,
+    relogio=0,  # trava de habilidade nao mapeada nesta versao
 )
 
 RVAS = {
@@ -31,6 +32,10 @@ RVAS = {
         contexto=0x2b9fe08, itens=0x159eec0, cte_cancelar=0x1b0bb0,
         grade_origem=0x2e30fd4, grade_alturas=0x3c6bc8, grade_flags=0x78c2f0,
         ctl_dificuldade=0x132160, ctl_entrar=0x131fa0, ctl_grupo=0xd4da0, ctl_passe=0x14d670,
+        # Relogio do cliente: [[relogio]+0x84] em ms. A rotina de habilidade (0x4f1de0)
+        # recusa o pedido antes de 500 ms desde [cena+0xd8dc0], que o ataque normal
+        # automatico (0x555dd0) e cada habilidade (0x4ee6c0) regravam.
+        relogio=0x2e2b0bc,
     ),
 }
 

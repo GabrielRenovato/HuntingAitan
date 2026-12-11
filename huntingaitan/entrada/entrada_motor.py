@@ -48,6 +48,11 @@ class EntradaMotor(EntradaJanela):
         if skill:
             if not skill['ready']:
                 self.ultima_resposta=dict(tecla=tecla,skill=skill['skill'],ok=False,motivo='recarga_em_andamento');return False
+            # Pedido dentro da trava de 500 ms do cliente e sempre recusado. Esperar o
+            # instante exato evita repetir a recusa no mesmo compasso do ataque automatico.
+            espera=getattr(self.dados,'espera_habilidade',lambda:None)()
+            if espera:
+                self.ultima_resposta=dict(tecla=tecla,skill=skill['skill'],ok=False,motivo='janela_do_cliente',espera=espera);return False
             self.parar_movimento()
             resposta=self.ponte.usar(skill['skill'])
             self.ultima_resposta=dict(tecla=tecla,skill=skill['skill'],ok=bool(resposta.get('resultado')),motivo='aceito_pelo_cliente' if resposta.get('resultado') else 'recusado_pelo_cliente')
