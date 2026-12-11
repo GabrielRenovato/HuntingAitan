@@ -40,7 +40,7 @@ import org.json.*;
 
 public class MainActivity extends Activity {
     private final int BG=DropUi.BG, PANEL=DropUi.PANEL, TEXT=DropUi.TEXT, MUTED=DropUi.MUTED, GREEN=DropUi.JADE, GOLD=DropUi.GOLD;
-    private final String[] accountIds={"domination","swethc","erza","alfeim"}, accountNames={"Domination","SweThc","ErzaSama","Alfeim"};
+    private final String[] accountIds={"salamito"}, accountNames={"Salamito"};
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final ExecutorService io=Executors.newSingleThreadExecutor();
     private SharedPreferences prefs;
@@ -238,10 +238,10 @@ public class MainActivity extends Activity {
             renderFarmHistory();
             rateValue.setText(rate==null||rate.isNull("gold_per_hour")?"Medindo…":numbers.format(rate.optLong("gold_per_hour"))+" gold/h");
             rateDetail.setText(rate==null?"Aguardando estimativa do coletor":rate.isNull("gold_per_hour")?"Aguardando 1 minuto de amostra":"Últimos "+numbers.format(rate.optLong("elapsed_seconds")/60)+" min · "+numbers.format(rate.optLong("quantity"))+" itens · "+numbers.format(rate.optLong("unpriced_quantity"))+" sem cotação"+(rate.optBoolean("partial")?" · contas medindo":""));
-            for(int r=0;r<2;r++){
+            for(int r=0;r<(accountIds.length+1)/2;r++){
                 LinearLayout line=row();line.setGravity(Gravity.TOP);
                 for(int col=0;col<2;col++){
-                    final int i=r*2+col;final String id=accountIds[i];JSONObject t=totals==null?null:totals.optJSONObject(id);boolean live=isOnline(accounts,id);LinearLayout tile=card();tile.setPadding(dp(14),dp(14),dp(14),dp(14));
+                    final int i=r*2+col;if(i>=accountIds.length){if(accountIds.length>1)line.addView(new View(this),new LinearLayout.LayoutParams(0,-2,1));continue;}final String id=accountIds[i];JSONObject t=totals==null?null:totals.optJSONObject(id);boolean live=isOnline(accounts,id);LinearLayout tile=card();tile.setPadding(dp(14),dp(14),dp(14),dp(14));
                     LinearLayout top=row();top.addView(new DropUi.Crest(this,i),lp(38,38));View spacer=new View(this);top.addView(spacer,new LinearLayout.LayoutParams(0,1,1));top.addView(pill(live?"● LIVE":"○ OFF",live?GREEN:MUTED,live?0xff153a33:0xff1e2b3a));tile.addView(top);gap(tile,13);
                     tile.addView(text(accountNames[i],15,TEXT,true));gap(tile,7);TextView count=text(snapshot==null?"—":numbers.format(t==null?0:t.optLong("quantity")),25,DropUi.ACCOUNT[i],true);tile.addView(count);gap(tile,4);tile.addView(text((t==null?0:t.optInt("types"))+" tipos de item",11,MUTED,false));
                     JSONObject owner=accounts==null?null:accounts.optJSONObject(id);
@@ -255,7 +255,7 @@ public class MainActivity extends Activity {
                     tile.setContentDescription("Ver drops de "+accountNames[i]);tile.setOnClickListener(v->{account=id;page=1;onlyRare=false;showPage();});
                     LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,-2,1);if(col==0)tp.rightMargin=dp(10);line.addView(tile,tp);
                 }
-                accountCards.addView(line);if(r==0)gap(accountCards,10);
+                accountCards.addView(line);gap(accountCards,10);
             }
             recentRows.removeAllViews();JSONArray events=snapshot==null?null:snapshot.optJSONArray("recent");if(events==null||events.length()==0)empty(recentRows,"Seu próximo drop aparece aqui","O painel acompanha as quatro contas automaticamente.");
             else for(int i=0;i<Math.min(5,events.length());i++){JSONObject e=events.optJSONObject(i);if(e!=null)addItemRow(recentRows,e,true);}
@@ -341,7 +341,7 @@ public class MainActivity extends Activity {
         LinearLayout rulesCard=card();rulesCard.addView(label("O QUE VALE O ALERTA",GOLD));gap(rulesCard,11);rulesCard.addView(text("Sua lista de raros",20,TEXT,true));gap(rulesCard,8);rulesCard.addView(text("Separe os nomes por vírgula. Se preferir, use # seguido do ID do item.",12,MUTED,false));gap(rulesCard,15);
         rulesInput=field(prefs.getString("rules","enterrada"),"enterrada, nome do item, #1234");rulesInput.setSingleLine(false);rulesInput.setMinLines(3);rulesInput.setGravity(Gravity.TOP);rulesCard.addView(rulesInput);gap(rulesCard,10);rulesCard.addView(text("Qualquer item que contenha o nome cadastrado entra no radar.",11,MUTED,false));content.addView(rulesCard);gap(content,24);
         section("Personagens monitorados",null,null);ArrayList<CheckBox> boxes=new ArrayList<>();Set<String> selected=prefs.getStringSet("alert_accounts",new HashSet<>(Arrays.asList(accountIds)));LinearLayout grid=column();
-        for(int row=0;row<2;row++){LinearLayout line=row();for(int col=0;col<2;col++){int i=row*2+col;CheckBox b=new CheckBox(this);b.setText(accountNames[i]);b.setTextColor(TEXT);b.setTextSize(13);b.setChecked(selected.contains(accountIds[i]));b.setButtonTintList(new ColorStateList(new int[][]{new int[]{android.R.attr.state_checked},new int[]{}},new int[]{GREEN,0xff5b7187}));b.setPadding(dp(8),dp(10),dp(6),dp(10));b.setBackground(DropUi.surface(PANEL,dp(13),DropUi.LINE));boxes.add(b);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(53),1);if(col==0)cp.rightMargin=dp(9);line.addView(b,cp);}grid.addView(line);gap(grid,9);}content.addView(grid);gap(content,16);
+        for(int row=0;row<(accountIds.length+1)/2;row++){LinearLayout line=row();for(int col=0;col<2;col++){int i=row*2+col;if(i>=accountIds.length)continue;CheckBox b=new CheckBox(this);b.setText(accountNames[i]);b.setTextColor(TEXT);b.setTextSize(13);b.setChecked(selected.contains(accountIds[i]));b.setButtonTintList(new ColorStateList(new int[][]{new int[]{android.R.attr.state_checked},new int[]{}},new int[]{GREEN,0xff5b7187}));b.setPadding(dp(8),dp(10),dp(6),dp(10));b.setBackground(DropUi.surface(PANEL,dp(13),DropUi.LINE));boxes.add(b);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(53),1);if(col==0)cp.rightMargin=dp(9);line.addView(b,cp);}grid.addView(line);gap(grid,9);}content.addView(grid);gap(content,16);
         LinearLayout chatCard=card();chatCard.addView(label("MENSAGENS DO JOGO",0xffc4a2ff));gap(chatCard,10);chatCard.addView(text("Alguém falou com você?",20,TEXT,true));gap(chatCard,9);chatCard.addView(text("Receba as mensagens e toque em Responder para escrever pela conta que recebeu. Sussurros continuam privados; chat próximo é público.",12,MUTED,false));gap(chatCard,12);
         Switch localChat=chatSwitch("Chat próximo · branco","chat_local"),whisperChat=chatSwitch("Sussurros recebidos","chat_whisper"),ringChat=chatSwitch("Tocar e vibrar por 10 segundos","chat_ring");chatCard.addView(localChat);chatCard.addView(whisperChat);chatCard.addView(ringChat);gap(chatCard,10);chatCard.addView(text("Usa o volume de ALARME para tocar mesmo no silencioso. Não aumenta o volume sozinho. Para Não Perturbe, autorize o acesso abaixo; modos que bloqueiam alarmes ainda podem impedir o som.",12,MUTED,false));gap(chatCard,10);
         Switch floating=chatSwitch("Aviso fixo sobre outros apps","chat_overlay");chatCard.addView(floating);floating.setOnCheckedChangeListener((button,checked)->{prefs.edit().putBoolean("chat_overlay",checked).apply();if(!checked)ChatAlertService.dismiss(this);else if(!ChatOverlay.permitted(this))requestOverlay();});

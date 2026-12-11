@@ -16,7 +16,17 @@ from farm_history import FarmHistory
 
 ROOT=Path(__file__).resolve().parent
 SOURCE=Path(os.environ.get('HUNTING_AITAN_ROOT',str(Path(__file__).resolve().parents[1])))
-ACCOUNTS={'domination':'Domination','swethc':'SweThc','erza':'ErzaSama','alfeim':'alfeim'}
+def load_accounts(raw=None):
+    """Personagens monitorados. AIKA_DROPS_ACCOUNTS='salamito=Salamito,outra=Outra' troca a lista padrão."""
+    raw=os.environ.get('AIKA_DROPS_ACCOUNTS','') if raw is None else raw
+    pairs=[p.split('=',1) for p in raw.split(',') if p.strip()]
+    if not pairs:return {'domination':'Domination','swethc':'SweThc','erza':'ErzaSama','alfeim':'alfeim'}
+    if len(pairs)>4 or any(len(p)!=2 or not p[0].strip().isidentifier() or not p[1].strip() for p in pairs):
+        raise ValueError('AIKA_DROPS_ACCOUNTS inválido; use id=Nome separados por vírgula (até 4)')
+    return {k.strip().lower():v.strip() for k,v in pairs}
+
+
+ACCOUNTS=load_accounts()
 HASH_MULTI=CLIENT_SHA
 EQUIPMENT_OFFSET=0x80014
 EQUIPMENT_SLOTS=14

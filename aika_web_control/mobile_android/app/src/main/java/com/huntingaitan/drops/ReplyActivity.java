@@ -40,7 +40,7 @@ public class ReplyActivity extends Activity {
         body.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(dp(23)+insets.getSystemWindowInsetLeft(),dp(20)+insets.getSystemWindowInsetTop(),dp(23)+insets.getSystemWindowInsetRight(),dp(16)+insets.getSystemWindowInsetBottom());return insets;});
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(body);setContentView(scroll);
         TextView back=text("‹  Voltar",15,DropUi.JADE);back.setOnClickListener(v->finish());body.addView(back);
-        String account=event.optString("account"),name=account.equals("erza")?"ErzaSama":account.equals("swethc")?"SweThc":account.equals("domination")?"Domination":"Alfeim";
+        String account=event.optString("account"),name=event.optString("account_name",account.equals("salamito")?"Salamito":account);
         TextView heading=text("Responder como "+name,26,DropUi.TEXT);heading.setTypeface(null,Typeface.BOLD);body.addView(heading);
         boolean whisper="whisper".equals(event.optString("channel"));
         body.addView(text(whisper?"Sussurro para "+event.optString("sender"):"Chat próximo · todos ao redor podem ler",14,whisper?0xffc4a2ff:DropUi.GOLD));
