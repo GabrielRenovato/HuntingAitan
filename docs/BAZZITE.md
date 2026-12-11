@@ -50,3 +50,16 @@ Tambem da para usar variaveis: `AIKA_WINEPREFIX`, `AIKA_WINE`, `AIKA_PYTHON`.
 
 Se a captura vier preta (desvio zero), o motor suspende as teclas e avisa. Nesse caso,
 testar o Aika no Lutris com DXVK desligado (wined3d) antes de mexer no codigo.
+
+## Dois Aikas ao mesmo tempo
+
+O AikaCL.exe fecha ao abrir se ja existe uma janela chamada `AikaClient`
+(FindWindowA no inicio do cliente). Nao ha mutex. Para abrir o segundo sem
+alterar o executavel, abra o primeiro pelo Lutris e rode:
+
+    tools/bazzite/segundo_aika.sh
+
+O script abre o launcher no mesmo prefixo e wineserver, com o ambiente do DXVK
+copiado do primeiro cliente. Enquanto o segundo cliente abre, o primeiro fica
+com outro titulo, que volta a `AikaClient` em seguida, e o painel enxerga os
+dois clientes.
