@@ -938,8 +938,8 @@ def _executar_motor(profile,event_sink,control,percurso=None):
             # o fechamento nativo. A leitura atual do painel tem prioridade.
             aviso_atual=monitor.atual()
             if p['background_keys'] and aviso_atual and aviso_atual['tipo']=='season_pass':
-                from huntingaitan.leitura.paineis_nativos import HASH_MULTI,controle_visivel
-                if getattr(dados,'sha256',None)==HASH_MULTI and controle_visivel(dados,0x7578) is None:
+                from huntingaitan.leitura.paineis_nativos import com_paineis,controle_visivel
+                if com_paineis(dados) and controle_visivel(dados,0x7578) is None:
                     monitor.confirmar_fechamento_nativo('season_pass')
             aviso=monitor.atual();agora_modal=time.monotonic()
             if modal_bloqueia.is_set():

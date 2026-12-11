@@ -10,16 +10,19 @@ class MovimentoDesatualizado(ValueError):
 class OperacaoPonteRecusada(RuntimeError):
     """Callback respondeu e concluiu a sequência, mas recusou a operação."""
 
-HASHES={'a378297211a51bd0032975b2263c78b962a3a734caf5705a80319d129d246a3b','e286c435100b7e03ec326fba6ae4ec94ea4f9ed17c3e473a2c37a2f3651834b3'}
-CTE_CANCELAR_RVAS={'e286c435100b7e03ec326fba6ae4ec94ea4f9ed17c3e473a2c37a2f3651834b3':0x1b09a0}
+from huntingaitan.leitura.contrato_cliente import RVAS,HASH_MULTI,rvas as rvas_cliente
+HASHES=set(RVAS)
+CTE_CANCELAR_RVAS={h:r['cte_cancelar'] for h,r in RVAS.items() if r['cte_cancelar']}
 
 def validar_angulos(yaw,pitch):
     if not all(math.isfinite(x) and abs(x)<=.15 for x in (yaw,pitch)):raise ValueError('Incremento de camera deve ser finito e de ate 0.15 radianos')
 
 
-def montar(d,c,b,cte_cancelar_rva=0x1b09a0):
+def montar(d,c,b,cte_cancelar_rva=None,rvas=None):
     from keystone import Ks,KS_ARCH_X86,KS_MODE_32
     ks=Ks(KS_ARCH_X86,KS_MODE_32)
+    r=rvas or RVAS[HASH_MULTI]
+    if cte_cancelar_rva is None:cte_cancelar_rva=r['cte_cancelar']
     getlong=b+0x30b550;setlong=b+0x30b554;getmod=b+0x30b2c8;getproc=b+0x30b2a4;thread=b+0x30b3c0
     callback=f'''
     push ebp
@@ -55,7 +58,7 @@ def montar(d,c,b,cte_cancelar_rva=0x1b09a0):
     je sucesso
     cmp eax,3
     je remover
-    mov eax,dword ptr [{b+0x2b9b148}]
+    mov eax,dword ptr [{b+r['cena_ativa']}]
     cmp eax,dword ptr [esi+32]
     jne rejeitar
     mov ecx,eax
@@ -90,7 +93,7 @@ def montar(d,c,b,cte_cancelar_rva=0x1b09a0):
     je dialogo_liola
     cmp eax,2
     jne rejeitar
-    mov ecx,dword ptr [{b+0x2b9b1e0}]
+    mov ecx,dword ptr [{b+r['contexto']}]
     test ecx,ecx
     jz rejeitar
     mov ecx,dword ptr [ecx+0x8d2a8]
@@ -100,12 +103,12 @@ def montar(d,c,b,cte_cancelar_rva=0x1b09a0):
     jz rejeitar
     movss xmm1,dword ptr [esi+40]
     movss xmm2,dword ptr [esi+44]
-    mov eax,{b+0x1b46a0}
+    mov eax,{b+r['camera']}
     call eax
     jmp sucesso
     selecionar:
     push 0
-    mov eax,{b+0x109f60}
+    mov eax,{b+r['selecionar']}
     call eax
     mov dword ptr [esi+76],eax
     jmp sucesso
@@ -116,7 +119,7 @@ def montar(d,c,b,cte_cancelar_rva=0x1b09a0):
     cmp eax,11999
     ja rejeitar
     push eax
-    mov eax,{b+0xee0d0}
+    mov eax,{b+r['habilidade']}
     call eax
     mov dword ptr [esi+76],eax
     jmp sucesso
@@ -136,7 +139,7 @@ def montar(d,c,b,cte_cancelar_rva=0x1b09a0):
     cmp word ptr [edx+0x134],0
     jne rejeitar
     push edx
-    mov eax,{b+0x107270}
+    mov eax,{b+r['focar']}
     call eax
     mov ecx,dword ptr [esi+32]
     mov edx,dword ptr [esi+72]
@@ -185,11 +188,11 @@ def montar(d,c,b,cte_cancelar_rva=0x1b09a0):
     mov eax,dword ptr [esi+84]
     mov dword ptr [ecx+eax],edx
     push edx
-    mov eax,{b+0x107270}
+    mov eax,{b+r['focar']}
     call eax
     mov ecx,dword ptr [esi+32]
     push 1
-    mov eax,{b+0x10f720}
+    mov eax,{b+r['acao_cena']}
     call eax
     mov dword ptr [esi+76],eax
     jmp sucesso
@@ -231,7 +234,7 @@ def montar(d,c,b,cte_cancelar_rva=0x1b09a0):
     mov ebx,dword ptr [ecx+0xeadf4]
     test ebx,ebx
     jz rejeitar
-    cmp dword ptr [ebx],{b+0x32bb34}
+    cmp dword ptr [ebx],{b+r['vt_movimento']}
     jne rejeitar
     cmp dword ptr [ebx+0x1f4],0
     jne rejeitar
@@ -244,7 +247,7 @@ def montar(d,c,b,cte_cancelar_rva=0x1b09a0):
     call dword ptr [{b+0x30b298}]
     push eax
     mov ecx,ebx
-    mov eax,{b+0x7d820}
+    mov eax,{b+r['movimento']}
     call eax
     pop dword ptr [ebx+0x278]
     pop dword ptr [ebx+0x274]
@@ -327,10 +330,10 @@ def montar(d,c,b,cte_cancelar_rva=0x1b09a0):
     boot=bytes(ks.asm(bootstrap,inicio)[0])
     if len(cb)>0x400 or len(boot)>0x400:raise RuntimeError('Ponte excedeu limite')
     from huntingaitan.entrada.ponte_interface import montar_interface
-    extensao=montar_interface(d,c,b)
+    extensao=montar_interface(d,c,b,r)
     if len(extensao)>0x400:raise RuntimeError('Interface excedeu limite da ponte')
     from huntingaitan.entrada.ponte_reviver import montar_reviver
-    reviver=montar_reviver(d,c,b)
+    reviver=montar_reviver(d,c,b,r)
     if len(reviver)>0x400:raise RuntimeError('Ressurreição excedeu limite da ponte')
     return cb+b'\xcc'*(0x400-len(cb))+boot+b'\xcc'*(0x400-len(boot))+extensao+b'\xcc'*(0x400-len(extensao))+reviver
 
@@ -338,10 +341,10 @@ def montar(d,c,b,cte_cancelar_rva=0x1b09a0):
 class PonteCamera:
     def __init__(self,dados):
         self.dados=dados;self.hwnd=dados.hwnd;self.pid=dados.pid;self.h=None;self.codigo=0;self.d=0;self.instalada=False;self.incerta=False;self.seq=0;self.lock=threading.Lock();self.mutex=None
-        if dados.sha256 not in HASHES:raise RuntimeError('Cliente sem contrato validado')
+        rvas_cliente(dados.sha256)
         if not 0x10000<=dados.base<0xf0000000:raise RuntimeError('Base do modulo fora do intervalo x86 validado')
         # RVAs estaveis no hash validado; a assinatura inicial nao contem relocacoes.
-        if dados.read(dados.base+0x1b46a0,6)!=bytes.fromhex('558bec83ec1c'):raise RuntimeError('Rotina de camera diferente')
+        if dados.read(dados.base+self.rvas['camera'],6)!=bytes.fromhex('558bec83ec1c'):raise RuntimeError('Rotina de camera diferente')
         self.k=ctypes.WinDLL('kernel32',use_last_error=True);self.u=ctypes.WinDLL('user32',use_last_error=True)
         k=self.k;u=self.u
         k.OpenProcess.argtypes=[w.DWORD,w.BOOL,w.DWORD];k.OpenProcess.restype=w.HANDLE
@@ -374,7 +377,7 @@ class PonteCamera:
             raw=bytearray(4096)
             for off,val in ((4,self.original),(8,self.msg),(12,self.token),(48,self.thread),(56,self.hwnd),(84,dados.cfg('hover_entity_offset'))):struct.pack_into('<I',raw,off,val)
             for off,valor in ((0x100,b'user32.dll\0'),(0x120,b'CallWindowProcA\0')):raw[off:off+len(valor)]=valor
-            self.escrever(self.d,raw);code=montar(self.d,self.codigo,dados.base,CTE_CANCELAR_RVAS.get(dados.sha256,0));self.escrever(self.codigo,code);old=w.DWORD()
+            self.escrever(self.d,raw);code=montar(self.d,self.codigo,dados.base,self.rvas['cte_cancelar'],self.rvas);self.escrever(self.codigo,code);old=w.DWORD()
             if not k.VirtualProtectEx(self.h,self.codigo,4096,0x20,ctypes.byref(old)):raise RuntimeError('Protecao de codigo falhou')
             k.FlushInstructionCache(self.h,self.codigo,len(code));tid=w.DWORD();t=k.CreateRemoteThread(self.h,None,0,self.codigo+0x400,None,0,ctypes.byref(tid))
             if not t:
@@ -427,7 +430,7 @@ class PonteCamera:
             morte=localizar_morte(self.dados)
             if not morte or morte['painel']!=alvo_id:raise ValueError('Modal de morte não confirmado')
             assinatura=bytes.fromhex('558bec83ec14')
-            if self.dados.read(self.dados.base+0xe60d0,len(assinatura))!=assinatura:
+            if self.dados.read(self.dados.base+self.rvas['reviver'],len(assinatura))!=assinatura:
                 raise RuntimeError('Rotina de ressurreição difere do binário validado')
         if op in (13,16):
             from huntingaitan.leitura.paineis_nativos import CONTROLES,ASSINATURAS,controle_visivel
@@ -435,7 +438,7 @@ class PonteCamera:
             if op==16 and parametro not in (0x3c19,0x3c04,0x45a9):raise ValueError('Controle não permitido para a Mina Elite')
             interface=controle_visivel(self.dados,parametro,4) if op==16 else controle_visivel(self.dados,parametro)
             if not interface or interface['painel']!=alvo_id:raise ValueError('Painel nativo mudou antes do comando')
-            rva=CONTROLES[parametro][3];assinatura=bytes.fromhex(ASSINATURAS[rva])
+            rotina=CONTROLES[parametro][3];rva=self.rvas[rotina];assinatura=bytes.fromhex(ASSINATURAS[rotina])
             if self.dados.read(self.dados.base+rva,len(assinatura))!=assinatura:raise RuntimeError('Rotina de interface diferente do binário validado')
             if parametro in (0x3c04,0x45a9) and lparam not in (1,2):raise ValueError('Dificuldade da entrada não confirmada')
             if op==16 and lparam!=2:raise ValueError('A Mina exige Elite confirmado')
@@ -495,13 +498,17 @@ class PonteCamera:
             if op==3:self.instalada=False
             return dict(seq=seq,thread=self.dados.u32(self.d+52),status=status,resultado=self.dados.u32(self.d+76))
 
+    @property
+    def rvas(self):
+        from huntingaitan.leitura.contrato_cliente import rvas_de
+        return rvas_de(self.dados)
     def girar(self,yaw,pitch=0.):return self.pedir(2,yaw,pitch)
     def selecionar(self):return self.pedir(4)
     def cancelar_cte(self):
         from huntingaitan.leitura.modal_cte import localizar_cte
         modal=localizar_cte(self.dados)
         if modal is None:return False
-        rva=CTE_CANCELAR_RVAS.get(self.dados.sha256)
+        rva=self.rvas['cte_cancelar']
         if not rva:
             raise RuntimeError('Cancelamento CTE ainda não mapeado para esta versão do cliente.')
         raw=self.dados.read(self.dados.base+rva,0x32)
@@ -517,14 +524,14 @@ class PonteCamera:
     def interagir_liola(self,npc):
         from huntingaitan.leitura.npc_liola import conferir_liola
         if conferir_liola(self.dados,npc['ref'])!=npc:raise ValueError('Identidade da Liola mudou antes da interação')
-        if self.dados.read(self.dados.base+0x10f720,8)!=bytes.fromhex('558bec83ec28833d'):
+        if self.dados.read(self.dados.base+self.rvas['acao_cena'],8)!=bytes.fromhex('558bec83ec28833d'):
             raise RuntimeError('Assinatura da rotina de ação da cena mudou')
         return self.pedir(9,parametro=npc['ref'],alvo_id=npc['id'])
 
     def interagir_luis(self,npc):
         from huntingaitan.leitura.npc_luis import conferir_luis
         if conferir_luis(self.dados,npc['ref'])!=npc:raise ValueError('Identidade do Luis Mandez mudou antes da interação')
-        if self.dados.read(self.dados.base+0x10f720,8)!=bytes.fromhex('558bec83ec28833d'):
+        if self.dados.read(self.dados.base+self.rvas['acao_cena'],8)!=bytes.fromhex('558bec83ec28833d'):
             raise RuntimeError('Assinatura da rotina de ação da cena mudou')
         return self.pedir(11,parametro=npc['ref'],alvo_id=npc['id'])
 
@@ -533,21 +540,21 @@ class PonteCamera:
     def interagir_altar(self,altar):
         from huntingaitan.rotas.interacao_altar import conferir_altar
         if conferir_altar(self.dados,altar['ref'])!=altar:raise ValueError('Identidade do altar mudou antes da interação')
-        if self.dados.read(self.dados.base+0x10f720,8)!=bytes.fromhex('558bec83ec28833d'):
+        if self.dados.read(self.dados.base+self.rvas['acao_cena'],8)!=bytes.fromhex('558bec83ec28833d'):
             raise RuntimeError('Assinatura da rotina de ação da cena mudou')
         return self.pedir(12,parametro=altar['ref'],alvo_id=altar['id'])
 
     def interagir_portal_mina(self,portal):
         from huntingaitan.rotas.interacao_portal_mina import conferir_portal
         if conferir_portal(self.dados,portal['ref'])!=portal:raise ValueError('Identidade do portal da Mina mudou')
-        if self.dados.read(self.dados.base+0x10f720,8)!=bytes.fromhex('558bec83ec28833d'):
+        if self.dados.read(self.dados.base+self.rvas['acao_cena'],8)!=bytes.fromhex('558bec83ec28833d'):
             raise RuntimeError('Assinatura da rotina de ação da cena mudou')
         return self.pedir(15,parametro=portal['ref'],alvo_id=portal['id'])
 
     def interagir_npc_mina(self,npc):
         from huntingaitan.leitura.npc_mina import conferir_npc_mina
         if conferir_npc_mina(self.dados,npc['ref'],npc['funcao'])!=npc:raise ValueError('NPC da Mina mudou antes da interação')
-        if self.dados.read(self.dados.base+0x10f720,8)!=bytes.fromhex('558bec83ec28833d'):
+        if self.dados.read(self.dados.base+self.rvas['acao_cena'],8)!=bytes.fromhex('558bec83ec28833d'):
             raise RuntimeError('Assinatura da rotina de ação da cena mudou')
         return self.pedir(17,parametro=npc['ref'],alvo_id=npc['id'])
 

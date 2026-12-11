@@ -3,6 +3,7 @@
 0x429df0: registros de 20 bytes; 0x429ec0: sete bolsas de vinte slots.
 0x54a9f0: seis equipados e 140 slots participam de Reparar Todo.
 """
+from huntingaitan.leitura.contrato_cliente import rvas_de
 import struct
 
 
@@ -45,7 +46,7 @@ def equipamento_candidato(dados, item):
 def equipamento_reparavel(dados,item):
     if not 0<item['id']<31000:return False
     # ItemList: tipo, subtipo e durabilidade configurada. Outros tipos nao sao vendidos.
-    raw = dados.read(dados.base + 0x199a290 - 0x400000 + item['id']*0x1d0, 0x198)
+    raw = dados.read(dados.base + rvas_de(dados)['itens'] + item['id']*0x1d0, 0x198)
     tipo, subtipo = struct.unpack_from('<HH', raw, 0x100)
     return tipo == 0 and (subtipo <= 7 or 1001 <= subtipo <= 1008)
 
@@ -58,4 +59,4 @@ def precisa_reparar(dados,estado):
 
 
 def nome_item(dados, item):
-    return dados.read(dados.base + 0x199a290 - 0x400000 + item['id']*0x1d0, 64).split(b'\0')[0].decode('cp1252')
+    return dados.read(dados.base + rvas_de(dados)['itens'] + item['id']*0x1d0, 64).split(b'\0')[0].decode('cp1252')

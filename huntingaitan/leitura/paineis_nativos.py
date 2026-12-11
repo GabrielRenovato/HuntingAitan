@@ -1,17 +1,18 @@
 """Contratos de painéis do cliente multi, independentes de captura de tela."""
 import struct
 
-HASH_MULTI = 'e286c435100b7e03ec326fba6ae4ec94ea4f9ed17c3e473a2c37a2f3651834b3'
+from huntingaitan.leitura.contrato_cliente import HASH_MULTI, com_paineis  # noqa: F401
 # controle: painel na cena, recurso do painel, controle na cena, rotina, argumento.
 CONTROLES = {
-    0x3c18: (0xc9c1c, 0x3c01, 0xd8a50, 0x132010, 0x3c18),
-    0x3c19: (0xc9c1c, 0x3c01, 0xd8a54, 0x132010, 0x3c19),
-    0x3c04: (0xc9c1c, 0x3c01, 0xc9c34, 0x131e50, 0),
-    0x45a9: (0xd8a70, 0x45a1, 0xd8a74, 0xd4c20, 0x45a9),
-    0x7578: (0xedae0, 0x7579, None, 0x14d4c0, None),
+    0x3c18: (0xc9c1c, 0x3c01, 0xd8a50, 'ctl_dificuldade', 0x3c18),
+    0x3c19: (0xc9c1c, 0x3c01, 0xd8a54, 'ctl_dificuldade', 0x3c19),
+    0x3c04: (0xc9c1c, 0x3c01, 0xc9c34, 'ctl_entrar', 0),
+    0x45a9: (0xd8a70, 0x45a1, 0xd8a74, 'ctl_grupo', 0x45a9),
+    0x7578: (0xedae0, 0x7579, None, 'ctl_passe', None),
 }
-ASSINATURAS = {0x132010: '558bec8b4508', 0x131e50: '558bec83ec1c',
-               0xd4c20: '558bec83ec1c', 0x14d4c0: '568bf18b8ee0da0e00'}
+# Rotina -> RVA por versao em contrato_cliente.RVAS.
+ASSINATURAS = {'ctl_dificuldade': '558bec8b4508', 'ctl_entrar': '558bec83ec1c',
+               'ctl_grupo': '558bec83ec1c', 'ctl_passe': '568bf18b8ee0da0e00'}
 
 
 def _painel(dados, cena, offset, recurso):
@@ -28,7 +29,7 @@ def _painel(dados, cena, offset, recurso):
 
 def controle_visivel(dados, controle, dungeon=5):
     if dungeon not in (4,5):return None
-    if getattr(dados, 'sha256', None) != HASH_MULTI:
+    if not com_paineis(dados):
         return None
     poff, recurso, coff, _, _ = CONTROLES[controle]
     cena = dados.cena_validada()
@@ -54,7 +55,7 @@ def estado_mina(dados):
 
 
 def estado_dungeon(dados,dungeon):
-    if getattr(dados, 'sha256', None) != HASH_MULTI:
+    if not com_paineis(dados):
         return None
     cena = dados.cena_validada()
     if dungeon not in (4,5) or dados.u32(cena+0xd8a44) != dungeon:
@@ -70,7 +71,7 @@ def estado_dungeon(dados,dungeon):
 
 def avisos_ausentes(dados):
     """Dispensa buscas visuais redundantes só com ausência atual comprovada."""
-    if getattr(dados,'sha256',None)!=HASH_MULTI:return frozenset()
+    if not com_paineis(dados):return frozenset()
     from huntingaitan.leitura.modal_cte import localizar_cte
     try:
         cena=dados.cena_validada();ausentes=set()

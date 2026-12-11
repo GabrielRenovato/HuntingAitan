@@ -1,5 +1,7 @@
 """Somente o handler normal do modal tipo 5, com HP zero revalidado na thread."""
-def montar_reviver(d,c,b):
+def montar_reviver(d,c,b,r=None):
+    from huntingaitan.leitura.contrato_cliente import RVAS,HASH_MULTI
+    r=r or RVAS[HASH_MULTI]
     from keystone import Ks,KS_ARCH_X86,KS_MODE_32
     fonte=f'''
     mov ecx,dword ptr [{d+32}]
@@ -19,11 +21,11 @@ def montar_reviver(d,c,b):
     jne negar
     cmp dword ptr [eax+0x1c0],5
     jne negar
-    cmp dword ptr [{b+0x2e267d4}],0
+    cmp dword ptr [{b+r['reviver_modo1']}],0
     jne negar
-    cmp dword ptr [{b+0x2e267c4}],0
+    cmp dword ptr [{b+r['reviver_modo2']}],0
     jne negar
-    mov eax,{b+0xe60d0}
+    mov eax,{b+r['reviver']}
     call eax
     mov eax,1
     ret

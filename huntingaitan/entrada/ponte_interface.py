@@ -2,7 +2,9 @@
 from huntingaitan.leitura.paineis_nativos import CONTROLES
 
 
-def montar_interface(d, c, b):
+def montar_interface(d, c, b, r=None):
+    from huntingaitan.leitura.contrato_cliente import RVAS, HASH_MULTI
+    r = r or RVAS[HASH_MULTI]
     from keystone import Ks, KS_ARCH_X86, KS_MODE_32
     linhas = ['push ebx', 'push edi', f'mov ebx,dword ptr [{d+32}]', f'mov eax,dword ptr [{d+72}]']
     for controle in CONTROLES:
@@ -25,6 +27,6 @@ def montar_interface(d, c, b):
         linhas += ['mov ecx,ebx']
         if argumento is not None:
             linhas += [f'push {argumento}']
-        linhas += [f'mov eax,{b+rotina}', 'call eax', 'mov eax,1', 'jmp fim']
+        linhas += [f'mov eax,{b+r[rotina]}', 'call eax', 'mov eax,1', 'jmp fim']
     linhas += ['negar:', 'xor eax,eax', 'fim:', 'pop edi', 'pop ebx', 'ret']
     return bytes(Ks(KS_ARCH_X86, KS_MODE_32).asm('\n'.join(linhas), c+0x800)[0])
