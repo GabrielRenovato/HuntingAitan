@@ -15,7 +15,8 @@ if(typeof app.setAppUserModelId==='function')app.setAppUserModelId(perfilAumid);
 let win,worker=null,quitting=false,stopTimer=null,watcher=null,updates=null;
 let clientSelection={client_pid:0,client_hwnd:0};
 let profileLoadFailure=null;
-const clientEnv=()=>({...process.env,PYTHONUTF8:'1',AIKA_DATA_DIR:runtime.dataRoot,AIKA_CLIENT_PID:String(clientSelection.client_pid||0),AIKA_CLIENT_HWND:String(clientSelection.client_hwnd||0)});
+const paraMotor=p=>runtime.caminhoMotor?runtime.caminhoMotor(p):p;
+const clientEnv=()=>({...process.env,...(runtime.env||{}),PYTHONUTF8:'1',AIKA_DATA_DIR:paraMotor(runtime.dataRoot),AIKA_CLIENT_PID:String(clientSelection.client_pid||0),AIKA_CLIENT_HWND:String(clientSelection.client_hwnd||0)});
 function registrarPainel(evento,dados={}){
  try{const dir=path.join(runtime.dataRoot,'app_sessions');fs.mkdirSync(dir,{recursive:true});fs.appendFileSync(path.join(dir,'painel.jsonl'),JSON.stringify({t:new Date().toISOString(),evento,painel_pid:process.pid,...dados})+'\n','utf8');}catch{}
 }
@@ -141,7 +142,7 @@ ipcMain.handle('hunt:start',async(_,p)=>{
  const validated=await saveProfile(p);
  await stopWatcher();
  registrarPainel('inicio-caca',{alvo:validated.target,cliente_pid:clientSelection.client_pid||null});
- const child=spawn(runtime.command,[...runtime.args,'run',profilePath()],{cwd:runtime.root,windowsHide:true,env:clientEnv(),stdio:['pipe','pipe','pipe']});worker=child;
+ const child=spawn(runtime.command,[...runtime.args,'run',paraMotor(profilePath())],{cwd:runtime.root,windowsHide:true,env:clientEnv(),stdio:['pipe','pipe','pipe']});worker=child;
  // A retomada explícita vale só para esta execução, sem alterar próximos Começar.
  delete process.env.AIKA_RESUME_REVIVE;
  const decoder=new StringDecoder('utf8');

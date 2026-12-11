@@ -72,3 +72,7 @@ Em **Comportamento → Ataque normal**, configure **Pausa entre teclas** e **Int
 ## App Android e acesso remoto mobile
 
 O código do Aika Drops e do painel remoto fica em [`aika_web_control/`](aika_web_control/README.md). Inclui o app Android nativo, coletor de drops e chat, backend de acesso remoto e interface mobile. Veja [Android e alertas](docs/aika-drops-android.md), [controle remoto](docs/aika-web-control.md) e [coletor](docs/aika-drops.md).
+
+## Linux / Bazzite
+
+Veja [docs/BAZZITE.md](docs/BAZZITE.md).

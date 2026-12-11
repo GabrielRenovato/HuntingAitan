@@ -28,6 +28,10 @@ class CapturaJanela:
         if self.u.IsIconic(self.hwnd):raise RuntimeError('Restaure o Aika; a captura ao fundo precisa da janela aberta')
 
     def __enter__(self):
+        from huntingaitan.plataforma import rodando_no_wine
+        if rodando_no_wine():
+            raise RuntimeError('Captura ao fundo (Windows Graphics Capture) nao existe no Wine. '
+                               'No Bazzite, desative "Enviar comandos somente ao Aika" e deixe o Aika visivel.')
         from windows_capture import WindowsCapture
         self.validar()
         self.captura=WindowsCapture(window_hwnd=self.hwnd,cursor_capture=False,minimum_update_interval=100)
