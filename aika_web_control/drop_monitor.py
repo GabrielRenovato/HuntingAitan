@@ -11,6 +11,21 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from item_valuation import value_items,CLIENT_SHA
+
+def _contrato():
+    if str(SOURCE) not in sys.path:sys.path.insert(0,str(SOURCE))
+
+
+def _hashes_validos():
+    _contrato()
+    from huntingaitan.leitura.contrato_cliente import HASH_MULTI as multi,HASH_2511
+    return frozenset({multi,HASH_2511})
+
+
+def _tabela_itens(sha):
+    _contrato()
+    from huntingaitan.leitura.contrato_cliente import rvas
+    return rvas(sha)['itens']
 from farm_rate import FarmRate
 from farm_history import FarmHistory
 
@@ -59,7 +74,7 @@ def open_character_reader(account,windows,factory):
         seen.add(key);reader=None
         try:
             reader=factory(window)
-            if (reader.sha256==HASH_MULTI and
+            if (reader.sha256 in _hashes_validos() and
                     reader.snapshot()['player'].get('name','').casefold()==ACCOUNTS[account].casefold()):
                 matches.append(reader);reader=None
         except (RuntimeError,OSError,ValueError):pass
@@ -193,7 +208,9 @@ def decode_inventory(raw,metadata,*,equipped=False):
             raise RuntimeError('Inventário mudando durante a leitura')
         meta=metadata(item_id)
         quantity=1
-        if meta['type']!=0 and meta['stack_limit']>1:
+        # Itens com prazo ([3 dias], [30 dias]) guardam um horario de 32 bits em +0x10;
+        # a palavra alta preenchida identifica esse caso, que conta como uma unidade.
+        if meta['type']!=0 and meta['stack_limit']>1 and not struct.unpack_from('<H',record,0x12)[0]:
             quantity=struct.unpack_from('<h',record,0x10)[0]
             if not 1<=quantity<=meta['stack_limit']:
                 raise RuntimeError('Quantidade da pilha não confirmada')
@@ -221,7 +238,7 @@ class NativeInventory:
             self.binding=(self.reader.pid,self.reader.hwnd)
         binding=self.binding
         d=self.reader
-        if d.sha256!=HASH_MULTI:raise RuntimeError('Leitura de equipamentos não validada para este cliente')
+        if d.sha256 not in _hashes_validos():raise RuntimeError('Leitura de equipamentos não validada para este cliente')
         player=d.snapshot()['player']
         if player.get('name','').casefold()!=ACCOUNTS[self.account].casefold():
             raise RuntimeError('Personagem em carregamento ou diferente do perfil selecionado')
@@ -239,7 +256,7 @@ class NativeInventory:
             raise RuntimeError('Inventário mudando; aguardando próxima leitura')
         def metadata(item_id):
             if item_id not in self.cache:
-                table=d.read(d.base+0x199a290-0x400000+item_id*0x1d0,0x148)
+                table=d.read(d.base+_tabela_itens(d.sha256)+item_id*0x1d0,0x148)
                 self.cache[item_id]=dict(name=table[:64].split(b'\0')[0].decode('cp1252',errors='replace') or ('Item '+str(item_id)),
                     type=struct.unpack_from('<H',table,0x100)[0],stack_limit=struct.unpack_from('<h',table,0x142)[0])
             return self.cache[item_id]
