@@ -222,4 +222,14 @@ ipcMain.handle('updates:check',()=>updates.check());
 ipcMain.handle('logs:open',()=>{const pasta=path.join(runtime.dataRoot,'app_sessions');fs.mkdirSync(pasta,{recursive:true});return shell.openPath(pasta);});
 app.on('window-all-closed',()=>app.quit());
 app.on('before-quit',()=>{registrarPainel('app-encerramento-solicitado',{motor_ativo:!!worker});if(worker)stopWorker('encerramento-do-app');stopWatcher();});
-app.whenReady().then(createWindow);
+// No Linux/Wayland, F12 global passa pelo portal de atalhos do KDE: para o motor
+// mesmo com outra janela em foco (no Windows o motor ja vigia o F12 sozinho).
+if(process.platform==='linux')app.commandLine.appendSwitch('enable-features','GlobalShortcutsPortal');
+app.whenReady().then(()=>{
+ if(process.platform==='linux'){
+  const {globalShortcut}=require('electron');
+  try{if(!globalShortcut.register('F12',()=>{if(worker){registrarPainel('f12-global');stopWorker('f12-global');}}))registrarPainel('f12-global-indisponivel');}catch(e){registrarPainel('f12-global-indisponivel',{erro:String(e)});}
+  app.on('will-quit',()=>globalShortcut.unregisterAll());
+ }
+ createWindow();
+});

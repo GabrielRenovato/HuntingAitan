@@ -30,8 +30,12 @@ class CapturaJanela:
     def __enter__(self):
         from huntingaitan.plataforma import rodando_no_wine
         if rodando_no_wine():
-            raise RuntimeError('Captura ao fundo (Windows Graphics Capture) nao existe no Wine. '
-                               'No Bazzite, desative "Enviar comandos somente ao Aika" e deixe o Aika visivel.')
+            # Wine nao tem Windows Graphics Capture; copia a area cliente pelo GDI.
+            from huntingaitan.visao.captura_gdi import CapturaGDI
+            self.validar()
+            self.controle=CapturaGDI(self.hwnd,lambda copiar:self.quadro_chegou(copiar),self.encerrada)
+            self.controle.iniciar()
+            return self
         from windows_capture import WindowsCapture
         self.validar()
         self.captura=WindowsCapture(window_hwnd=self.hwnd,cursor_capture=False,minimum_update_interval=100)
@@ -45,6 +49,11 @@ class CapturaJanela:
             self.pronta.set()
         self.controle=self.captura.start_free_threaded()
         return self
+
+    def encerrada(self):
+        with self.novo_quadro:
+            self.fechada=True;self.novo_quadro.notify_all()
+        self.pronta.set()
 
     def quadro_chegou(self,copiar):
         if self.fechada:return

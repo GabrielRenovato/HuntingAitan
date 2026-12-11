@@ -29,16 +29,15 @@ O script grava `aika_hunt_app/runtime.local.json` (fora do git):
 ```
 Tambem da para usar variaveis: `AIKA_WINEPREFIX`, `AIKA_WINE`, `AIKA_PYTHON`.
 
-## Limitacoes conhecidas (precisam de teste real)
+## Recursos no Wine
 
-| Recurso | Situacao no Wine |
-|---|---|
-| Leitura de memoria / ponte binaria | Deve funcionar no mesmo prefixo |
-| Teclas e cliques para a janela ativa (`pydirectinput`) | Deve funcionar (XWayland) |
-| F12 global (`keyboard`) | Ganchos globais do Wine so pegam teclas com janela Wine em foco |
-| Captura ao fundo (`windows-capture`) | **Nao existe no Wine**; o motor avisa e pede o modo em primeiro plano |
-| Captura em primeiro plano (`mss`) | Usa GDI; jogos DirectX pelo DXVK podem sair pretos, testar |
-| Build do instalador `.exe` | Continua so para Windows |
+| Recurso | Como funciona no Bazzite | Testado no jogo |
+|---|---|---|
+| Leitura de memoria / ponte binaria | Igual ao Windows, no mesmo prefixo | Nao |
+| Comandos so ao Aika (segundo plano) | `PostMessageW` e a ponte rodam dentro do Wine | Nao |
+| Captura ao fundo | Sem WGC no Wine: `visao/captura_gdi.py` copia a area cliente com `PrintWindow`/`BitBlt` | Nao |
+| F12 para parar | Atalho global do painel pelo portal do KDE (o sistema pede permissao uma vez) + vigia do motor | Nao |
+| Build do instalador `.exe` | Continua so para Windows | - |
 
-Se o jogo usar DXVK e a captura vier preta, testar o prefixo com `PROTON_USE_WINED3D=1`
-ou `WINEDLLOVERRIDES="d3d9=b"` antes de mexer no codigo.
+Se a captura vier preta (desvio zero), o motor suspende as teclas e avisa. Nesse caso,
+testar o Aika no Lutris com DXVK desligado (wined3d) antes de mexer no codigo.
