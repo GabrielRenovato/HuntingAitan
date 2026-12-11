@@ -227,6 +227,16 @@ def _reparar_e_vender(dados,control,emitir,prazo,sessao,*,npc=None,modo='complet
             return None
         try:
             emitir(dict(event='cycle',state=prefixo+('_npc_vender' if modo=='vender' else '_npc_reparar'),message=('Preparando venda em ' if modo=='vender' else 'Conferindo reparo em ')+nome_npc+'.'))
+            if modo=='reparar':
+                # Durabilidade vem da memoria. Sem nada a reparar, nenhuma janela e
+                # aberta nem clicada; as conferencias de tela (OCR no Wine, ~25 s
+                # cada) so atrasariam o retorno a DG.
+                estado_inicial=ler_inventario(dados)
+                if sessao['reparado'] or not precisa_reparar(dados,estado_inicial):
+                    tx.preparar_reparo(estado_inicial['ouro'],0);tx.confirmar_reparo(estado_inicial['ouro'],True)
+                    sessao['reparado']=True
+                    log('Equipamentos já reparados; etapa de reparo dispensada.')
+                    emitir(dict(event='cycle',state='mina_reparo_concluido',message='Reparo confirmado em '+nome_npc+'.'));return True
             inicial=tela()
             afastar_tooltip()
             inicial=tela()
