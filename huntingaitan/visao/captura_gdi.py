@@ -12,6 +12,7 @@ PW_CLIENTONLY = 1
 PW_RENDERFULLCONTENT = 2
 SRCCOPY = 0x00CC0020
 INTERVALO = .1
+TOLERANCIA_UNIFORME = 2.
 
 
 class BITMAPINFOHEADER(ctypes.Structure):
@@ -67,12 +68,27 @@ class CapturaGDI:
             self.g.DeleteDC(memoria); self.u.ReleaseDC(self.hwnd, tela)
 
     def laco(self):
+        import time
+        from huntingaitan.visao.captura_janela import desvio
+        uniforme_desde = None
         try:
             while not self.parar.is_set():
                 if not self.u.IsWindow(self.hwnd):
                     break
                 imagem = self.quadro()
                 if imagem is not None:
+                    # O GDI do Wine devolve quadros de cor unica no primeiro
+                    # PrintWindow e nos fades curtos (abrir NPC, trocar mapa).
+                    # Segura esses quadros por ate TOLERANCIA_UNIFORME; se a
+                    # tela continuar assim, entrega e a captura recusa como antes.
+                    agora = time.monotonic()
+                    if desvio(imagem) < 1:
+                        uniforme_desde = uniforme_desde or agora
+                        if agora - uniforme_desde < TOLERANCIA_UNIFORME:
+                            self.parar.wait(INTERVALO)
+                            continue
+                    else:
+                        uniforme_desde = None
                     self.entregar(lambda imagem=imagem: imagem)
                 self.parar.wait(INTERVALO)
         finally:
