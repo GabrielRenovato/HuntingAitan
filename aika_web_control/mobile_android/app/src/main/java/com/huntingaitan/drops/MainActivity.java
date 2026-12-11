@@ -217,7 +217,7 @@ public class MainActivity extends Activity {
             JSONObject accounts=snapshot==null?null:snapshot.optJSONObject("accounts"),totals=snapshot==null?null:snapshot.optJSONObject("totals");long qty=0,rareQty=0;int online=0;
             for(String id:accountIds){JSONObject t=totals==null?null:totals.optJSONObject(id);if(t!=null)qty+=t.optLong("quantity");if(isOnline(accounts,id))online++;}
             JSONArray items=snapshot==null?null:snapshot.optJSONArray("items");if(items!=null)for(int i=0;i<items.length();i++){JSONObject item=items.optJSONObject(i);if(item!=null&&isRare(item))rareQty+=item.optLong("quantity");}
-            totalValue.setText(snapshot==null?"—":numbers.format(qty));rareValue.setText(snapshot==null?"—":numbers.format(rareQty));onlineValue.setText(online+" / 4");accountCards.removeAllViews();
+            totalValue.setText(snapshot==null?"—":numbers.format(qty));rareValue.setText(snapshot==null?"—":numbers.format(rareQty));onlineValue.setText(online+" / "+accountIds.length);accountCards.removeAllViews();
             JSONObject valuation=snapshot==null?null:snapshot.optJSONObject("valuation");
             JSONObject wallet=snapshot==null?null:snapshot.optJSONObject("wallet");
             quoteLabel.setText(quote.label());
@@ -228,7 +228,7 @@ public class MainActivity extends Activity {
             int known=wallet==null?0:wallet.optInt("known_accounts"),expected=wallet==null?4:wallet.optInt("total_accounts",4);
             JSONArray stale=wallet==null?null:wallet.optJSONArray("stale_accounts");int staleCount=stale==null?0:stale.length();
             boolean incomplete=!GoldQuote.known(wallet,"gold")||!GoldQuote.known(valuation,"estimated_gold")||known<expected;
-            assetsDetail.setText("Gold + itens cotados · "+(incomplete?"total parcial":staleCount>0?"inclui saldos anteriores":"quatro contas")+"\n"+(valuation!=null&&valuation.optLong("unpriced_quantity")>0?"Itens sem cotação ficam fora da soma":"Cotação de referência informada por você"));
+            assetsDetail.setText("Gold + itens cotados · "+(incomplete?"total parcial":staleCount>0?"inclui saldos anteriores":(accountIds.length==1?"1 conta":accountIds.length+" contas"))+"\n"+(valuation!=null&&valuation.optLong("unpriced_quantity")>0?"Itens sem cotação ficam fora da soma":"Cotação de referência informada por você"));
             walletDetail.setText(wallet==null?"Atualize o coletor para receber os saldos":known+" / "+expected+" contas com saldo"+(known<expected?" · leitura parcial":staleCount>0?" · "+staleCount+" com saldo anterior":" · separado do valor dos itens"));
             goldValue.setText(valuation==null?"—":numbers.format(valuation.optLong("estimated_gold"))+" gold");
             goldDetail.setText(valuation==null?"Atualize o coletor para receber as cotações":numbers.format(valuation.optLong("unpriced_quantity"))+" unidades sem cotação · fora da soma");
@@ -279,7 +279,7 @@ public class MainActivity extends Activity {
             box.addView(text(value,12,0xff86b8ff,false));gap(box,15);
         }
         ScrollView details=new ScrollView(this);details.addView(box);
-        new AlertDialog.Builder(this).setTitle("Loot/h · "+(owner.isEmpty()?"quatro contas":owner)).setView(details).setPositiveButton("Fechar",null).show();
+        new AlertDialog.Builder(this).setTitle("Loot/h · "+(owner.isEmpty()?(accountIds.length==1?accountNames[0]:"todas as contas"):owner)).setView(details).setPositiveButton("Fechar",null).show();
     }
     private boolean isOnline(JSONObject accounts,String id){JSONObject a=accounts==null?null:accounts.optJSONObject(id);return a!=null&&"online".equals(a.optString("status"));}
     private String normalize(String value){return Normalizer.normalize(value,Normalizer.Form.NFD).replaceAll("\\p{M}+","").toLowerCase(Locale.ROOT);}
@@ -426,7 +426,7 @@ public class MainActivity extends Activity {
     }
     private void updateFreshness(){
         if(snapshot==null)return;boolean stale=false;String time=snapshot.optString("server_time");try{stale=System.currentTimeMillis()-OffsetDateTime.parse(time).toInstant().toEpochMilli()>60000;}catch(Exception e){stale=true;}
-        status.setText(stale?"Última leitura antiga · confira o coletor no PC":paired()?"● Online pela internet · atualização em até 15 s":"● Online na rede do PC · 4 contas");status.setTextColor(stale?0xffffb69d:GREEN);
+        status.setText(stale?"Última leitura antiga · confira o coletor no PC":paired()?"● Online pela internet · atualização em até 15 s":"● Online na rede do PC · "+(accountIds.length==1?"1 conta":accountIds.length+" contas"));status.setTextColor(stale?0xffffb69d:GREEN);
     }
     private void requestNotificationPermission(){if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},100);}
     private void testNotification(){
