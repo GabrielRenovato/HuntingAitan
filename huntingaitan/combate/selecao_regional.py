@@ -2,7 +2,7 @@
 import math
 
 MODOS_TROCA_DIRETA=frozenset(('leopold_ancioes','jardim_aereo','mina_lenfer','termes_verit','termes_verit_leste','termes_verit_oeste','termes_verit_misto',
-                            'termes_penza','termes_penza_leste','cinzenta_buto_todos','ungor_croshu','cinzenta_croshu_trio','cinzenta_croshu_sul'))
+                            'termes_penza','termes_penza_leste','cinzenta_buto_todos','ungor_croshu','cinzenta_croshu_trio','cinzenta_croshu_perto','cinzenta_croshu_sul'))
 
 def troca_direta_ativa(modo,segundo_plano,percurso=None):
     # Deslocamento para NPC/portal mantém os filtros e o motor de percurso.

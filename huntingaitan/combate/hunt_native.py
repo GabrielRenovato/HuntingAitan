@@ -35,6 +35,7 @@ from huntingaitan.rotas.circuito_croshu import CircuitoCroshu,dentro_croshu,long
 from huntingaitan.rotas.circuito_cinzas import CircuitoCinzas,dentro_cinzas,conferir_cinzas
 from huntingaitan.rotas.circuito_butos import CircuitoButos,dentro_butos,conferir_butos,plano_butos
 from huntingaitan.rotas.circuito_cinzas_sul import CircuitoCinzasSul,dentro_cinzas_sul,conferir_cinzas_sul
+from huntingaitan.rotas.circuito_cinzas_perto import CircuitoCinzasPerto,dentro_cinzas_perto,conferir_cinzas_perto
 from huntingaitan.rotas.mina_lenfer import MinaLenfer,dentro_mina
 from huntingaitan.rotas.jardim_aereo import JardimAereo,dentro_jardim,lazapa_protegido,eh_shiraz_infernal
 from huntingaitan.rotas.jardim_seridunn import JardimSeridunn
@@ -57,6 +58,7 @@ REGRAS_AREA={
     'cinzenta_buto_todos':lambda t,pl:dentro_butos(t['position']),
     'cinzenta_croshu_trio':lambda t,pl:dentro_cinzas(t['position']),
     'cinzenta_croshu_sul':lambda t,pl:dentro_cinzas_sul(t['position']),
+    'cinzenta_croshu_perto':lambda t,pl:dentro_cinzas_perto(t['position']),
     'ungor_croshu':lambda t,pl:dentro_croshu(t['position']) and longe_menores(t['position']),
     'ungor_plantas':lambda t,pl:dentro_plantas(t['position']),
     'termes_penza':lambda t,pl:dentro_regiao(t['position']),
@@ -238,7 +240,7 @@ def _executar_motor(profile,event_sink,control,percurso=None):
                 raise RuntimeError('Comece perto de 2711, 1292 na Floresta Cinzenta para cacar o grupo de Butos.')
             log('Grupo de Butos ativado: somente Buto Mutante a ate 30 unidades de 2711, 1292. Busca outro apos o abate; retorna quando a area estiver sem alvos acessiveis.')
         event_sink(dict(event='base',base=base));log('Base capturada por dados internos.',posicao=base)
-        circuito=None;circuito_log=None;circuito_replanejar_em=0.;retirada_penza=None;regiao=dentro_regiao;verit=p['patrol_mode']=='termes_verit';plantas=p['patrol_mode']=='ungor_plantas';croshu=p['patrol_mode']=='ungor_croshu';cinzas=p['patrol_mode'] in ('cinzenta_croshu_trio','cinzenta_croshu_sul','cinzenta_buto_todos');mina=p['patrol_mode'] in ('mina_lenfer','jardim_aereo');jardim=p['patrol_mode']=='jardim_aereo';mapa_mina=None
+        circuito=None;circuito_log=None;circuito_replanejar_em=0.;retirada_penza=None;regiao=dentro_regiao;verit=p['patrol_mode']=='termes_verit';plantas=p['patrol_mode']=='ungor_plantas';croshu=p['patrol_mode']=='ungor_croshu';cinzas=p['patrol_mode'] in ('cinzenta_croshu_trio','cinzenta_croshu_perto','cinzenta_croshu_sul','cinzenta_buto_todos');mina=p['patrol_mode'] in ('mina_lenfer','jardim_aereo');jardim=p['patrol_mode']=='jardim_aereo';mapa_mina=None
         troca_direta=troca_direta_ativa(p['patrol_mode'],p['background_keys'],percurso)
         if percurso is not None:
             circuito=percurso;regiao=percurso.contem
@@ -284,6 +286,10 @@ def _executar_motor(profile,event_sink,control,percurso=None):
                 circuito=CircuitoCinzasSul(s['player']['position']);regiao=dentro_cinzas_sul
                 conferir_cinzas_sul(dados.caminho.parent)
                 log('Circuito sul dos seis Croshus das Cinzas: 6, 2, 1, 3, 5 e 4. Inicio perto de 2955, 1311; alcance de selecao 50.')
+            elif p['patrol_mode']=='cinzenta_croshu_perto':
+                circuito=CircuitoCinzasPerto(s['player']['position']);regiao=dentro_cinzas_perto
+                conferir_cinzas_perto(dados.caminho.parent)
+                log('Busca ativa dos tres Croshus das Cinzas proximos: visita 7, 8 e 9 e repete. Inicio perto de 2882, 1154; alcance de selecao 50.')
             else:
                 circuito=CircuitoCinzas(s['player']['position']);regiao=dentro_cinzas
                 conferir_cinzas(dados.caminho.parent)
@@ -343,7 +349,8 @@ def _executar_motor(profile,event_sink,control,percurso=None):
             from huntingaitan.rotas.retirada_cinzas import carregar_grade, caminho_retirada
             from huntingaitan.rotas.circuito_cinzas import plano_cinzas
             from huntingaitan.rotas.circuito_cinzas_sul import plano_cinzas_sul
-            pontos_retirada=[s['player']['position'],base_segura(p)]+[v['pos'] for v in (plano_butos() if p['patrol_mode']=='cinzenta_buto_todos' else plano_cinzas_sul() if p['patrol_mode']=='cinzenta_croshu_sul' else plano_cinzas())['pontos']]
+            from huntingaitan.rotas.circuito_cinzas_perto import plano_cinzas_perto
+            pontos_retirada=[s['player']['position'],base_segura(p)]+[v['pos'] for v in (plano_butos() if p['patrol_mode']=='cinzenta_buto_todos' else plano_cinzas_sul() if p['patrol_mode']=='cinzenta_croshu_sul' else plano_cinzas_perto() if p['patrol_mode']=='cinzenta_croshu_perto' else plano_cinzas())['pontos']]
             grade_retirada=carregar_grade(dados.caminho.parent,pontos_retirada)
             retirada_penza=RetiradaPenza(efeitos=EFEITOS_GIOVANNI,direta=True,base_segura=base_segura(p),
                 planejador=lambda pos,base:caminho_retirada(grade_retirada,pos,base))

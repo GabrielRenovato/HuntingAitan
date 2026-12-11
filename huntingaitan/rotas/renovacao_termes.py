@@ -12,7 +12,7 @@ def acesso_retomada(profile,position):
     if profile['patrol_mode'] in ('termes_verit','termes_verit_leste','termes_verit_oeste','termes_verit_misto') and not dentro_circuito(profile['patrol_mode'],position):
         return (PASSAGEM_VERITS,)
     return ()
-BASES_CINZAS = {'cinzenta_croshu_trio':BASE_CINCO_CROSHUS,'cinzenta_croshu_sul':BASE_MIRZA_CINZAS,'cinzenta_buto_todos':BASE_CINCO_CROSHUS}
+BASES_CINZAS = {'cinzenta_croshu_trio':BASE_CINCO_CROSHUS,'cinzenta_croshu_perto':BASE_CINCO_CROSHUS,'cinzenta_croshu_sul':BASE_MIRZA_CINZAS,'cinzenta_buto_todos':BASE_CINCO_CROSHUS}
 MODOS_CINZAS = frozenset(BASES_CINZAS)
 MODOS = frozenset(('termes_penza','termes_penza_leste', 'termes_verit', 'termes_verit_leste', 'termes_verit_oeste','termes_verit_misto')) | MODOS_CINZAS
 
@@ -45,11 +45,12 @@ def base_retomada(profile):
     from huntingaitan.rotas.circuito_verit_oeste import plano_oeste
     from huntingaitan.rotas.circuito_verit_misto import plano_misto
     from huntingaitan.rotas.circuito_cinzas import plano_cinzas
+    from huntingaitan.rotas.circuito_cinzas_perto import plano_cinzas_perto
     from huntingaitan.rotas.circuito_cinzas_sul import plano_cinzas_sul
     from huntingaitan.rotas.circuito_butos import plano_butos
     carregar={'termes_penza':plano,'termes_penza_leste':plano_penza_leste,
               'termes_verit':plano_verit,'termes_verit_leste':plano_leste,
-              'termes_verit_oeste':plano_oeste,'termes_verit_misto':plano_misto,'cinzenta_croshu_trio':plano_cinzas,
+              'termes_verit_oeste':plano_oeste,'termes_verit_misto':plano_misto,'cinzenta_croshu_trio':plano_cinzas,'cinzenta_croshu_perto':plano_cinzas_perto,
               'cinzenta_croshu_sul':plano_cinzas_sul,'cinzenta_buto_todos':plano_butos}.get(mode)
     if carregar is None:raise RuntimeError('Circuito sem ponto de retomada cadastrado')
     pontos=[tuple(p['pos']) for p in carregar()['pontos'] if dentro_circuito(mode,p['pos'])]
@@ -64,9 +65,10 @@ def dentro_circuito(mode, position):
     from huntingaitan.rotas.circuito_verit_oeste import dentro_oeste
     from huntingaitan.rotas.circuito_verit_misto import dentro_misto
     from huntingaitan.rotas.circuito_cinzas import dentro_cinzas
+    from huntingaitan.rotas.circuito_cinzas_perto import dentro_cinzas_perto
     from huntingaitan.rotas.circuito_cinzas_sul import dentro_cinzas_sul
     from huntingaitan.rotas.circuito_butos import dentro_butos
-    rule = {'termes_penza': dentro_regiao,'termes_penza_leste':dentro_penza_leste, 'termes_verit': dentro_verit, 'termes_verit_leste': dentro_leste,'termes_verit_oeste':dentro_oeste,'termes_verit_misto':dentro_misto,'cinzenta_croshu_trio':dentro_cinzas,'cinzenta_croshu_sul':dentro_cinzas_sul,'cinzenta_buto_todos':dentro_butos}.get(mode)
+    rule = {'termes_penza': dentro_regiao,'termes_penza_leste':dentro_penza_leste, 'termes_verit': dentro_verit, 'termes_verit_leste': dentro_leste,'termes_verit_oeste':dentro_oeste,'termes_verit_misto':dentro_misto,'cinzenta_croshu_trio':dentro_cinzas,'cinzenta_croshu_perto':dentro_cinzas_perto,'cinzenta_croshu_sul':dentro_cinzas_sul,'cinzenta_buto_todos':dentro_butos}.get(mode)
     return bool(rule and len(position) == 2 and all(math.isfinite(v) for v in position) and rule(position))
 
 def registrar_saida(profile, control, position, base, pid):

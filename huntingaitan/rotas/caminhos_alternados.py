@@ -3,7 +3,7 @@ import math
 
 MODOS = frozenset(('leopold_ancioes', 'termes_verit', 'termes_verit_leste',
                   'termes_verit_oeste', 'termes_verit_misto', 'termes_penza',
-                  'termes_penza_leste', 'cinzenta_buto_todos', 'cinzenta_croshu_trio',
+                  'termes_penza_leste', 'cinzenta_buto_todos', 'cinzenta_croshu_trio', 'cinzenta_croshu_perto',
                   'cinzenta_croshu_sul', 'ungor_croshu', 'ungor_plantas'))
 
 

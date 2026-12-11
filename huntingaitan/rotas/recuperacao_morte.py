@@ -16,6 +16,7 @@ PLANOS={
  'termes_verit_oeste':('circuito_verit_oeste','plano_oeste'),
  'termes_verit_misto':('circuito_verit_misto','plano_misto'),
  'cinzenta_croshu_trio':('circuito_cinzas','plano_cinzas'),
+ 'cinzenta_croshu_perto':('circuito_cinzas_perto','plano_cinzas_perto'),
  'cinzenta_croshu_sul':('circuito_cinzas_sul','plano_cinzas_sul'),
  'cinzenta_buto_todos':('circuito_butos','plano_butos'),
  'ungor_plantas':('circuito_plantas','plano_plantas'),
