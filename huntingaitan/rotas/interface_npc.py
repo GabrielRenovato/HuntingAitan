@@ -9,6 +9,8 @@ TEXTO_MODELO={'npc_pergunta_reparo':'reparartodososequipamentos','npc_pergunta_v
               'npc_inventario':'inventario','npc_inventario_atual':'inventario',
               'npc_comercio':'comercio','npc_comercio_atual':'comercio'}
 
+OCR_TELA_VALIDO=3.
+
 class InterfaceNPC(InterfaceMina):
     def __init__(self,ocr=None):
         super().__init__(ocr)
@@ -66,10 +68,15 @@ class InterfaceNPC(InterfaceMina):
                 if r:return r
             r=procurar(self.ler(tela,(x-40,y-20,x+w+40,y+h+20)))
             if r:return r
-        cache=self.__dict__.get('_ocr_tela')
-        if not cache or cache[0] is not tela:
-            self._ocr_tela=cache=(tela,self.ler(tela))
-        return procurar(cache[1])
+        # O OCR da tela inteira leva segundos no Wine. Uma leitura recente que nao
+        # achou o texto vale como ausencia; so um texto presente pede leitura nova,
+        # para a posicao devolvida ser sempre do quadro atual.
+        import time
+        cache=self.__dict__.get('_ocr_tela');agora=time.monotonic()
+        if cache and cache[0] is tela:return procurar(cache[2])
+        if cache and cache[0].shape==tela.shape and agora-cache[1]<OCR_TELA_VALIDO and not procurar(cache[2]):return None
+        linhas=self.ler(tela);self._ocr_tela=cache=(tela,time.monotonic(),linhas)
+        return procurar(cache[2])
 
     def ler(self,tela,roi=None):
         if self.ocr is None:
@@ -89,11 +96,7 @@ class InterfaceNPC(InterfaceMina):
 
     def dialogo(self,tela,tipo):
         resultado=self._dialogo_modelo(tela,tipo)
-        if resultado is None and tipo=='reparo':
-            # No Wine o titulo nao bate com o modelo (fonte diferente); a leitura
-            # por texto exige titulo, custo, Confirmar e Cancelar juntos.
-            from huntingaitan.plataforma import rodando_no_wine
-            if getattr(self,'_titulo_reparo',False) or rodando_no_wine():return self.dialogo_reparo_texto(tela)
+        if resultado is None and tipo=='reparo' and getattr(self,'_titulo_reparo',False):return self.dialogo_reparo_texto(tela)
         return resultado
 
     def _dialogo_modelo(self,tela,tipo):
