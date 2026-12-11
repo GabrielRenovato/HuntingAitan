@@ -95,9 +95,22 @@ def alvo_com_linha_livre(target,pos,navegador):
     try:
         a=grade.celula(pos);b=grade.celula(target['position'])
         if grade.indice(a) is None or grade.indice(b) is None:return False
-        return grade.linha_livre(a,b)
+        return grade.linha_livre(a,b) or rota_curta(grade,a,b,pos,target['position'])
     except (AttributeError,TypeError,ValueError,IndexError):
         return True
+
+_ROTAS_CURTAS={}
+def rota_curta(grade,a,b,pos,destino):
+    """Uma pedra ou arvore entre o personagem e o mob nao e parede: aceita o alvo
+    quando ha caminho andavel pouco maior que a reta. No grupo de Butos o spawn
+    de 2731,1297 fica atras de uma pedra vista da base e nunca era escolhido."""
+    chave=(id(grade),a,b)
+    if chave not in _ROTAS_CURTAS:
+        if len(_ROTAS_CURTAS)>512:_ROTAS_CURTAS.clear()
+        reta=math.dist(pos,destino)
+        rota=grade.caminho(pos,destino,alcance=1.5,max_nos=4000)
+        _ROTAS_CURTAS[chave]=bool(rota) and sum(math.dist(u,v) for u,v in zip([pos]+rota,rota))<=max(reta*1.6,reta+10)
+    return _ROTAS_CURTAS[chave]
 
 def observador_navegacao(percurso,circuito,jardim,chave):
     # Recuperar a rota da DG não pode trocar o destino da aproximação do mob.
