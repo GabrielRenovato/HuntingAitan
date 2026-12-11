@@ -133,7 +133,9 @@ class ProgressoNativo:
         if self.aproximacao_em is not None:self.aproximacao_em+=segundos
 
     def aproximacao_estagnada(self,agora,distancia,limite=8.):
-        if distancia<=3:
+        # Entre 2,4 e 3 m sem dano recente o motor ainda se aproxima (precisa_aproximar).
+        # Um mob atras de viga/pilar nessa faixa prendia o personagem por minutos.
+        if distancia<=2.4:
             self.aproximacao_em=None;self.aproximacao_distancia=None;return False
         if (self.aproximacao_em is None or self.aproximacao_distancia-distancia>=.75
                 or self.dano and agora-self.ultimo_dano<2):
@@ -779,13 +781,13 @@ def _executar_motor(profile,event_sink,control,percurso=None):
                         esperar(.015);return 'continuar'
                     log('Tecla do alvo em movimento recusada; nova tentativa limitada.',tecla=tecla_alvo_movel,alvo_id=progresso.id,motivo=(getattr(entrada,'ultima_resposta',None) or {}).get('motivo'))
                 if progresso.precisa_aproximar(agora,math.dist(pos,target['position'])) and player.get('heading') is not None and hasattr(dados,'cena_validada'):
-                    if jardim and progresso.aproximacao_estagnada(agora,math.dist(pos,target['position'])):
+                    if mina and progresso.aproximacao_estagnada(agora,math.dist(pos,target['position'])) and not (templa and templa.reter_verit(target,player)):
                         alvo_preservado=progresso.id
                         indisponiveis[alvo_preservado]=agora+15;pool_em=0.
                         soltar()
                         if p['background_keys']:entrada.parar_movimento()
                         navegador.invalidar();estado='buscar';progresso=None;aprox_pos=None
-                        log('Aproximação do Jardim sem avanço por 8s; procurando alvo acessível sem registrar abate.',alvo_id=alvo_preservado)
+                        log('Aproximação sem avanço por 8s; procurando alvo acessível sem registrar abate.',alvo_id=alvo_preservado)
                         return 'continuar'
                     if progresso.dano and reaprox_id!=progresso.id:
                         reaprox_id=progresso.id;cancelamento.suspender_alvo(progresso.id);navegador.invalidar()
