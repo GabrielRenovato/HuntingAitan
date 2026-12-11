@@ -21,6 +21,11 @@ class InterfaceMina:
         # texto, dentro da janela ja reconhecida, sem depender desse estado.
         self.tpl['entrar_mazmorra']=self.tpl['entrar_mazmorra'][6:21,7:-7]
 
+    def entrada_rapida(self,tela,elite_selecionado=False):
+        from huntingaitan.rotas.entrada_mina_visual import ReconhecimentoMina
+        if not hasattr(self,'_entrada_alternativa'):self._entrada_alternativa=ReconhecimentoMina(self)
+        return self._entrada_alternativa.entrada(tela,elite_selecionado)
+
     def achar(self,tela,nome,roi=None,limiar=.90,binario=None):
         g=cv2.cvtColor(tela,cv2.COLOR_BGR2GRAY) if tela.ndim==3 else tela
         ox=oy=0
@@ -31,10 +36,20 @@ class InterfaceMina:
             if tela.ndim!=3:return None
             b,v,r=[tela[...,i].astype(int) for i in range(3)];g=((v>170)&(r<130)&(b<130)).astype(np.uint8)*255
         elif binario=='branco':g=(g>210).astype(np.uint8)*255
-        for escala in ESCALAS:
-            t=cv2.resize(self.tpl[nome],None,fx=escala,fy=escala)
+        cache=getattr(self,'_modelos_escalados',None)
+        if cache is None:self._modelos_escalados=cache={}
+        modelo=self.tpl[nome]
+        anterior=cache.get(nome)
+        if anterior is None or anterior[0] is not modelo:
+            anterior=(modelo,{s:cv2.resize(modelo,None,fx=s,fy=s) for s in ESCALAS})
+            cache[nome]=anterior
+        escalas=sorted(ESCALAS,key=lambda s:s!=getattr(self,'_escala_interface',None))
+        for escala in escalas:
+            t=anterior[1][escala]
             score,(x,y)=melhor(g,t)
-            if score>=limiar:return dict(ponto=(ox+x+t.shape[1]//2,oy+y+t.shape[0]//2),xy=(ox+x,oy+y),escala=escala,score=float(score),tamanho=(t.shape[1],t.shape[0]))
+            if score>=limiar:
+                self._escala_interface=escala
+                return dict(ponto=(ox+x+t.shape[1]//2,oy+y+t.shape[0]//2),xy=(ox+x,oy+y),escala=escala,score=float(score),tamanho=(t.shape[1],t.shape[0]))
         return None
 
     def saida(self,tela):
@@ -42,39 +57,74 @@ class InterfaceMina:
         if pergunta:
             x,y=pergunta['ponto'];s=pergunta['escala']
             confirmar=self.achar(tela,'confirmar',(x-160*s,y+15*s,x+140*s,y+100*s),.88)
-            if confirmar:return dict(acao='confirmar_saida',ponto=confirmar['ponto'],score=confirmar['score'])
+            if confirmar:return self.lembrar_saida(tela,dict(acao='confirmar_saida',ponto=confirmar['ponto'],score=confirmar['score']),[pergunta,confirmar])
             return dict(acao='aguardar_confirmacao')
         sair=self.achar(tela,'sair_grupo',limiar=.92)
-        if sair:return dict(acao='sair_grupo',ponto=sair['ponto'],score=sair['score'])
+        if sair:return self.lembrar_saida(tela,dict(acao='sair_grupo',ponto=sair['ponto'],score=sair['score']),[sair])
         grupo=self.achar(tela,'grupo',limiar=.90)
         if grupo:
             x,y=grupo['xy'];s=grupo['escala']
-            return dict(acao='abrir_menu_grupo',ponto=(round(x+60*s),round(y+32*s)),botao='right',score=grupo['score'])
+            return self.lembrar_saida(tela,dict(acao='abrir_menu_grupo',ponto=(round(x+60*s),round(y+32*s)),botao='right',score=grupo['score']),[grupo])
         return self.saida_texto(tela)
 
-    def saida_texto(self,tela):
+    def lembrar_saida(self,tela,acao,regioes):
+        h,w=tela.shape[:2];provas=[]
+        for r in regioes:
+            if isinstance(r,dict):
+                x,y=r['xy'];rw,rh=r['tamanho'];r=(x,y,x+rw,y+rh)
+            x0,y0,x1,y1=map(round,r);x0=max(0,x0);y0=max(0,y0);x1=min(w,x1);y1=min(h,y1)
+            if x1<=x0 or y1<=y0:continue
+            patch=tela[y0:y1,x0:x1]
+            if patch.std()<3:continue
+            provas.append(((x0,y0,x1,y1),patch.copy()))
+        if len(provas)!=len(regioes):provas=[]
+        self._saida_confirmada=dict(acao=dict(acao),shape=tela.shape,provas=provas)
+        return acao
+
+    def registrar_saida_enviada(self,acao):
+        self._ultima_saida=acao
+
+    def reconfirmar_saida(self,tela):
+        prova=getattr(self,'_saida_confirmada',None)
+        # Cabeçalho e menu podem continuar visíveis atrás da etapa seguinte.
+        # Somente a pergunta final, que já tem prioridade, permite o atalho.
+        if prova and prova['acao']['acao']=='confirmar_saida' and prova['shape']==tela.shape and prova['provas']:
+            if all(np.array_equal(tela[y0:y1,x0:x1],antes) for (x0,y0,x1,y1),antes in prova['provas']):
+                return dict(prova['acao'])
+        # Mudança de texto, posição, resolução ou realce exige reconhecer de novo.
+        return self.saida(tela)
+
+    def saida_texto(self,tela,area=None):
         # Fallback para os mesmos controles do cliente em ingles/espanhol.
         # Botoes de confirmacao exigem a pergunta reconhecida por perto.
         from huntingaitan.visao.dialogos_evento import normalizar
         if self.ocr is None:
             from rapidocr_onnxruntime import RapidOCR
             self.ocr=RapidOCR(intra_op_num_threads=1,inter_op_num_threads=1,use_cls=False)
-        h,w=tela.shape[:2];fator=min(2.,1600/max(h,w))
-        linhas,_=self.ocr(cv2.resize(tela,None,fx=fator,fy=fator))
+        h,w=tela.shape[:2]
+        if area is None:
+            anterior=getattr(self,'_ultima_saida',None)
+            roi=(0,round(h*.35),round(w*.4),round(h*.95)) if anterior=='abrir_menu_grupo' else (round(w*.2),round(h*.1),round(w*.8),round(h*.8)) if anterior=='sair_grupo' else None
+            if roi:
+                localizado=self.saida_texto(tela,roi)
+                if localizado['acao']!='aguardar_saida':return localizado
+        x0,y0,x1,y1=area or (0,0,w,h);fator=min(2.,1600/max(y1-y0,x1-x0))
+        linhas,_=self.ocr(cv2.resize(tela[y0:y1,x0:x1],None,fx=fator,fy=fator))
         textos=[]
         for caixa,texto,score in linhas or []:
             if float(score)<.85:continue
             c=np.asarray(caixa,dtype=float)/fator
             if c.shape!=(4,2) or not np.isfinite(c).all():continue
-            textos.append(dict(nome=normalizar(texto),x=float(c[:,0].mean()),y=float(c[:,1].mean()),esquerda=float(c[:,0].min()),baixo=float(c[:,1].max()),altura=float(c[:,1].max()-c[:,1].min())))
+            c+=np.asarray((x0,y0))
+            textos.append(dict(nome=normalizar(texto),x=float(c[:,0].mean()),y=float(c[:,1].mean()),esquerda=float(c[:,0].min()),baixo=float(c[:,1].max()),altura=float(c[:,1].max()-c[:,1].min()),caixa=(c[:,0].min(),c[:,1].min(),c[:,0].max(),c[:,1].max())))
         sair={'sairdogrupo','leaveparty','leavetheparty','leavegroup','leavethegroup','salirdelgrupo'}
         perguntas=[t for t in textos if t['nome'] in sair]
         for q in perguntas:
             confirmar=[t for t in textos if t['nome'] in ('confirmar','confirm','yes','sim','aceptar') and abs(t['x']-q['x'])<w*.22 and 8<t['y']-q['y']<h*.2]
             if confirmar:
                 b=min(confirmar,key=lambda t:abs(t['x']-q['x']))
-                return dict(acao='confirmar_saida',ponto=(round(b['x']),round(b['y'])))
-            if q['x']<w*.35 and q['y']>h*.4:return dict(acao='sair_grupo',ponto=(round(q['x']),round(q['y'])))
+                return self.lembrar_saida(tela,dict(acao='confirmar_saida',ponto=(round(b['x']),round(b['y']))),[q['caixa'],b['caixa']])
+            if q['x']<w*.35 and q['y']>h*.4:return self.lembrar_saida(tela,dict(acao='sair_grupo',ponto=(round(q['x']),round(q['y']))),[q['caixa']])
         # O cabecalho pequeno pode ser lido como "Grupolnfomacadivado".
         # Usa o nome exato do personagem selecionado, junto das barras de
         # HP/MP, em vez de adivinhar o texto ou clicar numa posicao fixa.
@@ -86,11 +136,11 @@ class InterfaceMina:
                 if recorte.ndim!=3 or recorte.shape[2]<3:continue
                 b,g,r=[recorte[...,i].astype(int) for i in range(3)]
                 if np.count_nonzero((r>130)&(g<110)&(b<110))>=20 and np.count_nonzero((b>130)&(g<130)&(r<110))>=20:
-                    return dict(acao='abrir_menu_grupo',ponto=(x,y),botao='right')
+                    return self.lembrar_saida(tela,dict(acao='abrir_menu_grupo',ponto=(x,y),botao='right'),[t['caixa'],(max(0,x-70),max(0,y-10),min(w,x+140),min(h,y+35))])
         for t in textos:
             if t['x']<w*.3 and t['y']>h*.4 and any(n in t['nome'] for n in ('partyinformation','groupinformation','informacaodogrupo','grupoinformacao')):
                 escala=max(.6,min(2.5,t['altura']/12))
-                return dict(acao='abrir_menu_grupo',ponto=(round(t['esquerda']+60*escala),round(t['baixo']+20*escala)),botao='right')
+                return self.lembrar_saida(tela,dict(acao='abrir_menu_grupo',ponto=(round(t['esquerda']+60*escala),round(t['baixo']+20*escala)),botao='right'),[t['caixa']])
         return dict(acao='aguardar_saida')
 
     def entrada(self,tela,elite_selecionado=False):
@@ -108,6 +158,7 @@ class InterfaceMina:
             return dict(acao='aguardar_calabouco')
         menu=self.achar(tela,'entrar_mina_bin',limiar=.88,binario='branco')
         if menu:return dict(acao='entrar_mina_1',ponto=menu['ponto'])
+        if not getattr(self,'portal_permitido',True):return dict(acao='aguardar_portal')
         portal=self.achar(tela,'portal_bin',limiar=.83,binario='verde')
         if portal:return dict(acao='abrir_portal',ponto=portal['ponto'],duplo=True)
         return dict(acao='aguardar_portal')

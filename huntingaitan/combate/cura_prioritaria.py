@@ -41,6 +41,13 @@ class CuraPrioritaria:
         self.pendente=(agora,hp)
         self.tentar_em=agora+2.
 
+    def recusada(self, agora):
+        # Uma recusa não inicia conjuração nem pode monopolizar o loop.
+        self.pendente=None
+        self.falhas+=1
+        self.recuperar=self.falhas>=2
+        self.tentar_em=agora+.75
+
     def aguardando_inicio(self, agora):
         # Nenhuma skill ofensiva deve interromper a janela de confirmacao.
         return self.pendente is not None

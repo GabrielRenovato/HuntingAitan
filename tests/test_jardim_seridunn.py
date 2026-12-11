@@ -79,11 +79,11 @@ class SeridunnTeste(unittest.TestCase):
         self.assertTrue(all(j.grade.passagem(j.grade.celula(a),j.grade.celula(b)) for a,b in zip(j.rota_planejada,j.rota_planejada[1:])))
         self.assertLessEqual(math.dist(j.rota_planejada[-1],plano_seridunn()['referencia_area_final']),9)
 
-    def test_motor_confirma_vida_zero_do_chefe_antes_de_concluir(self):
+    def executar_motor(self,bloqueio_com_alvo=False):
         import huntingaitan.combate.hunt_native as h
         from huntingaitan.visao.controle_avisos import preparar_runtime_visual
         preparar_runtime_visual()
-        pos=(3640.5,3209.5);vida=[100];selecionado=[False];tempo=[0.];eventos=[];teclas=[]
+        pos=(3640.5,3209.5);vida=[100];selecionado=[False];tempo=[0.];eventos=[];teclas=[];circuitos=[]
         c=SimpleNamespace(stop=threading.Event(),pause=threading.Event(),reason='')
         def alvo():return dict(ref=123,id=3000,name='Seridunn',position=(3641.5,3209.5),height=0,hp=vida[0],hp_max=100,hostile=True)
         class Dados:
@@ -96,22 +96,38 @@ class SeridunnTeste(unittest.TestCase):
         def down(k):
             teclas.append(k)
             if k=='tab':selecionado[0]=True
-            if k=='1' and selecionado[0]:vida[0]=0
+            if k=='1' and selecionado[0]:
+                if bloqueio_com_alvo:circuitos[0].recuperacao.reiniciar=True
+                else:vida[0]=0
         def dormir(v):
             tempo[0]+=max(.001,v)
             if tempo[0]>20:c.stop.set()
         def conferir(j,pasta):
             j.grade=grade(50,50);j.grade.origem=(3616,3180)
+            circuitos.append(j)
         p=copy.deepcopy(DEFAULT);p.update(patrol_mode='jardim_aereo',jardim_goal='seridunn',buffs_enabled=False,heal_enabled=False,minimize_on_start=False,hp_keys=['','',''])
         for skill in p['skills']:skill['enabled']=False
         u=MagicMock();u.GetForegroundWindow.return_value=1;u.GetWindowTextW.side_effect=lambda hwnd,buf,n:setattr(buf,'value','AikaClient')
         e=SimpleNamespace(PAUSE=0,keyDown=down,keyUp=lambda k:None)
-        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=e),patch('huntingaitan.rotas.jardim_aereo.conferir_dificil',return_value=True),patch.object(JardimSeridunn,'conferir',conferir),patch.object(h,'DadosInternos',Dados),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread'),patch.object(h.time,'monotonic',lambda:tempo[0]),patch.object(h.time,'sleep',dormir):
+        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=e),patch('huntingaitan.rotas.jardim_aereo.conferir_dificil',return_value=True),patch.object(JardimSeridunn,'conferir',conferir),patch.object(h,'DadosInternos',Dados),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread',return_value=SimpleNamespace(start=lambda:None,join=lambda **kw:None,is_alive=lambda:False)),patch.object(h.time,'monotonic',lambda:tempo[0]),patch.object(h.time,'sleep',dormir):
             h.main(p,eventos.append,c)
+        return vida,c,eventos,teclas
+
+    def test_motor_confirma_vida_zero_do_chefe_antes_de_concluir(self):
+        vida,c,eventos,teclas=self.executar_motor()
         self.assertEqual(vida[0],0);self.assertEqual(c.reason,'jardim_finalizado')
         conclusao=[e for e in eventos if e.get('event')=='dungeon_complete']
         self.assertEqual(len(conclusao),1);self.assertEqual(conclusao[0]['abates']['seridunn']['id'],3000)
         self.assertEqual(teclas.count('tab'),1)
+
+    def test_colisao_persistente_com_alvo_selecionado_libera_recuperacao_sem_falso_abate(self):
+        vida,c,eventos,teclas=self.executar_motor(bloqueio_com_alvo=True)
+        self.assertEqual(vida[0],100)
+        self.assertEqual(c.reason,'jardim_reiniciar_bloqueio')
+        self.assertFalse(c.stop.is_set())
+        self.assertEqual(len([e for e in eventos if e.get('event')=='jardim_reset']),1)
+        self.assertFalse(any(e.get('event')=='dungeon_complete' for e in eventos))
+        self.assertEqual([e for e in eventos if e.get('event')=='session_summary'][-1]['abates'],0)
 
 
 class CicloSeridunnTeste(unittest.TestCase):

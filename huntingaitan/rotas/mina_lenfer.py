@@ -6,6 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from huntingaitan.rotas.navegacao_grade import Grade
 from huntingaitan.rotas.circuito_termes import distancia_segmento
+MAPA_MINA=30005
 
 @lru_cache(maxsize=1)
 def plano_mina():return json.loads((DADOS/'mina_lenfer_rota.json').read_text(encoding='utf-8'))
@@ -30,6 +31,24 @@ class MinaLenfer(Rota):
         self.espera_ate=None;self.abates={};self.grade=None;self.custo_origem=None;self.custos={};self.concluida=False
         self.revisao=0;self.antecipacao=8.;self.replanejado_em=None
         self.rota_planejada=self.trechos[0]['caminho'];self.indice=min(range(len(self.rota_planejada)),key=lambda i:math.dist(pos,self.rota_planejada[i]))
+        from huntingaitan.rotas.recuperacao_jardim import RecuperacaoJardim
+        self.recuperacao=RecuperacaoJardim(pos)
+
+    def aplicar_grade(self,grade,pos):
+        return self.recuperacao.aplicar(grade,pos)
+
+    def adotar_rota(self,grade,rota,pos):
+        self.grade=grade;self.rota_planejada=rota;self.trechos[0]['caminho']=rota
+        self.indice=0;self.antecipacao=2.5;self.replanejado_em=tuple(pos);self.revisao+=1
+        self.custo_origem=None
+
+    def observar_navegacao(self,pos,agora,plano):
+        return self.recuperacao.observar(self,pos,agora,plano)
+
+    def registrar_passagem_bloqueada(self,grade,passagem,pos,agora):
+        if not self.recuperacao.registrar_passagem(grade,passagem,pos,agora):return False
+        self.grade=self.recuperacao.aplicar(self.grade,pos);self.custo_origem=None
+        return True
 
     def conferir(self,pasta):
         for nome,sha in plano_mina()['fontes'].items():
@@ -38,7 +57,8 @@ class MinaLenfer(Rota):
             with f.open('rb') as stream:atual=hashlib.file_digest(stream,'sha256').hexdigest()
             if atual!=sha:raise RuntimeError('Dados da Mina mudaram; revalide a rota: '+nome)
         a=(Path(pasta)/'Env/z011113.att').read_bytes();h=(Path(pasta)/'Env/z011113.hgt').read_bytes()
-        self.grade=Grade(tuple(plano_mina()['origem']),(0,0),256,256,a[::2],struct.unpack('<65536h',h),1)
+        self.grade_terreno=Grade(tuple(plano_mina()['origem']),(0,0),256,256,a[::2],struct.unpack('<65536h',h),1)
+        self.grade=self.aplicar_grade(self.grade_terreno,self.inicio)
         rota=self.grade.caminho(self.inicio,self.pontos[-1]['pos'],max_nos=65536)
         if not rota:raise RuntimeError('Sem passagem estatica da posicao atual ate a sala final da Mina.')
         self.trechos=[dict(ate=self.pontos[-1]['id'],caminho=rota)];self.rota_planejada=rota;self.indice=0
@@ -96,6 +116,14 @@ class MinaLenfer(Rota):
         if self.espera_ate is not None:self.espera_ate+=duracao
 
     def destino(self,pos,agora):
+        if self.recuperacao.recuo is not None:
+            if math.dist(pos,self.recuperacao.recuo)>1:
+                return dict(estado='andar',destino=self.recuperacao.recuo,chave=('circuito','recuo_mina',self.revisao),ponto='recuo_mina',voltas=0)
+            self.recuperacao.recuo=None
+            grade=self.aplicar_grade(self.grade_terreno,pos)
+            rota=grade.caminho(pos,self.pontos[-1]['pos'],max_nos=grade.largura*grade.altura)
+            if rota:self.adotar_rota(grade,rota,pos)
+            else:self.recuperacao.reiniciar=True;return dict(estado='aguardar',ponto='reavaliar_mina',voltas=0)
         if self.concluida:return dict(estado='concluido',ponto=self.pontos[-1]['id'],voltas=0,abates=self.abates)
         t=self.trechos[self.trecho];p=self.pontos[self.trecho];rota=t['caminho']
         if self.chefe in self.abates or math.dist(pos,p['pos'])<=3:

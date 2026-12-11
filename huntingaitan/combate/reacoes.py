@@ -14,8 +14,14 @@ PADRAO=dict(nome='',tecla='',tipo='cura',ativa=True,skill_id=0,hp_max_pct=60.,mp
 HP_PADRAO={'emergencia':30.,'defesa':50.,'cura':60.,'item_hp':50.,'item_mp':100.,'buff':100.,'buff_combate':100.,'ataque':100.}
 TECLA=re.compile(r"(?:(?:ctrl|alt|shift)\+)?(?:[a-z0-9']|f(?:[1-9]|10|11))")
 GRUPOS=43
+SANGUE_SAGRADO=1146
+HP_EMERGENCIA_SUSTENTO=.35
 # Tipos que so fazem sentido lutando: exigem combate mesmo que a regra nao marque.
 EM_COMBATE=('buff_combate','ataque')
+
+def sangue_sagrado(regra):
+    # ID conferido nas três templárias; não depende do nome traduzido da skill.
+    return regra['skill_id']==SANGUE_SAGRADO and regra['tipo']=='cura'
 
 def grupo_de_recarga(skill_id):
     """Grupo de recarga do cliente para uma skill, ou None se fora da tabela."""
@@ -57,22 +63,30 @@ class Reacoes:
     def __init__(self,regras):
         self.indices={id(r):i for i,r in enumerate(regras)}
         ativas=[r for r in regras if r['ativa']]
-        self.regras=[r for _,r in sorted(enumerate(ativas),key=lambda x:(PRIORIDADE[x[1]['tipo']],x[0]))]
+        self.regras=[r for _,r in sorted(enumerate(ativas),key=lambda x:(1.5 if sangue_sagrado(x[1]) else PRIORIDADE[x[1]['tipo']],x[0]))]
+        self.sustento=[r for r in self.regras if sangue_sagrado(r)]
         self.proximo_em={};self.falhas={};self.efeitos_ativos=None
 
     def atualizar_efeitos(self,ids):self.efeitos_ativos=set(ids) if ids is not None else None
 
     def __bool__(self):return bool(self.regras)
 
-    def tem_cura(self):return any(r['tipo']=='cura' for r in self.regras)
+    def tem_cura(self,tecla=None):return any(r['tipo']=='cura' and (tecla is None or r['tecla']==tecla) for r in self.regras)
     def tem_item(self,tipo):return any(r['tipo']==tipo for r in self.regras)
+
+    def reservar_remediar(self,agora,hp,mp,mp_abs,em_combate,distancias_mobs,recargas_grupos,alvo):
+        """Sustento exige alvo vivo próximo; vida crítica mantém a cura direta disponível."""
+        # Um alvo vivo já encostado também vale antes de mudar o estado para combater.
+        if not self.sustento or not HP_EMERGENCIA_SUSTENTO<hp or alvo is None or not 0<alvo['hp_pct']<=100 or alvo['dist']>2.4:return False
+        if self.efeitos_ativos is not None and SANGUE_SAGRADO in self.efeitos_ativos:return True
+        return any(self.avaliar(r,agora,hp,mp,mp_abs,em_combate,distancias_mobs,recargas_grupos,alvo)['pronta'] for r in self.sustento)
 
     def raio_mobs(self):
         """Maior raio de contagem pedido por uma regra com mobs_min, ou 0 se nenhuma precisa contar."""
         return max((r['mobs_raio_m'] for r in self.regras if r['mobs_min']),default=0.)
 
     def _pronta(self,regra,agora,recargas_grupos):
-        if regra['tipo'] in ('buff','buff_combate','defesa') and regra['skill_id'] and self.efeitos_ativos is not None and regra['skill_id'] in self.efeitos_ativos:return False
+        if (regra['tipo'] in ('buff','buff_combate','defesa') or sangue_sagrado(regra)) and regra['skill_id'] and self.efeitos_ativos is not None and regra['skill_id'] in self.efeitos_ativos:return False
         if agora<self.proximo_em.get(regra['nome'] or regra['tecla'],0.):return False
         grupo=grupo_de_recarga(regra['skill_id']) if regra['skill_id'] else None
         if regra['tipo']=='buff' and grupo is not None and (recargas_grupos is None or len(recargas_grupos)<=grupo):return False
@@ -80,15 +94,15 @@ class Reacoes:
             return recargas_grupos[grupo]==0
         return True
 
-    def escolher(self,agora,hp,mp,mp_abs,em_combate,distancias_mobs,recargas_grupos,alvo=None,ofensivas_liberadas=True,buffs_liberados=True):
+    def escolher(self,agora,hp,mp,mp_abs,em_combate,distancias_mobs,recargas_grupos,alvo=None,ofensivas_liberadas=True,buffs_liberados=True,alvo_sustento=None):
         """hp e mp em fracao (0..1); mp_abs em pontos; distancias_mobs = distancia de cada hostil perto (None se a
         leitura falhou); alvo = dict(hp_pct, dist) do alvo selecionado vivo e hostil, ou None."""
         if hp<=0:return None
         for r in self.regras:
-            if self.avaliar(r,agora,hp,mp,mp_abs,em_combate,distancias_mobs,recargas_grupos,alvo,ofensivas_liberadas,buffs_liberados)['pronta']:return r
+            if self.avaliar(r,agora,hp,mp,mp_abs,em_combate,distancias_mobs,recargas_grupos,alvo,ofensivas_liberadas,buffs_liberados,alvo_sustento)['pronta']:return r
         return None
 
-    def avaliar(self,r,agora,hp,mp,mp_abs,em_combate,distancias_mobs,recargas_grupos,alvo=None,ofensivas_liberadas=True,buffs_liberados=True):
+    def avaliar(self,r,agora,hp,mp,mp_abs,em_combate,distancias_mobs,recargas_grupos,alvo=None,ofensivas_liberadas=True,buffs_liberados=True,alvo_sustento=None):
         """A mesma avaliacao decide a acao e explica o fluxo; nao inventa telemetria."""
         precisa_alvo=r['tipo']=='ataque' or r['alvo_hp_min_pct']>0 or r['alvo_hp_max_pct']<100 or r['alcance_m']
         checks=dict(inicio=hp>0,
@@ -100,8 +114,10 @@ class Reacoes:
             alvo=not precisa_alvo or (alvo is not None and r['alvo_hp_min_pct']<alvo['hp_pct']<=r['alvo_hp_max_pct']),
             alcance=not r['alcance_m'] or (alvo is not None and alvo['dist']<=r['alcance_m']),
             pronta=self._pronta(r,agora,recargas_grupos),
-            agenda=(buffs_liberados if r['tipo']=='buff' else r['tipo'] not in EM_COMBATE or ofensivas_liberadas))
+            agenda=(buffs_liberados if r['tipo']=='buff' else r['tipo'] not in EM_COMBATE or ofensivas_liberadas),
+            sustento=not (1073<=r['skill_id']<=1088 and self.reservar_remediar(agora,hp,mp,mp_abs,em_combate,distancias_mobs,recargas_grupos,alvo_sustento if alvo_sustento is not None else alvo)))
         motivos=dict(inicio='Personagem sem vida',hp='Vida acima do limite configurado',mp_pct='Mana acima do limite configurado',mp='Mana insuficiente',combate='Aguardando combate',mobs='Aguardando hostis no raio configurado',alvo='Aguardando alvo na faixa de vida',alcance='Alvo fora do alcance',pronta='Aguardando recarga ou intervalo',agenda='Aguardando a agenda de combate')
+        motivos['sustento']='Sangue Sagrado priorizado; Remediar reservado para emergência ou ausência de sustento'
         bloqueio=next((k for k,v in checks.items() if not v),None)
         return dict(index=self.indices[id(r)],pronta=bloqueio is None,condicoes=checks,motivo=motivos[bloqueio] if bloqueio else 'Condições atendidas')
 

@@ -71,7 +71,9 @@ class CircuitoPlantasTest(unittest.TestCase):
             if sum(e.get('message')=='Mob abatido; procurando o proximo.' for e in eventos)>=8 or tempo[0]>90:control.stop.set()
         u=MagicMock();u.GetForegroundWindow.return_value=1
         entrada=SimpleNamespace(PAUSE=0,keyDown=down,keyUp=lambda k:None)
-        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Nav),patch.object(h,'conferir_plantas'),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread'),patch.object(h.time,'monotonic',lambda:tempo[0]),patch.object(h.time,'sleep',dormir):h.main(p,eventos.append,control)
+        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Nav),patch.object(h,'conferir_plantas'),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread') as tarefa,patch.object(h.time,'monotonic',lambda:tempo[0]),patch.object(h.time,'sleep',dormir):
+            tarefa.return_value.is_alive.return_value=False
+            h.main(p,eventos.append,control)
         self.assertEqual(sum(e.get('message')=='Mob abatido; procurando o proximo.' for e in eventos),8)
         self.assertFalse(trocas_vivo);self.assertEqual(onda[0],1)
         for local in locais:self.assertTrue(any(math.dist(destino,local)<=2 and vida==0 for destino,vida in navegacao),local)

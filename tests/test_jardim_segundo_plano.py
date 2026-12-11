@@ -24,14 +24,17 @@ class JardimSegundoPlanoTeste(unittest.TestCase):
         self.assertFalse(aguardar_cliente_jardim(d,c,lambda e:None,limite=.5,relogio=lambda:tempo[0],dormir=lambda v:tempo.__setitem__(0,tempo[0]+v)))
         self.assertTrue(c.stop.is_set())
     def preparar(self,pilha,posicoes):
+        pilha.enter_context(patch('huntingaitan.rotas.interacao_altar.buscar_altar',return_value=None))
         control=SimpleNamespace(stop=threading.Event(),pause=threading.Event(),background_keys=True)
-        dados=SimpleNamespace(hwnd=10,pid=20,u=MagicMock())
+        dados=SimpleNamespace(hwnd=10,pid=20,u=MagicMock(),cena_validada=lambda:1000,u32=lambda p:1)
         dados.u.GetForegroundWindow.return_value=999
         dados.snapshot=Mock(side_effect=[dict(player=dict(position=p,hp=100,hp_max=100)) for p in posicoes])
         dados.listar_mobs=Mock(return_value=[])
         cap=SimpleNamespace(area=dict(left=100,top=200),capturar=Mock(return_value=object()))
         wgc=pilha.enter_context(patch('huntingaitan.visao.captura_janela.CapturaJanela'))
         wgc.return_value.__enter__.return_value=cap
+        isolada=pilha.enter_context(patch('huntingaitan.visao.captura_isolada.CapturaIsolada'))
+        isolada.return_value.__enter__.return_value=cap
         entrada=pilha.enter_context(patch('huntingaitan.entrada.entrada_janela.EntradaJanela')).return_value
         entrada.disponivel.return_value=True;entrada.mover_sem_cursor.return_value=True
         global_=MagicMock();global_.mouseDown.side_effect=AssertionError('Mouse global usado')
@@ -49,9 +52,11 @@ class JardimSegundoPlanoTeste(unittest.TestCase):
             ui=pilha.enter_context(patch('huntingaitan.rotas.operacoes_mina.InterfaceMina')).return_value
             ui.saida.return_value=dict(acao='abrir_grupo',ponto=(30,40),botao='right')
             self.assertTrue(sair_grupo(d,c,lambda e:None,dentro=dentro_jardim,nome='Jardim'))
-            wgc.assert_called_once_with(10,20)
-            e.mover_sem_cursor.assert_called_once_with(130,240)
-            e.mouseDown.assert_called_once_with(button='right')
+            from huntingaitan.visao.captura_isolada import CapturaIsolada
+            CapturaIsolada.assert_called_once_with(10,20)
+            wgc.assert_not_called()
+            e.clique_sincrono.assert_called_once_with(130,240,unittest.mock.ANY,button='right')
+            e.mouseDown.assert_not_called()
             d.u.GetForegroundWindow.assert_not_called()
 
     def test_entra_e_confirma_dificil_por_captura_da_janela(self):

@@ -1,3 +1,69 @@
+HuntingAitan 0.1.0-beta.46
+
+Clique síncrono do Season Pass em segundo plano.
+
+- O X é enviado diretamente ao thread da janela com `SendMessageTimeout`, sem `Esc`, cursor global ou fila de mensagens.
+- O clique só é considerado concluído quando o cliente responde dentro do timeout.
+
+Validação: 29 testes de entrada/Season Pass aprovados.
+
+Instalador: HuntingAitan-Setup-0.1.0-beta.46-x64.exe.
+
+---
+
+HuntingAitan 0.1.0-beta.45
+
+Fechamento do Season Pass pela thread.
+
+- Reconhece o botão X do passe e envia um clique direcionado ao HWND validado.
+- Não usa `Esc`, evitando abrir o menu Sistema e interromper o combate.
+- A mesma rotina vale para caça, entrada/saída de DG e serviço do NPC.
+
+Validação: 14 testes de Season Pass/avisos aprovados.
+
+Instalador: HuntingAitan-Setup-0.1.0-beta.45-x64.exe.
+
+---
+
+HuntingAitan 0.1.0-beta.44
+
+Ajuste do fechamento do Season Pass.
+
+- Envia exatamente as duas tentativas necessárias, com intervalo, e bloqueia qualquer terceiro `Esc` até a janela desaparecer.
+
+Validação: 12 testes de avisos e Season Pass aprovados.
+
+Instalador: HuntingAitan-Setup-0.1.0-beta.44-x64.exe.
+
+---
+
+HuntingAitan 0.1.0-beta.43
+
+Correção do fechamento do Season Pass.
+
+- Envia apenas um `Esc` por aparição do passe.
+- Aguarda duas capturas sem o passe antes de retomar o combate, evitando abrir o menu Sistema com um segundo `Esc`.
+
+Validação: 12 testes de avisos e Season Pass aprovados.
+
+Instalador: HuntingAitan-Setup-0.1.0-beta.43-x64.exe.
+
+---
+
+HuntingAitan 0.1.0-beta.42
+
+Correção do início da caça e isolamento dos perfis.
+
+- Corrige a falha `alvo_tecla_enviada` que impedia iniciar a caça com a opção de alvo em movimento.
+- Mantém Domination, alfeim e SweThc separados na barra de tarefas e identifica cada janela pelo personagem.
+- Compatibiliza a identificação de perfil com os testes e ambientes sem argumentos do processo.
+
+Validação: 718 testes Python e verificações Node aprovados localmente.
+
+Instalador: HuntingAitan-Setup-0.1.0-beta.42-x64.exe.
+
+---
+
 HuntingAitan 0.1.0-beta.41
 
 Correcao do leitor do cliente atualizado e fechamento do Season Pass.

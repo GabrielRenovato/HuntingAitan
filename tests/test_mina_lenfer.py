@@ -99,6 +99,7 @@ class MinaTeste(unittest.TestCase):
             def listar_mobs(self,*a):return [alvo(i) for i in range(1) if vida[i]>0]
             def close(self):pass
         class Nav:
+            def __init__(self,**kwargs):pass
             def invalidar(self):pass
             def suspender(self,*a):pass
             def planejar(self,*a,**kw):pos[0]=a[3];return dict(estado='andando',w=True,erro=0,pontos=5)
@@ -111,7 +112,8 @@ class MinaTeste(unittest.TestCase):
             if t[0]>60:control.stop.set()
         u=MagicMock();u.GetForegroundWindow.return_value=1;u.GetWindowTextW.side_effect=lambda hwnd,buf,n:setattr(buf,'value','AikaClient')
         entrada=SimpleNamespace(PAUSE=0,keyDown=down,keyUp=lambda k:None)
-        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch('huntingaitan.rotas.mina_lenfer.plano_mina',return_value=d),patch.object(MinaLenfer,'conferir'),patch.object(MinaLenfer,'filtrar_mobs',side_effect=lambda mobs,*a:mobs),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Nav),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread'),patch.object(h.time,'monotonic',lambda:t[0]),patch.object(h.time,'sleep',sleep):
+        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch('huntingaitan.rotas.mina_lenfer.plano_mina',return_value=d),patch.object(MinaLenfer,'conferir'),patch.object(MinaLenfer,'filtrar_mobs',side_effect=lambda mobs,*a:mobs),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Nav),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread') as tarefa,patch.object(h.time,'monotonic',lambda:t[0]),patch.object(h.time,'sleep',sleep):
+            tarefa.return_value.is_alive.return_value=False
             h.main(p,events.append,control)
         self.assertEqual(vida,[0]);self.assertEqual(keys.count('tab'),1)
         self.assertTrue(any(e.get('event')=='dungeon_complete' for e in events))

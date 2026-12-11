@@ -38,10 +38,11 @@ class BuscaBuffsTeste(unittest.TestCase):
         self.assertFalse(executar_buff('ctrl+2',down,lambda k:eventos.append(('up',k)),lambda t:None,lambda:True))
         self.assertEqual(eventos[-1],('up','ctrl'))
 
-    def motor(self,buff,renovacao=False,extras=False,f3=False):
+    def motor(self,buff,renovacao=False,extras=False,f3=False,recusar_buff=False):
         import huntingaitan.combate.hunt_native as h
         from huntingaitan.configuracao.perfil_hunt import DEFAULT
         p=copy.deepcopy(DEFAULT);p["f3_enabled"]=f3;p["extra_buffs_enabled"]=extras;p.update(buffs_enabled=buff,heal_enabled=False,minimize_on_start=False,hp_keys=['','',''],buff_gap=3)
+        if recusar_buff:p['buff_keys']=['ctrl+1','ctrl+2','','','']
         for v in p['skills']:v['enabled']=False
         c=SimpleNamespace(stop=threading.Event(),pause=threading.Event());t=[0.];pos=[(0,0)];alvo_selecionado=[False];aproximou=[False];ctrl=[False];buff1=[False];buff2=[False];hp=[100];eventos=[];teclas=[];navs=[]
         def alvo():return dict(ref=1,id=4093,name='Verit Mutante',hp=hp[0],hp_max=100,mp=0,mp_max=0,position=(2 if buff else 8,0),height=0,hostile=True)
@@ -62,11 +63,12 @@ class BuscaBuffsTeste(unittest.TestCase):
                 return dict(estado='chegou',w=False)
         def down(k):
             teclas.append((t[0],k))
+            if recusar_buff and ctrl[0] and k=='2':return False
             if k=='ctrl':ctrl[0]=True
             if ctrl[0] and k=='1':buff1[0]=True
             if ctrl[0] and k=='2':buff2[0]=True
             if k=='tab' and (buff or aproximou[0]):alvo_selecionado[0]=True
-            if k=='1' and not ctrl[0] and alvo_selecionado[0] and (buff2[0] if buff else aproximou[0]):hp[0]=0
+            if k=='1' and not ctrl[0] and alvo_selecionado[0] and ((buff2[0] or recusar_buff) if buff else aproximou[0]):hp[0]=0
         def up(k):
             if k=='ctrl':ctrl[0]=False
         def dormir(v):
@@ -77,8 +79,15 @@ class BuscaBuffsTeste(unittest.TestCase):
             if e.get('message')=='Mob abatido; procurando o proximo.':c.stop.set()
         u=MagicMock();u.GetForegroundWindow.return_value=1;u.GetWindowTextW.side_effect=lambda hwnd,buf,n:setattr(buf,'value','AikaClient')
         entrada=SimpleNamespace(PAUSE=0,keyDown=down,keyUp=up)
-        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'AgendaBuffs',lambda inicio,*args:AgendaBuffs(inicio+2 if renovacao else inicio,*args)),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Nav),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread'),patch.object(h.time,'monotonic',lambda:t[0]),patch.object(h.time,'sleep',dormir):h.main(p,emitir,c)
+        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'AgendaBuffs',lambda inicio,*args:AgendaBuffs(inicio+2 if renovacao else inicio,*args)),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Nav),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread') as tarefa,patch.object(h.time,'monotonic',lambda:t[0]),patch.object(h.time,'sleep',dormir):
+            tarefa.return_value.is_alive.return_value=False
+            h.main(p,emitir,c)
         self.assertEqual(hp[0],0);self.assertFalse(ctrl[0]);return eventos,teclas,navs
+
+    def test_buff_recusado_libera_motor_para_concluir_abate(self):
+        eventos,teclas,navs=self.motor(True,recusar_buff=True)
+        self.assertTrue(any(e.get('message')=='Mob abatido; procurando o proximo.' for e in eventos))
+        self.assertTrue(any(e.get('message')=='Buff nao enviado; atalho adiado e agenda liberada para as outras acoes.' for e in eventos))
 
     def test_motor_envia_f3_no_ciclo_protegido(self):
         eventos,teclas,navs=self.motor(True,extras=True,f3=True)

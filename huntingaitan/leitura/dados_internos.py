@@ -137,7 +137,17 @@ class DadosInternos:
                     endereco=registro+128;break
             if endereco is None:raise RuntimeError('Barra do personagem nao encontrada')
         slots=struct.unpack('<40I',self.read(endereco,160))
-        try:mapa=atalhos_slots(self.read(gestor+0x430,468),lambda vk:caractere_do_vk(self.u,self.hwnd,vk))
+        try:
+            hotkeys=self.read(gestor+0x430,468)
+            from huntingaitan.entrada.layout_teclado import layout_da_janela
+            try:layout=layout_da_janela(self.u,self.hwnd)
+            except Exception:layout=None
+            chave=(gestor,hotkeys,layout)
+            cache=getattr(self,'_mapa_atalhos_cache',None)
+            if cache is None or cache[0]!=chave:
+                mapa=atalhos_slots(hotkeys,lambda vk:caractere_do_vk(self.u,self.hwnd,vk))
+                self._mapa_atalhos_cache=(chave,mapa)
+            else:mapa=cache[1]
         except (RuntimeError,KeyError):mapa={i:str(i+1) for i in range(8)}
         self.tipos_atalhos={mapa[i]:raw&15 for i,raw in enumerate(slots) if i in mapa}
         recargas=struct.unpack('<43f',self.read(contexto+0x8bda0,172))

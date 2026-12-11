@@ -32,7 +32,8 @@ def reproduzir(registros,perfil=None,limite_segundos=120.):
     erro=None
     with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),\
          patch.object(h,'DadosInternos',lambda:dados),patch.object(h.ctypes.windll,'user32',janela),\
-         patch.object(h.threading,'Thread'),patch.object(h.time,'monotonic',lambda:tempo[0]),patch.object(h.time,'sleep',dormir):
+         patch.object(h.threading,'Thread') as threads,patch.object(h.time,'monotonic',lambda:tempo[0]),patch.object(h.time,'sleep',dormir):
+        threads.return_value.is_alive.return_value=False
         try:h.main(p,eventos.append,controle)
         except Exception as e:erro=f'{type(e).__name__}: {e}'
     return dict(eventos=eventos,teclas=teclas,duracao=round(tempo[0],3),erro=erro,restantes=dados.restantes())

@@ -42,7 +42,7 @@ class RecuperacaoTeste(unittest.TestCase):
    if relogio[0]>12:control.stop.set()
   u=MagicMock();u.GetForegroundWindow.return_value=1;u.GetWindowTextW.side_effect=lambda hwnd,buf,n:setattr(buf,'value','AikaClient')
   entrada=SimpleNamespace(PAUSE=0,keyDown=down,keyUp=lambda k:None)
-  with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread'),patch.object(h.time,'monotonic',lambda:relogio[0]),patch.object(h.time,'sleep',dormir):
+  with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread',return_value=SimpleNamespace(start=lambda:None,join=lambda **kw:None,is_alive=lambda:False)),patch.object(h.time,'monotonic',lambda:relogio[0]),patch.object(h.time,'sleep',dormir):
    h.main(p,evento,control)
   recuperacoes=[e for e in eventos if e.get('message')=='Recuperando somente o alvo travado.']
   self.assertEqual(len(recuperacoes),8)

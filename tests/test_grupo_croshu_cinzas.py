@@ -93,7 +93,9 @@ class GrupoCroshuCinzasTest(unittest.TestCase):
             tempo[0]+=max(.001,s)
             if sum(e.get('message')=='Mob abatido; procurando o proximo.' for e in eventos)==3 or tempo[0]>60:c.stop.set()
         u=MagicMock();u.GetForegroundWindow.return_value=1;entrada=SimpleNamespace(PAUSE=0,keyDown=down,keyUp=lambda k:None)
-        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Nav),patch.object(h,'conferir_cinzas'),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread'),patch.object(h.time,'monotonic',lambda:tempo[0]),patch.object(h.time,'sleep',dormir):h.main(p,eventos.append,c)
+        with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Nav),patch.object(h,'conferir_cinzas'),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread') as tarefa,patch.object(h.time,'monotonic',lambda:tempo[0]),patch.object(h.time,'sleep',dormir):
+            tarefa.return_value.is_alive.return_value=False
+            h.main(p,eventos.append,c)
         self.assertEqual(hp,[0,0,0]);self.assertTrue(visitou_oculto[0]);self.assertFalse(tabs_vivos)
         self.assertEqual(sum(e.get('message')=='Mob abatido; procurando o proximo.' for e in eventos),3)
         self.assertFalse(any(e.get('message')=='Sem alvo proximo; retornando a base.' for e in eventos))

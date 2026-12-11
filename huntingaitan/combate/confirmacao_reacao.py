@@ -1,6 +1,6 @@
 """Confirma respostas do cliente e limita recuperacoes de comandos sem efeito."""
 import math
-from huntingaitan.combate.reacoes import grupo_de_recarga
+from huntingaitan.combate.reacoes import grupo_de_recarga,sangue_sagrado
 
 class ConfirmacaoReacao:
     def __init__(self):
@@ -10,11 +10,13 @@ class ConfirmacaoReacao:
 
     @staticmethod
     def cura(r):
+        # Roubo de vida precisa dos ataques seguintes; não aguarda subida de HP.
+        if sangue_sagrado(r):return False
         return r['tipo']=='cura' or 1073<=r['skill_id']<=1088 or (r['skill_id']==0 and r['tipo'] in ('item_hp','emergencia'))
 
     @classmethod
     def verificavel(cls,r):
-        return cls.cura(r) or (r['skill_id']>0 and r['tipo'] in ('buff','buff_combate','defesa','emergencia'))
+        return cls.cura(r) or sangue_sagrado(r) or (r['skill_id']>0 and r['tipo'] in ('buff','buff_combate','defesa','emergencia'))
 
     def enviada(self,r,agora,player,cc):
         if not self.verificavel(r):return
@@ -63,7 +65,8 @@ class ConfirmacaoReacao:
         efeito_cura=(eh_cura and not 1073<=r['skill_id']<=1088
             and r['skill_id'] not in x['efeitos_antes']
             and r['skill_id'] in (cc.get('active_skill_ids') or ()) and recarga)
-        sinal=x['cast'] or recarga or gasto
+        efeito_sustento=(sangue_sagrado(r) and r['skill_id'] not in x['efeitos_antes'] and r['skill_id'] in (cc.get('active_skill_ids') or ()))
+        sinal=x['cast'] or recarga or gasto or efeito_sustento
         terminou=(not cc.get('casting') and (resposta_cliente or x['ultimo_cast'] is None or agora-x['ultimo_cast']>=.2))
         minimo=0. if resposta_cliente and x['cast'] else (2. if 1073<=r['skill_id']<=1088 else .2)
         # Para cura conjurada, o comeco da animacao nao e conclusao: aguarda
@@ -72,7 +75,7 @@ class ConfirmacaoReacao:
             (sinal and (not eh_cura or (x['cast'] and tempo>=minimo and (recarga or gasto)))))
         if ok:
             self.pendente=None
-            if eh_cura:self.reiniciar()
+            if eh_cura or sangue_sagrado(r):self.reiniciar()
             return dict(ok=True,motivo='hp_recuperado' if subiu else 'execucao_confirmada',regra=r)
         limite=6. if sinal else 1.25
         if cast and tempo<10:return None

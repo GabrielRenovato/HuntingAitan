@@ -7,6 +7,11 @@ import math
 NPC=(1892.,1066.)
 ALCANCE_NPC=5.
 
+def executar_servico(dados,control,emitir):
+    """Atende no Luis com a identificação nativa já usada na Mina."""
+    from huntingaitan.rotas.operacoes_npc import reparar_e_vender
+    return reparar_e_vender(dados,control,emitir,equipamentos_por_memoria=True)
+
 class RotaLuis(EntradaJardim):
     def __init__(self,pasta,pos,bloqueadores=()):
         super().__init__(pasta,pos,bloqueadores,destino=NPC,cadastro=(2034,1892,1066),nome='Luis Mandez')
@@ -87,6 +92,18 @@ class TransacaoNPC:
         self.item=nome;self.preco=preco;self.ouro_antes=ouro;return True,'Venda preparada'
 
     def mesma_venda(self,nome,preco):return self.item==nome and self.preco==preco and self.preco is not None
+
+    def preparar_drop(self,nome,preco,ouro,*,quantidade,protegido):
+        if not self.reparado:return False,'Reparo ainda não confirmado'
+        if protegido or not nome or type(quantidade) is not int or quantidade<=0:return False,'Item protegido ou quantidade inválida'
+        if type(preco) is not int or preco<=0 or type(ouro) is not int:return False,'Preço ou saldo indisponível'
+        self.item=nome;self.preco=preco;self.ouro_antes=ouro;return True,'Drop da mochila identificado'
+
+    def preparar_equipamento_mochila(self,nome,preco,ouro,*,validado):
+        if not self.reparado:return False,'Reparo ainda não confirmado'
+        if not validado or not nome:return False,'Equipamento da mochila não confirmado pelo cliente'
+        if type(preco) is not int or preco<=0 or type(ouro) is not int:return False,'Preço ou saldo indisponível'
+        self.item=nome;self.preco=preco;self.ouro_antes=ouro;return True,'Equipamento identificado por memória'
 
     def confirmar_venda(self,ouro,item_removido):
         if self.item is None or self.preco is None or not item_removido or ouro!=self.ouro_antes+self.preco:return False

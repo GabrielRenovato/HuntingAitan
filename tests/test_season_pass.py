@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest.mock import Mock
 import cv2
 import numpy as np
-from huntingaitan.visao.season_pass import DetectorSeasonPass, fechar_com_escape
+from huntingaitan.visao.season_pass import DetectorSeasonPass, fechar_com_escape, fechar_por_clique
 from huntingaitan.visao.avisos_hunt import DetectorAvisos, reconfirmar_imagem
 from huntingaitan.entrada.entrada_janela import codigo_tecla
 
@@ -24,6 +24,12 @@ class TesteSeasonPass(unittest.TestCase):
                 aviso = DetectorAvisos().localizar(tela)
                 self.assertEqual(aviso['tipo'], 'season_pass')
                 self.assertIsNotNone(reconfirmar_imagem(aviso, tela, {'left': 0, 'top': 0}))
+
+    def test_localiza_x_de_fechamento(self):
+        ponto = self.detector.localizar_fechar(self.im)
+        self.assertIsNotNone(ponto)
+        self.assertLess(abs(ponto[0] - 780), 4)
+        self.assertLess(abs(ponto[1] - 15), 4)
 
     def test_so_titulo_nao_autoriza_escape(self):
         im = self.im.copy()
@@ -51,3 +57,20 @@ class TesteSeasonPass(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             fechar_com_escape(entrada, lambda:True, lambda _:None)
         entrada.keyUp.assert_called_once_with('esc')
+
+    def test_fecha_pelo_x_sem_teclado(self):
+        entrada = Mock()
+        entrada.clique_sincrono = None
+        self.assertTrue(fechar_por_clique(entrada, (780, 15), lambda: True, lambda _: None))
+        entrada.moveTo.assert_called_once_with(780, 15)
+        entrada.mouseDown.assert_called_once_with()
+        entrada.mouseUp.assert_called_once_with()
+        entrada.keyDown.assert_not_called()
+
+    def test_fecha_pelo_x_sincrono_da_thread(self):
+        entrada = Mock()
+        entrada.clique_sincrono = Mock(return_value=True)
+        self.assertTrue(fechar_por_clique(entrada, (780, 15), lambda: True, lambda _: None))
+        entrada.clique_sincrono.assert_called_once()
+        entrada.moveTo.assert_not_called()
+        entrada.keyDown.assert_not_called()

@@ -50,7 +50,9 @@ class CadenciaCombate:
         # Uma tentativa recusada nao conta como habilidade executada nem
         # inicia sua recarga, mas deve ceder a vez as demais skills.
         self.ultima_tentativa[tecla]=agora
-        self.livre_em=max(self.livre_em,agora+.3)
+        # Sem execução confirmada não há animação a aguardar. Basta uma
+        # nova leitura de estado; a mesma tecla continua contida por 1 s.
+        self.livre_em=max(self.livre_em,agora+(.3 if tecla=='1' else .12))
         if tecla=='1':self.normal_em=max(self.normal_em,agora+.6)
 
 class VerificadorMovimento:
@@ -70,23 +72,34 @@ class AgendaBuffs:
         self.teclas=list(teclas);self.periodo=periodo;self.intervalo=intervalo;self.ativo=ativo
         self.periodos={k:(periodos or {}).get(k,periodo) for k in self.teclas}
         self.vencimentos={k:inicio for k in self.teclas};self.indice=None;self.proxima_acao=0;self.pendentes=[]
+        self.adiados=set()
     @property
     def vencimento(self):return min(self.vencimentos.values(),default=float('inf'))
     @property
     def em_andamento(self):return self.indice is not None
-    def proximo(self,agora,seguro,tipos=None):
+    def proximo(self,agora,seguro,tipos=None,recargas=None):
         if not self.ativo or not seguro:return None
         if not self.pendentes:
             if agora<self.vencimento:return None
             # Agrupa os slots da mesma sequencia de renovacao. Cada slot
             # conserva seu vencimento; a exclusividade cobre os intervalos.
             limite=agora+self.intervalo*max(0,len(self.teclas)-1)+1
-            self.pendentes=sorted((i for i,k in enumerate(self.teclas) if self.vencimentos[k]<=limite and (tipos or {}).get(k)!=0),key=lambda i:self.vencimentos[self.teclas[i]])
+            self.pendentes=sorted((i for i,k in enumerate(self.teclas) if self.vencimentos[k]<=limite and (tipos or {}).get(k)!=0
+                and (k not in self.adiados or self.vencimentos[k]<=agora)),key=lambda i:self.vencimentos[self.teclas[i]])
             if not self.pendentes:return None
-            self.indice=self.pendentes[0]
+        # Recarga não é uma conjuração em andamento. Retira esse slot da
+        # sequência exclusiva para os outros buffs e o combate prosseguirem.
+        for i in tuple(self.pendentes):
+            k=self.teclas[i]
+            if (tipos or {}).get(k)==0 or (recargas or {}).get(k,{}).get('ready') is False:
+                self.vencimentos[k]=max(self.vencimentos[k],agora+(30 if (tipos or {}).get(k)==0 else 1))
+                self.adiados.add(k);self.pendentes.remove(i)
+        self.indice=self.pendentes[0] if self.pendentes else None
+        if self.indice is None:return None
         if agora<self.proxima_acao or agora<self.vencimentos[self.teclas[self.indice]]:return None
         return self.teclas[self.indice]
     def confirmar(self,agora):
+        self.adiados.discard(self.teclas[self.indice])
         self.vencimentos[self.teclas[self.indice]]=agora+self.periodos[self.teclas[self.indice]]
         self.proxima_acao=agora+self.intervalo
         self.pendentes.remove(self.indice)
@@ -94,8 +107,9 @@ class AgendaBuffs:
 
     def adiar(self,agora,segundos):
         if self.indice is None:return
+        self.adiados.add(self.teclas[self.indice])
         self.vencimentos[self.teclas[self.indice]]=agora+max(.2,segundos)
-        self.proxima_acao=agora+.2
+        self.proxima_acao=max(self.proxima_acao,agora+.2)
         self.pendentes.remove(self.indice)
         self.indice=self.pendentes[0] if self.pendentes else None
 

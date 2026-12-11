@@ -1,3 +1,33 @@
+# 0.1.0-beta.46
+
+- Entrega o clique do X do Season Pass de forma síncrona ao thread da janela com `SendMessageTimeout`, funcionando sem foco e sem fila de mouse.
+- Rejeita o fechamento se o cliente não confirmar a mensagem no prazo, preservando o combate pausado.
+- Validação: 29 testes de entrada/Season Pass aprovados.
+
+# 0.1.0-beta.45
+
+- Fecha o Season Pass pelo X reconhecido na própria janela usando a entrada da thread do cliente, sem enviar `Esc`.
+- Reutiliza o mesmo fechamento direcionado no monitor, nas operações de DG e no serviço do NPC.
+- Validação: 14 testes de Season Pass/avisos aprovados.
+
+# 0.1.0-beta.44
+
+- Ajusta o fechamento do Season Pass para enviar no máximo dois `Esc`, que é o fluxo exigido pelo cliente, sem chegar ao terceiro e abrir o menu Sistema.
+- Validação: 12 testes de avisos e Season Pass aprovados.
+
+# 0.1.0-beta.43
+
+- Impede o envio repetido de `Esc` ao fechar o Season Pass, evitando abrir o menu Sistema e travar o combate.
+- Só libera a caça após duas capturas confirmarem que o passe desapareceu.
+- Validação: 12 testes de avisos e Season Pass aprovados, além da compilação do motor.
+
+# 0.1.0-beta.42
+
+- Corrige o início da caça quando a tecla opcional para alvo em movimento está configurada, inicializando o estado antes do combate.
+- Mantém os três perfis independentes na barra de tarefas e atualiza o título da janela para o personagem selecionado.
+- Torna a identificação dos perfis compatível com os testes e ambientes sem `argv` ou APIs completas do Electron.
+- Validação: 718 testes Python e verificações Node aprovados.
+
 # 0.1.0-beta.41
 
 - Corrige globais do leitor por hash para o cliente atualizado; distingue login e enriquece os diagnosticos de cena.

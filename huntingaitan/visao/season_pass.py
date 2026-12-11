@@ -14,7 +14,7 @@ class DetectorSeasonPass:
             self.templates.append((escala, cv2.resize(titulo, None, fx=escala, fy=escala),
                                    cv2.resize(abas, None, fx=escala, fy=escala)))
 
-    def localizar(self, tela):
+    def _encontrar(self, tela):
         from huntingaitan.visao.avisos_hunt import melhor
         cinza = cv2.cvtColor(tela, cv2.COLOR_BGR2GRAY)
         for escala, titulo, abas in self.templates:
@@ -24,8 +24,25 @@ class DetectorSeasonPass:
             ax, ay = x + round(133 * escala), y + round(87 * escala)
             roi = cinza[max(0, ay-4):ay+abas.shape[0]+5, max(0, ax-4):ax+abas.shape[1]+5]
             if melhor(roi, abas)[0] >= .90:
-                return (x + titulo.shape[1]//2, y + titulo.shape[0]//2)
+                return escala, x, y, titulo
         return None
+
+    def localizar(self, tela):
+        achado = self._encontrar(tela)
+        if not achado:
+            return None
+        escala, x, y, titulo = achado
+        return (x + titulo.shape[1]//2, y + titulo.shape[0]//2)
+
+    def localizar_fechar(self, tela):
+        """Retorna o X do passe, em vez de um ponto genérico do título."""
+        achado = self._encontrar(tela)
+        if not achado:
+            return None
+        escala, x, y, _ = achado
+        # O X fica no canto superior direito do painel, confirmado junto
+        # com o título e as abas. O ponto acompanha a escala da janela.
+        return (x + round(762 * escala), y + round(1 * escala))
 
 
 def fechar_com_escape(entrada, ativo, esperar):
@@ -39,3 +56,21 @@ def fechar_com_escape(entrada, ativo, esperar):
             esperar(.045)
         finally:
             entrada.keyUp('esc')
+
+
+def fechar_por_clique(entrada, ponto, ativo, esperar):
+    """Fecha o passe pelo X usando a entrada da janela/da thread validada."""
+    if not ponto or not ativo():
+        return False
+    sincrono = getattr(entrada, 'clique_sincrono', None)
+    if sincrono is not None:
+        return bool(sincrono(*ponto, esperar))
+    entrada.moveTo(*ponto)
+    if not ativo():
+        return False
+    entrada.mouseDown()
+    try:
+        esperar(.045)
+    finally:
+        entrada.mouseUp()
+    return True

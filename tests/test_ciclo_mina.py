@@ -31,6 +31,21 @@ class CicloTeste(unittest.TestCase):
         self.c.passo()
         self.assertEqual(self.c.concluidas,0);self.assertTrue(self.ctrl.stop.is_set())
 
+    def test_colisao_persistente_sai_e_refaz_entrada_sem_contar_malik(self):
+        self.ctrl.background_keys=True
+        self.motor.side_effect=lambda p,emitir,c:emitir(dict(event='mina_reset'))
+        self.c.passo();self.assertEqual(self.c.etapa,'corrigir_entrada')
+        self.assertFalse(self.ctrl.stop.is_set());self.assertEqual(self.c.concluidas,0)
+        self.c.passo();self.assertEqual(self.c.etapa,'corrigir_entrada')
+        self.sair.return_value=True;self.c.passo()
+        self.assertEqual(self.c.etapa,'retornar');self.assertEqual(self.c.concluidas,0)
+        self.assertFalse(any(e.get('event')=='dungeon_complete' for e in self.eventos))
+
+    def test_parada_manual_nao_e_substituida_pela_recuperacao_de_colisao(self):
+        def parar(p,emitir,c):emitir(dict(event='mina_reset'));c.stop.set();c.reason='botao_parar'
+        self.motor.side_effect=parar;self.c.passo()
+        self.sair.assert_not_called();self.assertEqual(self.ctrl.reason,'botao_parar');self.assertEqual(self.c.concluidas,0)
+
     def test_depois_de_chegar_ao_portal_entra_no_elite_antes_de_nova_dg(self):
         self.pos=[2716,1611];self.c.passo();self.assertEqual(self.c.etapa,'entrar')
         self.c.passo();self.assertEqual(self.c.etapa,'retornar');self.assertEqual(self.motor.call_count,0)

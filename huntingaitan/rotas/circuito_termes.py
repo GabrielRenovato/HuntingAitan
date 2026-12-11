@@ -42,10 +42,20 @@ class CircuitoTermes(Rota):
     def pausar(self,duracao):
         if self.espera_ate is not None:self.espera_ate+=duracao
 
+    def observar_area(self,mobs,pos,agora):
+        anterior=getattr(self,'area_vazia',None)
+        # Leituras a cada 400ms podem ficar a mais de dois metros durante
+        # corrida normal. Conserva duas observações frescas sem exigir parar.
+        recente=bool(anterior and 0<agora-anterior['em']<=.8 and math.dist(pos,anterior['pos'])<=4)
+        self.area_vazia=dict(n=(anterior['n']+1 if recente else 1) if not mobs else 0,pos=tuple(pos),em=agora)
+
     def destino(self,pos,agora):
         t=self.trechos[self.trecho];rota=t['caminho']
-        if math.dist(pos,rota[-1])<=2:
-            if self.espera_ate is None:self.espera_ate=agora+5
+        vazio=getattr(self,'area_vazia',None)
+        recente=bool(vazio and vazio['n']>=2 and 0<=agora-vazio['em']<=.8 and math.dist(pos,vazio['pos'])<=2)
+        if math.dist(pos,rota[-1])<=(3.5 if recente else 2):
+            if recente:self.espera_ate=agora
+            elif self.espera_ate is None:self.espera_ate=agora+5
             if agora<self.espera_ate:return dict(estado='aguardar',ponto=t['ate'],voltas=self.voltas)
             self.trecho=(self.trecho+1)%len(self.trechos)
             if self.trecho==0:self.voltas+=1

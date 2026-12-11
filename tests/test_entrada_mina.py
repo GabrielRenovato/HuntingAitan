@@ -46,6 +46,7 @@ class EntradaTeste(unittest.TestCase):
     def test_colisao_real_recuar_e_planejar_rota_diferente(self):
         m=percurso([(1.5,4.5),(17.5,4.5)]);m.grade=grade(20,12);m.trilha=[(1.5,4.5),(2.5,4.5),(4.5,4.5)]
         with patch('huntingaitan.rotas.entrada_mina.PORTAL',(17.5,4.5)):
+            m.portal=(17.5,4.5)
             self.assertTrue(m.observar_navegacao((4.5,4.5),2,dict(estado='replanejar',ponto=(10.5,4.5))))
             self.assertEqual(m.recuo,(2.5,4.5));self.assertEqual(m.revisao,1)
             self.assertTrue(all(m.passagem(p) for p in m.rota))
@@ -111,6 +112,7 @@ class EntradaTeste(unittest.TestCase):
         p=copy.deepcopy(DEFAULT);p.update(buffs_enabled=True,heal_enabled=False,minimize_on_start=False,hp_keys=['','',''],reacoes=[dict(nome='Sangue Sagrado',tecla='3',tipo='buff',skill_id=1146,mp_min=0,intervalo_s=3)])
         for skill in p['skills']:skill['enabled']=False
         with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h,'NavegadorLocal',Nav),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread'),patch.object(h.time,'monotonic',lambda:tempo[0]),patch.object(h.time,'sleep',sleep):
+            h.threading.Thread.return_value.is_alive.return_value=False
             h.main(p,eventos.append,control,percurso=m)
         self.assertEqual(control.reason,'entrada_alcancada')
         self.assertNotIn('tab',teclas);self.assertNotIn('1',teclas)

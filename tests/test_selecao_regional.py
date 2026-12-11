@@ -74,13 +74,14 @@ class EscolhaTeste(unittest.TestCase):
   self.assertEqual(a[1][0],'d')
 
 class FluxoRegionalTeste(unittest.TestCase):
- def test_mata_dois_verits_sem_retornar_ou_atacar_tet(self):
+ def test_mata_dois_verits_sem_retornar_ou_atacar_tet_distante(self):
   import huntingaitan.combate.hunt_native as h
   from huntingaitan.configuracao.perfil_hunt import DEFAULT
   p=copy.deepcopy(DEFAULT);p.update(target='verit',buffs_enabled=False,minimize_on_start=False,hp_keys=['','',''])
   for v in p['skills']:v['enabled']=False
   c=SimpleNamespace(stop=threading.Event(),pause=threading.Event())
   t=[0.];alvo=[99];mobs={i:dict(ref=i,id=i,name='Verit Mutante' if i!=99 else 'Tet das Chamas',position=(0,1),height=0,hp=80,hp_max=80,mp=0,mp_max=0,hostile=True) for i in [42,43,99]}
+  mobs[99]['position']=(0,8) # Fora da limpeza de 5 m junto aos mutantes.
   ataques=[];eventos=[];passos=[]
   class Dados:
    hwnd=1
@@ -102,7 +103,9 @@ class FluxoRegionalTeste(unittest.TestCase):
    if k=='1':ataques.append(alvo[0]);mobs[alvo[0]]['hp']=max(0,mobs[alvo[0]]['hp']-40)
   u=MagicMock();u.GetForegroundWindow.return_value=1;u.GetWindowTextW.side_effect=lambda hwnd,buf,n:setattr(buf,'value','AikaClient')
   entrada=SimpleNamespace(PAUSE=0,keyDown=down,keyUp=lambda k:None)
-  with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread'),patch.object(h.time,'monotonic',lambda:t[0]),patch.object(h.time,'sleep',dormir):h.main(p,evento,c)
+  with patch.dict(sys.modules,keyboard=SimpleNamespace(is_pressed=lambda k:False),pydirectinput=entrada),patch.object(h,'DadosInternos',Dados),patch.object(h.ctypes.windll,'user32',u),patch.object(h.threading,'Thread') as tarefa,patch.object(h.time,'monotonic',lambda:t[0]),patch.object(h.time,'sleep',dormir):
+   tarefa.return_value.is_alive.return_value=False
+   h.main(p,evento,c)
   self.assertEqual(ataques,[42,42,43,43])
   self.assertEqual(passos.count('tab'),2)
   self.assertFalse(any(k in ['w','s','a','d'] for k in passos))

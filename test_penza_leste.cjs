@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('aika_hunt_app/renderer.js','utf8');
+const html=fs.readFileSync('aika_hunt_app/index.html','utf8');
+assert.match(html,/<option value="termes_penza_leste">5 Penzas Mutantes/);
+assert.match(html,/id="penza-leste-hint"/);
+const elements={'base-value':{textContent:''},'manual-base':{classList:{add(value){this.added=value;}}}};
+const ctx=vm.createContext({profile:{patrol_mode:'termes_penza_leste'},$:id=>elements[id]});
+vm.runInContext(source.slice(source.indexOf('function baseLabel(){'),source.indexOf('function render(){')),ctx);
+vm.runInContext('baseLabel()',ctx);
+assert.equal(elements['base-value'].textContent,'5 Penzas · Termes leste · 2723, 723');
+assert.equal(elements['manual-base'].classList.added,'hidden');
+console.log('OK: novo circuito aparece com coordenada e base fixa no painel.');

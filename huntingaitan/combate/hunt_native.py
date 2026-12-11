@@ -5,12 +5,12 @@ from huntingaitan.leitura.dados_internos import DadosInternos
 from huntingaitan.leitura.janela_cliente import janela_em_foco
 from huntingaitan.configuracao.perfil_hunt import validar
 from huntingaitan.combate.recuperacao_alvo import RecuperacaoAlvo
-from huntingaitan.combate.selecao_regional import BuscaRegional
+from huntingaitan.combate.selecao_regional import BuscaRegional,troca_direta_ativa
 from huntingaitan.entrada.entrada_segura import liberar_tecla,liberar_mouse,preparar_pressao_sem_pausa
 from huntingaitan.rotas.navegador_local import NavegadorLocal
 from huntingaitan.combate.cancelamento_normal import CancelamentoNormal,executar_combo,perfil_combo,duracao_tecla
 from huntingaitan.combate.cura_prioritaria import CuraPrioritaria
-from huntingaitan.combate.reacoes import Reacoes
+from huntingaitan.combate.reacoes import Reacoes,sangue_sagrado
 from huntingaitan.combate.confirmacao_reacao import ConfirmacaoReacao
 from huntingaitan.combate.confirmacao_buff import ConfirmacaoBuff
 from huntingaitan.combate.identidade_mob import verit_mutante
@@ -18,13 +18,22 @@ from huntingaitan.combate.defesa_dg import DefesaDG
 from huntingaitan.combate.ritmo_padrao import configurar_ritmo
 from huntingaitan.combate.vigia_ataque import VigiaAtaque
 from huntingaitan.combate.destravar_colisao import DestravarColisao
+from huntingaitan.combate.alvo_movel import AlvoMovel
+from huntingaitan.combate.limpeza_local import LimpezaLocal
+from huntingaitan.combate.vigia_dg_vazia import VigiaDGVazia
 from huntingaitan.visao.controle_avisos import ObservadorAvisos
 from huntingaitan.rotas.circuito_termes import CircuitoTermes,dentro_regiao,conferir_arquivos,distancia_segmento
+from huntingaitan.rotas.retirada_penza import RetiradaPenza
+from huntingaitan.rotas.circuito_penza_leste import CircuitoPenzaLeste,dentro_penza_leste,conferir_penza_leste,plano_penza_leste
 from huntingaitan.rotas.circuito_verit import CircuitoVerit,dentro_verit,conferir_verit
 from huntingaitan.rotas.circuito_verit_leste import CircuitoVeritLeste,dentro_leste,conferir_leste
+from huntingaitan.rotas.circuito_verit_oeste import CircuitoVeritOeste,dentro_oeste,conferir_oeste
+from huntingaitan.rotas.circuito_verit_misto import CircuitoVeritMisto,dentro_misto,conferir_misto,verit_misto
+from huntingaitan.rotas.circuito_leopold import CircuitoLeopold,dentro_leopold,conferir_leopold,hueron_permitido
 from huntingaitan.rotas.circuito_plantas import CircuitoPlantas,dentro_plantas,conferir_plantas
 from huntingaitan.rotas.circuito_croshu import CircuitoCroshu,dentro_croshu,longe_menores,conferir_croshu
 from huntingaitan.rotas.circuito_cinzas import CircuitoCinzas,dentro_cinzas,conferir_cinzas
+from huntingaitan.rotas.circuito_butos import CircuitoButos,dentro_butos,conferir_butos,plano_butos
 from huntingaitan.rotas.circuito_cinzas_sul import CircuitoCinzasSul,dentro_cinzas_sul,conferir_cinzas_sul
 from huntingaitan.rotas.mina_lenfer import MinaLenfer,dentro_mina
 from huntingaitan.rotas.jardim_aereo import JardimAereo,dentro_jardim,lazapa_protegido,eh_shiraz_infernal
@@ -44,16 +53,29 @@ def _gravar_se_pedido(dados,log):
 def nome_normal(s):return re.sub('[^a-z]','',unicodedata.normalize('NFKD',s.lower()))
 # Regras de area por modo de patrulha. Modos fora da tabela usam o raio em torno da base.
 REGRAS_AREA={
+    'leopold_ancioes':lambda t,pl:dentro_leopold(t['position']),
+    'cinzenta_buto_todos':lambda t,pl:dentro_butos(t['position']),
     'cinzenta_croshu_trio':lambda t,pl:dentro_cinzas(t['position']),
     'cinzenta_croshu_sul':lambda t,pl:dentro_cinzas_sul(t['position']),
     'ungor_croshu':lambda t,pl:dentro_croshu(t['position']) and longe_menores(t['position']),
     'ungor_plantas':lambda t,pl:dentro_plantas(t['position']),
     'termes_penza':lambda t,pl:dentro_regiao(t['position']),
+    'termes_penza_leste':lambda t,pl:dentro_penza_leste(t['position']),
     'termes_verit':lambda t,pl:dentro_verit(t['position']),
     'termes_verit_leste':lambda t,pl:dentro_leste(t['position']),
+    'termes_verit_oeste':lambda t,pl:dentro_oeste(t['position']),
+    'termes_verit_misto':lambda t,pl:dentro_misto(t['position']),
     'mina_lenfer':lambda t,pl:dentro_mina(t['position']),
     'jardim_aereo':lambda t,pl:dentro_jardim(t['position']) and nome_normal(t['name'])!='seridunn' and not eh_shiraz_infernal(t['name']) and not lazapa_protegido(t['name'],pl['position']),
 }
+def especie_da_caca(target,profile):
+    if profile.get('patrol_mode')=='leopold_ancioes' and not hueron_permitido(target):return False
+    if profile.get('patrol_mode')=='termes_penza_leste' and target.get('template_id')!=1377:return False
+    if profile.get('patrol_mode')=='termes_verit_misto':return verit_misto(target)
+    if profile['target']=='verit':return verit_mutante(target)
+    return profile['target']=='qualquer' or nome_normal(target['name'])==nome_normal(NOMES[profile['target']])
+
+
 def alvo_permitido(target,player,base,profile):
     if not target or not target['hostile'] or target['hp']<=0:return False
     if abs(target['height']-player['height'])>5:return False
@@ -64,8 +86,23 @@ def alvo_permitido(target,player,base,profile):
         if not regra(target,player):return False
     elif math.dist(target['position'],base)>profile['radius']:return False
     if math.dist(target['position'],player['position'])>profile['radius']:return False
-    if profile['target']=='verit':return verit_mutante(target)
-    return profile['target']=='qualquer' or nome_normal(target['name'])==nome_normal(NOMES[profile['target']])
+    return especie_da_caca(target,profile)
+
+def alvo_com_linha_livre(target,pos,navegador):
+    """Evita selecionar entidade atrás de parede usando a grade de colisão."""
+    grade=getattr(navegador,'grade',None)
+    if grade is None:return True
+    try:
+        a=grade.celula(pos);b=grade.celula(target['position'])
+        if grade.indice(a) is None or grade.indice(b) is None:return False
+        return grade.linha_livre(a,b)
+    except (AttributeError,TypeError,ValueError,IndexError):
+        return True
+
+def observador_navegacao(percurso,circuito,jardim,chave):
+    # Recuperar a rota da DG não pode trocar o destino da aproximação do mob.
+    if chave[0] in ('mob','busca','recuperar_ataque'):return None
+    return percurso if percurso is not None else circuito if jardim else None
 
 class ProgressoNativo:
     def __init__(self,alvo,agora):
@@ -74,13 +111,26 @@ class ProgressoNativo:
         self.ultimo_dano=agora;self.dano=False;self.zero_desde=None;self.leituras_zero=0
         self.abertura_enviada=False
         self.confirmacao_desde=None
+        self.aproximacao_em=None;self.aproximacao_distancia=None
+
+    def pausar_tempos(self,segundos):
+        self.ultimo_dano+=segundos
+        if self.aproximacao_em is not None:self.aproximacao_em+=segundos
+
+    def aproximacao_estagnada(self,agora,distancia,limite=8.):
+        if distancia<=3:
+            self.aproximacao_em=None;self.aproximacao_distancia=None;return False
+        if (self.aproximacao_em is None or self.aproximacao_distancia-distancia>=.75
+                or self.dano and agora-self.ultimo_dano<2):
+            self.aproximacao_em=agora;self.aproximacao_distancia=distancia
+        return agora-self.aproximacao_em>=limite
 
     def pausar_confirmacao(self,agora):
         if self.confirmacao_desde is None:self.confirmacao_desde=agora
 
     def retomar_confirmacao(self,agora):
         if self.confirmacao_desde is not None:
-            self.ultimo_dano+=max(0,agora-self.confirmacao_desde);self.confirmacao_desde=None
+            self.pausar_tempos(max(0,agora-self.confirmacao_desde));self.confirmacao_desde=None
     def observar(self,alvo,agora):
         if alvo is None:return 'ausente'
         if alvo['id']!=self.id:return 'outro'
@@ -108,11 +158,28 @@ class ProgressoNativo:
 
 
 def main(profile,event_sink,control,percurso=None):
+    profile=validar(profile)
+    if percurso is None:
+        from huntingaitan.rotas.chegada_circuito import executar_chegada
+        if not executar_chegada(profile,event_sink,control,_executar_motor,DadosInternos):return
+    return _executar_motor(profile,event_sink,control,percurso=percurso)
+
+
+def _executar_motor(profile,event_sink,control,percurso=None):
+    if percurso is not None and getattr(percurso,'caminhada_giovanni',False):
+        from huntingaitan.rotas.retorno_caca import executar
+        return executar(profile,event_sink,control,percurso,DadosInternos)
     from huntingaitan.visao.controle_avisos import preparar_runtime_visual
     preparar_runtime_visual()
     import keyboard,pydirectinput as entrada
     p=validar(profile);entrada.PAUSE=0;pressionar_sem_pausa=preparar_pressao_sem_pausa(entrada)
+    w1_ativo=bool(p['background_keys'] and p['cancel_normal'] and percurso is None)
     if percurso is not None:p.update(patrol_mode='base',target='qualquer',radius=min(12,p['radius']),buffs_enabled=False)
+    if percurso is not None and getattr(percurso,'sem_combate',False):
+        # Deslocamento até a caça não inicia uma rotação ofensiva pelo dano
+        # recebido no caminho. Curas diretas e consumíveis permanecem ativos.
+        p['reacoes']=[r for r in p['reacoes'] if r['tipo'] not in ('ataque','buff','buff_combate') and not sangue_sagrado(r)]
+        for habilidade in p['skills']:habilidade['enabled']=False
     if p['background_keys']:
         from huntingaitan.entrada.entrada_motor import EntradaMotor
         entrada=EntradaMotor(p['client_hwnd'],p['client_pid']);pressionar_sem_pausa=preparar_pressao_sem_pausa(entrada)
@@ -130,14 +197,17 @@ def main(profile,event_sink,control,percurso=None):
     if p['background_keys']:entrada.permitido=lambda:ativo() and not modal_bloqueia.is_set()
     seg=ent.seg;ultima=ent.ultima;soltar=ent.soltar;liberar=ent.liberar;segurar=ent.segurar;esperar=ent.esperar;pulso=ent.pulso
     def log(msg,**d):event_sink(dict(event='log',message=msg,**d))
-    dados=None;templa=None;seletor=None
+    dados=None;templa=None;seletor=None;monitor_thread=None
     try:
         dados=DadosInternos();dados=_gravar_se_pedido(dados,log);s=dados.snapshot();s2=dados.snapshot()
+        if s['player']['hp']<=0:
+            control.reason='personagem_sem_vida';control.stop.set();return
         if p['background_keys']:
             entrada.conectar(dados)
             for aviso in entrada.validar_regras(p):log(aviso)
             log('Ponte interna conectada na thread do cliente; camera, selecao, skills e movimento sem teclas globais.')
         log('Modo de envio de teclas.',segundo_plano=p['background_keys'])
+        if w1_ativo:log('Combo de movimento + normal pela thread do cliente, sem W textual. Recarga real e novo dano exigidos; envio não comprova cancelamento da animação.')
         log('Leitura e controles vinculados a mesma janela do Aika.',janela=dados.hwnd,pid=getattr(dados,'pid',None),personagem=s['player'].get('name'))
         if math.dist(s['player']['position'],s2['player']['position'])>5:raise RuntimeError('Posicao interna instavel; tente novamente com o personagem parado.')
         event_sink(dict(event='status',state='waiting',message='Dados internos validados. Volte ao Aika para capturar a base e comecar.'))
@@ -155,19 +225,31 @@ def main(profile,event_sink,control,percurso=None):
                 raise RuntimeError('Comece perto de 2711, 1292 na Floresta Cinzenta para cacar o grupo de Butos.')
             log('Grupo de Butos ativado: somente Buto Mutante a ate 30 unidades de 2711, 1292. Busca outro apos o abate; retorna quando a area estiver sem alvos acessiveis.')
         event_sink(dict(event='base',base=base));log('Base capturada por dados internos.',posicao=base)
-        circuito=None;circuito_log=None;circuito_replanejar_em=0.;regiao=dentro_regiao;verit=p['patrol_mode']=='termes_verit';plantas=p['patrol_mode']=='ungor_plantas';croshu=p['patrol_mode']=='ungor_croshu';cinzas=p['patrol_mode'] in ('cinzenta_croshu_trio','cinzenta_croshu_sul');mina=p['patrol_mode'] in ('mina_lenfer','jardim_aereo');jardim=p['patrol_mode']=='jardim_aereo';mapa_mina=None
+        circuito=None;circuito_log=None;circuito_replanejar_em=0.;retirada_penza=None;regiao=dentro_regiao;verit=p['patrol_mode']=='termes_verit';plantas=p['patrol_mode']=='ungor_plantas';croshu=p['patrol_mode']=='ungor_croshu';cinzas=p['patrol_mode'] in ('cinzenta_croshu_trio','cinzenta_croshu_sul','cinzenta_buto_todos');mina=p['patrol_mode'] in ('mina_lenfer','jardim_aereo');jardim=p['patrol_mode']=='jardim_aereo';mapa_mina=None
+        troca_direta=troca_direta_ativa(p['patrol_mode'],p['background_keys'],percurso)
         if percurso is not None:
             circuito=percurso;regiao=percurso.contem
-            log('Retorno ao portal de '+getattr(percurso,'nome','Mina')+' iniciado por coordenadas e colisao; buffs aguardam a entrada na DG.')
-        elif p['patrol_mode']=='termes_verit_leste':
-            circuito=CircuitoVeritLeste(s['player']['position']);regiao=dentro_leste;verit=True
-            conferir_leste(dados.caminho.parent)
-            log('Circuito Verit leste ativado: sete pontos afastados dos Verits normais. Movimento por destinos e colisao.')
+            log('Chegada ao ponto inicial da caça iniciada por coordenadas e colisão.' if getattr(percurso,'chegada_ao_circuito',False) else 'Retorno ao setor salvo após reviver iniciado por coordenadas e colisão.' if getattr(percurso,'retomada_apos_morte',False) else 'Retorno ao portal de '+getattr(percurso,'nome','Mina')+' iniciado por coordenadas e colisao; buffs aguardam a entrada na DG.')
+            if getattr(percurso,'sem_combate',False):log('Caminhada até a caça sem selecionar ou atacar mobs; cura e parada permanecem ativas.')
+        elif p['patrol_mode']=='termes_verit_misto':
+            circuito=CircuitoVeritMisto(s['player']['position']);regiao=dentro_misto;verit=True
+            conferir_misto(dados.caminho.parent)
+            from huntingaitan.combate.escolha_por_caminho import EscolhaPorCaminho
+            seletor=EscolhaPorCaminho();circuito.inteligente=True
+            log('Circuito Verit misto ativado: 23 pontos normais e cinco mutantes perto de 2900,727; ambos os tipos são alvos.')
+        elif p['patrol_mode'] in ('termes_verit_leste','termes_verit_oeste'):
+            oeste=p['patrol_mode']=='termes_verit_oeste'
+            circuito=(CircuitoVeritOeste if oeste else CircuitoVeritLeste)(s['player']['position']);regiao=dentro_oeste if oeste else dentro_leste;verit=True
+            (conferir_oeste if oeste else conferir_leste)(dados.caminho.parent)
+            log('Circuito Verit oeste ativado: oito pontos próximos de 2749, 876; sete Verits do leste excluídos.' if oeste else 'Circuito Verit leste ativado: sete pontos afastados dos Verits normais. Movimento por destinos e colisao.')
             normal=dados.recargas_atalhos().get(p['attack_key'],{}).get('skill',0) if p['background_keys'] else 0
             if 961<=normal<=976:
                 from huntingaitan.combate.caca_templaria import CacaTemplaria
                 templa=CacaTemplaria();seletor=templa;circuito.inteligente=True
                 log('Templaria: selecao por custo de caminho, retomada local e visitas com leitura fresca ativadas.')
+            elif oeste and p['background_keys']:
+                from huntingaitan.combate.escolha_por_caminho import EscolhaPorCaminho
+                seletor=EscolhaPorCaminho();circuito.inteligente=True
         elif verit:
             circuito=CircuitoVerit(s['player']['position']);regiao=dentro_verit
             conferir_verit(dados.caminho.parent)
@@ -181,7 +263,11 @@ def main(profile,event_sink,control,percurso=None):
             conferir_croshu(dados.caminho.parent)
             log('Circuito de Croshu de Ungor ativado: 6, 3, 7 e volta ao 6. Ponto 5 excluido; afastamento de 10 unidades dos Croshus menores.')
         elif cinzas:
-            if p['patrol_mode']=='cinzenta_croshu_sul':
+            if p['patrol_mode']=='cinzenta_buto_todos':
+                circuito=CircuitoButos(s['player']['position']);regiao=dentro_butos
+                conferir_butos(dados.caminho.parent)
+                log('Circuito dos dez Butos Mutantes ativado: visita todos os pontos e repete; somente Buto Mutante.')
+            elif p['patrol_mode']=='cinzenta_croshu_sul':
                 circuito=CircuitoCinzasSul(s['player']['position']);regiao=dentro_cinzas_sul
                 conferir_cinzas_sul(dados.caminho.parent)
                 log('Circuito sul dos seis Croshus das Cinzas: 6, 2, 1, 3, 5 e 4. Inicio perto de 2955, 1311; alcance de selecao 50.')
@@ -192,31 +278,77 @@ def main(profile,event_sink,control,percurso=None):
             if p['background_keys']:
                 from huntingaitan.combate.escolha_por_caminho import EscolhaPorCaminho
                 seletor=EscolhaPorCaminho();circuito.inteligente=True
-                log('Croshus: troca direta apos abate, confirmacao pelo cliente e revisitas continuas ativadas.')
+                log('Floresta Cinzenta: troca direta apos abate, confirmacao pelo cliente e revisitas continuas ativadas.')
+        elif p['patrol_mode']=='leopold_ancioes':
+            circuito=CircuitoLeopold(s['player']['position']);regiao=dentro_leopold
+            conferir_leopold(dados.caminho.parent)
+            from huntingaitan.combate.escolha_por_caminho import EscolhaPorCaminho
+            seletor=EscolhaPorCaminho()
+            log('Circuito Leopold ativado: oito pontos em volta de 679, 2677; Huerons próximos, troca direta e volta contínua.')
+        elif p['patrol_mode']=='termes_penza_leste':
+            circuito=CircuitoPenzaLeste(s['player']['position']);regiao=dentro_penza_leste
+            conferir_penza_leste(dados.caminho.parent)
+            from huntingaitan.rotas.renovacao_giovanni import EFEITOS as EFEITOS_GIOVANNI
+            from huntingaitan.rotas.retirada_cinzas import carregar_grade,caminho_retirada
+            base_retirada=tuple(plano_penza_leste()['base_segura'])
+            grade_retirada=carregar_grade(dados.caminho.parent,[s['player']['position'],base_retirada,*[v['pos'] for v in plano_penza_leste()['pontos']]])
+            retirada_penza=RetiradaPenza(efeitos=EFEITOS_GIOVANNI if p.get('renew_giovanni') else None,direta=True,
+                base_segura=base_retirada,planejador=lambda pos,base:caminho_retirada(grade_retirada,pos,base))
+            from huntingaitan.combate.escolha_por_caminho import EscolhaPorCaminho
+            seletor=EscolhaPorCaminho();circuito.inteligente=True
+            log('Circuito Penza leste ativado: cinco mutantes perto de 2723,723; volta fechada e retirada própria por colisão.')
         elif p['patrol_mode']=='termes_penza':
             circuito=CircuitoTermes(s['player']['position'])
             conferir_arquivos(dados.caminho.parent)
-            log('Circuito Termes ativado: 6, 5, 4, 7, 8, 9 e volta pelo mesmo corredor. Apenas Penza Poderosa Mutante.')
+            from huntingaitan.rotas.renovacao_giovanni import EFEITOS as EFEITOS_GIOVANNI
+            retirada_penza=RetiradaPenza(efeitos=EFEITOS_GIOVANNI if p.get('renew_giovanni') else None)
+            log('Circuito Termes ativado: 6, 5, 4, 7, 8, 9 e volta pelo mesmo corredor. Apenas Penza Poderosa Mutante. Retirada automatica por Bendicao ativa.')
+            if p['background_keys']:
+                from huntingaitan.combate.escolha_por_caminho import EscolhaPorCaminho
+                seletor=EscolhaPorCaminho()
+                log('Penza: troca direta apos abate e confirmacao pelo cliente ativadas.')
         elif mina:
             if jardim:
                 from huntingaitan.rotas.jardim_aereo import conferir_dificil
                 opcoes_jardim={'janela':(dados.hwnd,dados.pid)} if p['background_keys'] else {}
-                if not conferir_dificil(auto_escala=p['auto_ui_scale'],emitir=event_sink,ativo=ativo,parar=parar,**opcoes_jardim):return
+                if p['jardim_difficulty']=='elite':opcoes_jardim['dificuldade']='elite'
+                from huntingaitan.rotas.confirmacao_entrada_jardim import consumir_entrada
+                if consumir_entrada(dados,control,p['jardim_difficulty']):
+                    log('Entrada do Jardim já confirmada neste cliente; iniciando percurso sem repetir captura/OCR da dificuldade.')
+                elif not conferir_dificil(auto_escala=p['auto_ui_scale'],emitir=event_sink,ativo=ativo,parar=parar,**opcoes_jardim):return
             classe_jardim=JardimSeridunn if p['jardim_goal']=='seridunn' else JardimAereo
             circuito=(classe_jardim if jardim else MinaLenfer)(s['player']['position']);circuito.conferir(dados.caminho.parent);regiao=circuito.contem
             mapa_mina=dados.u32(dados.cena_validada()+0x38)
             log(('Jardim: seguindo para Seridunn; combate apenas por bloqueio ou defesa.' if p['jardim_goal']=='seridunn' else 'Jardim Aereo: percurso ate antes dos Shiraz Infernais iniciado.') if jardim else 'Mina LEnfer: caminho direto para Malik iniciado.',entrada=s['player']['position'],mapa=mapa_mina)
+        if p.get('renew_giovanni') and p['patrol_mode'] in ('termes_verit','termes_verit_leste','termes_verit_oeste','termes_verit_misto'):
+            from huntingaitan.rotas.renovacao_giovanni import EFEITOS as EFEITOS_GIOVANNI
+            retirada_penza=RetiradaPenza(efeitos=EFEITOS_GIOVANNI, direta=True, via=((2821,854),))
+            log('Renovacao de Verit integrada: retirada com colisao ate o mesmo ponto seguro de Termes e retomada do circuito selecionado.')
+        if p.get('renew_giovanni') and cinzas:
+            from huntingaitan.rotas.renovacao_giovanni import EFEITOS as EFEITOS_GIOVANNI
+            from huntingaitan.rotas.renovacao_termes import base_segura
+            from huntingaitan.rotas.retirada_cinzas import carregar_grade, caminho_retirada
+            from huntingaitan.rotas.circuito_cinzas import plano_cinzas
+            from huntingaitan.rotas.circuito_cinzas_sul import plano_cinzas_sul
+            pontos_retirada=[s['player']['position'],base_segura(p)]+[v['pos'] for v in (plano_butos() if p['patrol_mode']=='cinzenta_buto_todos' else plano_cinzas_sul() if p['patrol_mode']=='cinzenta_croshu_sul' else plano_cinzas())['pontos']]
+            grade_retirada=carregar_grade(dados.caminho.parent,pontos_retirada)
+            retirada_penza=RetiradaPenza(efeitos=EFEITOS_GIOVANNI,direta=True,base_segura=base_segura(p),
+                planejador=lambda pos,base:caminho_retirada(grade_retirada,pos,base))
+            log('Renovação da Floresta Cinzenta integrada à base segura configurada.',base_segura=base_segura(p),circuito=p['patrol_mode'])
+        limpeza=templa if templa else LimpezaLocal()
         trilha=[base];volta=[];estado='buscar';progresso=None;ultima_tab=0.;fim_busca=0.;ultima_telemetria=0.;inicio=time.monotonic();heading=None;origem_mov=None;falhas_desde=None;espera_na_base=False
-        # Com reacoes de cura configuradas, elas substituem a cura prioritaria de tecla unica.
+        alvo_movel=AlvoMovel()
+        # Uma reação só assume a cura prioritária se configurar a MESMA tecla.
+        # Cura lenta em outra tecla não pode desligar o F4 de emergência habilitado.
         reacoes=Reacoes(p['reacoes']);confirmacao_reacao=ConfirmacaoReacao();mobs_perto=None;mobs_reacao_em=0.;reacoes_log_em=0.
-        tecla_cura=p['heal_key'] if p['heal_enabled'] and not reacoes.tem_cura() else ''
+        tecla_cura=p['heal_key'] if p['heal_enabled'] and not reacoes.tem_cura(p['heal_key']) else ''
         cadencia=CadenciaCombate({'intervalo_skills':p['action_gap'],'recargas':{v['key']:v['seconds'] for v in p['skills'] if v['enabled'] and v['key']!=tecla_cura}})
         cura=CuraPrioritaria(tecla_cura,p['hp_percent']/100,next((v['seconds'] for v in p['skills'] if v['key']==tecla_cura),15.))
         vigia_ataque=VigiaAtaque()
         ultimo_hp=s['player']['hp'];ultimo_ferimento=-float('inf')
         defesa=DefesaDG(hp_retomada=max(.7,p['hp_percent']/100));defesa_log_em=-100.
         if mina:defesa.observar(inicio,s['player']['hp']/s['player']['hp_max'],{})
-        if jardim:
+        if mina:
             from huntingaitan.rotas.navegacao_grade import ler_grade
             navegador=NavegadorLocal(leitor=lambda leitor,posicao:circuito.aplicar_grade(ler_grade(leitor,posicao),posicao))
         elif percurso is not None and hasattr(percurso,'geometria'):
@@ -224,16 +356,20 @@ def main(profile,event_sink,control,percurso=None):
             navegador=NavegadorLocal(leitor=lambda leitor,posicao:percurso.geometria.aplicar(ler_grade(leitor,posicao),saida=posicao))
         elif p['patrol_mode']=='termes_verit_leste':
             from huntingaitan.rotas.navegacao_grade import ler_grade
-            navegador=NavegadorLocal(leitor=lambda leitor,posicao:circuito.aplicar_grade(ler_grade(leitor,posicao),posicao))
+            navegador=NavegadorLocal(leitor=lambda leitor,posicao:ler_grade(leitor,posicao) if limpeza.limpeza_centro is not None else circuito.aplicar_grade(ler_grade(leitor,posicao),posicao))
         elif croshu:
             from huntingaitan.rotas.navegacao_grade import ler_grade
-            navegador=NavegadorLocal(leitor=lambda leitor,posicao:circuito.aplicar_grade(ler_grade(leitor,posicao),leitor,posicao))
+            navegador=NavegadorLocal(leitor=lambda leitor,posicao:ler_grade(leitor,posicao) if limpeza.limpeza_centro is not None else circuito.aplicar_grade(ler_grade(leitor,posicao),leitor,posicao))
         else:navegador=NavegadorLocal()
+        lista_recente=None;lista_recente_em=-100.;lista_recente_raio=0.;lista_recente_centro=None
         cc={};cc_em=0.;cc_desde=None;cc_log=False;cc_motivo=None;nav_log_em=-100.;aprox_pos=None;reaprox_id=None
         regional=BuscaRegional(prazo_aproximar=2.5,prazo_trocar=2.,intervalo_tab=.2,intervalo_giro=.35) if mina else BuscaRegional()
         indisponiveis={};ignorados_selecao=set();mobs_regiao=None;pool_em=0.;nativo_em=0.;nativo_pausou=False;pool_erro_em=-100.
         busca_destino=None;busca_ate=0.;reconhecer_buff_ate=0.;retorno_busca=False;buff_pausa_desde=None
-        recuperacao=RecuperacaoAlvo()
+        # Revalidacao de alvo curta: evita deixar o guerreiro parado por
+        # varios segundos quando o cliente perde a selecao durante um stun,
+        # sem aumentar a frequencia de TAB alem do limite de tentativas.
+        recuperacao=RecuperacaoAlvo(intervalo=float(p.get('target_recovery_interval',.5)))
         cancelamento=CancelamentoNormal(p['cancel_normal'])
         ritmo=configurar_ritmo(p);repetindo_id=None
         log('Ritmo do padrao configurado.',ativo=p['cancel_normal'],**ritmo)
@@ -244,6 +380,9 @@ def main(profile,event_sink,control,percurso=None):
         if buffs is None:
             extras=p['extra_buff_keys'] if p['extra_buffs_enabled'] else []
             teclas_buffs=[k for k in p['buff_keys'] if k]+extras+([p['periodic_item_key']] if p['f3_enabled'] else [])
+            if p.get('renew_giovanni'):
+                teclas_buffs=[k for k in teclas_buffs if k!=p['return_key']]
+                log('Atalho da cidade reservado ao ciclo; removido da agenda de buffs.',tecla=p['return_key'])
             periodos_buffs={k:p['extra_buff_minutes']*60 for k in extras}
             if p['f3_enabled']:periodos_buffs[p['periodic_item_key']]=p['f3_minutes']*60
             buffs=AgendaBuffs(inicio,teclas_buffs,p['buff_minutes']*60,p['buff_gap'],p['buffs_enabled'],periodos_buffs)
@@ -253,12 +392,17 @@ def main(profile,event_sink,control,percurso=None):
         log('Motor com recargas reais e cura prioritaria.',versao='mina-lenfer-9',cura=tecla_cura,hp_percent=p['hp_percent'])
         verificador=VerificadorMovimento(p['stationary_seconds']);suprimento_em={};item_em={};janela_pausa=None
         destravar_colisao=DestravarColisao()
-        monitor=ObservadorAvisos(fim,ativo,log,bloqueio=modal_bloqueia,janela=(dados.hwnd,dados.pid) if p['background_keys'] else None)
+        vigia_dg_vazia=VigiaDGVazia()
+        monitor=ObservadorAvisos(fim,ativo,log,bloqueio=modal_bloqueia,janela=(dados.hwnd,dados.pid) if p['background_keys'] else None,falha_bloqueia=not p['background_keys'])
+        if p['background_keys']:
+            from huntingaitan.leitura.paineis_nativos import avisos_ausentes
+            monitor.ausentes_nativos=lambda:avisos_ausentes(dados)
+            log('Otimização de CPU: ausência binária de passe/CTE evita buscas visuais redundantes; falha de leitura preserva o detector completo.')
         if p['background_keys']:modal_bloqueia.set()
         log('Preparando reconhecimento de janelas antes de iniciar o monitor.')
-        monitor.iniciar()
+        monitor_thread=monitor.iniciar()
         log('Monitor CTE e Arena Elter: prioridade de fechamento ativa.')
-        modal_desde=None;clique_modal_em=0.;cliques_modal=0;modal_log_em=-100.
+        modal_desde=None;clique_modal_em=0.;cliques_modal=0;modal_log_em=-100.;season_pass_clique_enviado=False
         abrir_normal=None
         acao=None
         anterior=None
@@ -299,21 +443,39 @@ def main(profile,event_sink,control,percurso=None):
         # 'continuar' ou 'interromper' (ou None, para seguir a iteracao). O laco decide o
         # que fazer; as variaveis compartilhadas sao declaradas com nonlocal.
         def permitido_na_sessao(t,pl):
+            if not t or not alvo_com_linha_livre(t,pl['position'],navegador):return False
+            if limpeza.limpeza_centro is not None:return limpeza.permite_limpeza(t,pl['position'],pl)
             if isinstance(circuito,JardimSeridunn) and estado!='combater':
                 return bool(alvo_permitido(t,pl,base,p) and circuito.filtrar_mobs([t],pl['position'],p['radius'],defendendo))
-            return alvo_permitido(t,pl,base,p) or bool(templa and templa.permite_limpeza(t,pl['position'],pl))
+            return alvo_permitido(t,pl,base,p)
 
         def atualizar_transicoes(lista,instante,planejar=True):
-            candidatos=[m for m in lista if indisponiveis.get(m['id'],0)<=instante and alvo_permitido(m,player,base,p)]
-            if templa:
-                transicao=templa.atualizar_limpeza(lista,pos,player,instante)
-                if transicao:log('Limpeza curta '+transicao+'.',raio=5,hostis=len(templa.limpeza_ids),centro=templa.limpeza_centro)
-            for reaparecimento in circuito.observar(candidatos,pos,instante):event_sink(dict(event='spawn_observed',**reaparecimento))
-            if templa and templa.limpeza_centro is not None:
-                candidatos=[m for m in lista if indisponiveis.get(m['id'],0)<=instante and templa.permite_limpeza(m,pos,player)]
-            if planejar:
-                limite_templa=lambda q:regiao(q) or bool(templa and templa.limpeza_centro is not None and math.dist(q,templa.limpeza_centro)<=5 and math.dist(q,pos)<=5)
-                ordenados=seletor.ordenar(dados,navegador,pos,candidatos,instante,limite_templa)
+            candidatos=[m for m in lista if (indisponiveis.get(m['id'],0)<=instante or defendendo and m['id'] in ignorados_selecao) and alvo_permitido(m,player,base,p) and alvo_com_linha_livre(m,pos,navegador)]
+            if mina:candidatos=circuito.filtrar_mobs(candidatos,pos,p['radius'],defendendo)
+            if croshu:
+                circuito.atualizar_menores(lista)
+                candidatos=[m for m in candidatos if circuito.permite(m['position'])]
+            if defendendo:candidatos=defesa.candidatos(candidatos,pos)
+            if percurso is not None:candidatos=percurso.filtrar_mobs(candidatos,pos,instante)
+            # Respawn e pontos do circuito consideram apenas a espécie da caça.
+            observar_spawn=getattr(circuito,'observar',None)
+            for reaparecimento in (observar_spawn(candidatos,pos,instante) if observar_spawn else ()):event_sink(dict(event='spawn_observed',**reaparecimento))
+            if percurso is None and not mina and not em_retirada:
+                principais={m['id'] for m in lista if especie_da_caca(m,p) and limpeza.perto(m,pos,player)}
+                transicao=limpeza.atualizar_limpeza(lista,pos,player,instante,principais=principais)
+                if transicao:
+                    navegador.grade=None;navegador.invalidar()
+                    if seletor:seletor.assinatura=None;seletor.ate=0.
+                    log('Limpeza curta '+transicao+'.',raio=5,hostis=len(limpeza.limpeza_ids),centro=limpeza.limpeza_centro)
+                if limpeza.limpeza_centro is not None:
+                    if navegador.grade is None:
+                        navegador.grade=navegador.leitor(dados,pos);navegador.grade_em=instante
+                    candidatos=[m for m in lista if indisponiveis.get(m['id'],0)<=instante and limpeza.permite_limpeza(m,pos,player) and alvo_com_linha_livre(m,pos,navegador)]
+            elif limpeza.limpeza_centro is not None:
+                limpeza.cancelar_limpeza();navegador.grade=None;navegador.invalidar()
+            if planejar and seletor:
+                limite_local=(lambda q:math.dist(q,limpeza.limpeza_centro)<=5 and math.dist(q,pos)<=5) if limpeza.limpeza_centro is not None else regiao
+                ordenados=seletor.ordenar(dados,navegador,pos,candidatos,instante,limite_local)
                 for m in candidatos:
                     if m['id'] not in seletor.cache:indisponiveis[m['id']]=instante+3
                 candidatos=ordenados
@@ -323,10 +485,18 @@ def main(profile,event_sink,control,percurso=None):
         def _estado_circuito():
             nonlocal circuito_log,circuito_replanejar_em,defesa_log_em,estado,marca,msg,nav,passo,reentrar,retorno_busca
             if circuito:
-                if templa and estado!='combater' and templa.aguardar_limpeza(agora,bool(mobs_regiao)):
-                    soltar();entrada.parar_movimento();esperar(.03);return 'continuar'
+                if estado!='combater' and limpeza.aguardar_limpeza(agora,bool(mobs_regiao)):
+                    soltar()
+                    if p['background_keys']:entrada.parar_movimento()
+                    esperar(.03);return 'continuar'
                 if not regiao(pos,margem=50):
                     soltar();raise RuntimeError('Personagem saiu da regiao do percurso; reposicione antes de retomar.')
+                if mina and circuito.recuperacao.reiniciar:
+                    soltar()
+                    if p['background_keys']:entrada.parar_movimento()
+                    control.reason='jardim_reiniciar_bloqueio' if jardim else 'mina_reiniciar_bloqueio'
+                    event_sink(dict(event='jardim_reset' if jardim else 'mina_reset',position=pos,message='Bloqueio persistente na DG; saindo e repetindo a entrada sem contar conclusao.'))
+                    return 'interromper'
                 if estado=='retornar':estado='percorrer'
                 reentrar=not regiao(pos)
                 if reentrar or (estado!='combater' and not mobs_regiao):
@@ -341,10 +511,12 @@ def main(profile,event_sink,control,percurso=None):
                     if estado!='combater':estado='percorrer'
                     vigia_ataque.suspender(agora);verificador.observar(None,agora,False)
                     if agora<circuito_replanejar_em:soltar();esperar(.03);return 'continuar'
-                    if jardim and circuito.recuperacao.reiniciar:
-                        soltar();control.reason='jardim_reiniciar_bloqueio'
-                        event_sink(dict(event='jardim_reset',position=pos,message='Sem avanco por 25s de navegacao; saindo e repetindo a entrada sem contar o trecho.'))
-                        return 'interromper'
+                    # A célula de interação do altar não coincide exatamente
+                    # com o ponto de colisão. Quando o percurso de retorno já
+                    # chegou à vizinhança segura do portal, finalize a etapa
+                    # mesmo que a rota ainda esteja a poucos décimos do alvo.
+                    if percurso is not None and hasattr(percurso,'portal') and (percurso.chegou(pos) if hasattr(percurso,'chegou') else math.dist(pos,percurso.portal)<=5.5):
+                        soltar();control.reason='entrada_alcancada';event_sink(dict(event='cycle',state='entrada_confirmada',position=pos));return 'interromper'
                     passo=circuito.destino(pos,agora)
                     marca=(circuito.trecho,passo['estado'])
                     if passo['estado']=='concluido':
@@ -356,8 +528,10 @@ def main(profile,event_sink,control,percurso=None):
                     if marca!=circuito_log:
                         if mina:
                             msg='Aguardando confirmacao do chefe da sala.' if passo['estado']=='aguardar_chefe' else 'Verificando sala limpa.' if passo['estado'].startswith('aguardar') else 'Percorrendo Jardim Aereo por caminho validado.' if jardim else 'Percorrendo Mina LEnfer por caminho validado.'
-                        elif percurso is not None:msg='Seguindo caminho ate a entrada de '+getattr(percurso,'nome','Mina')+'.'
+                        elif percurso is not None:msg='Caminhando ao ponto inicial da caça.' if getattr(percurso,'chegada_ao_circuito',False) else 'Voltando ao setor salvo da caça após reviver.' if getattr(percurso,'retomada_apos_morte',False) else 'Seguindo caminho ate a entrada de '+getattr(percurso,'nome','Mina')+'.'
                         else:msg=('Conferindo Croshu das Cinzas por 5s no ponto.' if cinzas else 'Procurando Croshus Mutantes por 5s no ponto.' if croshu else 'Procurando Plantas por 5s no ponto.' if plantas else 'Procurando Verits por 5s no ponto.' if verit else 'Procurando Penzas por 5s no ponto.') if passo['estado']=='aguardar' else ('Buscando o proximo Croshu das Cinzas do circuito.' if cinzas else 'Percorrendo 6, 3 e 7 com desvio dos Croshus menores.' if croshu else 'Percorrendo as quatro Plantas de Ungor por caminho validado.' if plantas else 'Percorrendo circuito Verit de Termes por caminho validado.' if verit else 'Percorrendo circuito de Termes por caminho validado.')
+                        if troca_direta and passo['estado']=='aguardar':msg='Conferindo duas leituras da área antes de continuar o circuito.'
+                        if p['patrol_mode']=='leopold_ancioes':msg='Percorrendo a volta de Leopold junto à Cidade dos Anciões.'
                         log(msg,ponto=passo['ponto'],voltas=passo['voltas'],chefe=passo.get('chefe'));circuito_log=marca
                     if passo['estado'].startswith('aguardar'):soltar();esperar(.03);return 'continuar'
                     nav=seguir_grade(passo['destino'],passo['chave'],.9)
@@ -369,7 +543,7 @@ def main(profile,event_sink,control,percurso=None):
                     esperar(.015);return 'continuar'
                 if estado=='percorrer':
                     soltar();estado='buscar';regional.confirmar_alvo();retorno_busca=False
-                    log('Mob bloqueando a entrada; liberando o acesso ao portal.' if percurso is not None else 'Hostil proximo; percurso pausado para combate.' if mina else ('Croshu das Cinzas encontrado; busca pausada para combate.' if cinzas else 'Croshu Mutante acessivel; percurso pausado para combate.' if croshu else 'Planta encontrada no circuito; percurso pausado para combate.' if plantas else 'Verit encontrado no corredor; percurso pausado para combate.' if verit else 'Penza encontrado no corredor; percurso pausado para combate.'))
+                    log('Mob bloqueando a entrada; liberando o acesso ao portal.' if percurso is not None else 'Hostil proximo; percurso pausado para combate.' if mina else ('Hueron próximo em Leopold; giro pausado para combate.' if p['patrol_mode']=='leopold_ancioes' else 'Croshu das Cinzas encontrado; busca pausada para combate.' if cinzas else 'Croshu Mutante acessivel; percurso pausado para combate.' if croshu else 'Planta encontrada no circuito; percurso pausado para combate.' if plantas else 'Verit encontrado no corredor; percurso pausado para combate.' if verit else 'Penza encontrado no corredor; percurso pausado para combate.'))
         def _estado_buscar():
             nonlocal estado,fim_busca,ultima_tab
             if estado=='buscar':
@@ -387,6 +561,14 @@ def main(profile,event_sink,control,percurso=None):
                     progresso=ProgressoNativo(target,agora);recuperacao.reiniciar();espera_na_base=False;estado='combater'
                     log('Alvo selecionado valido; busca encerrada sem novo TAB.',alvo=target['name'],alvo_id=target['id'])
                     return 'continuar'
+                if troca_direta and seletor is None and mobs_regiao:
+                    candidato=regional.selecionar_direto(agora,pos,entrada.recuperar_alvo)
+                    if candidato:
+                        soltar();progresso=ProgressoNativo(candidato,time.monotonic());recuperacao.reiniciar()
+                        espera_na_base=False;estado='combater'
+                        event_sink(dict(event='target_handoff',target_id=candidato['id'],source='jardim_native' if jardim else 'circuit_native',patrol_mode=p['patrol_mode']))
+                        log('Próximo alvo do circuito confirmado por ID, sem giro de câmera ou TAB.',alvo_id=candidato['id'])
+                        return 'continuar'
                 if seletor and mobs_regiao:
                     if agora>=seletor.selecionar_em:
                         candidato=mobs_regiao[0];seletor.selecionar_em=agora+.35
@@ -486,7 +668,7 @@ def main(profile,event_sink,control,percurso=None):
                 if isinstance(circuito,JardimSeridunn) and target and not circuito.permite_perseguir(target,pos,defendendo):
                     soltar();estado='percorrer';progresso=None;pool_em=0.
                     log('Hostil deixou de bloquear a passagem; retomando caminho para Seridunn.');return 'continuar'
-                if templa and target and target['hp']>0 and not verit_mutante(target) and not templa.permite_limpeza(target,pos,player):
+                if target and target['hp']>0 and not alvo_permitido(target,player,base,p) and not limpeza.permite_limpeza(target,pos,player):
                     soltar();estado='buscar';progresso=None;pool_em=0.
                     log('Hostil saiu do raio curto da limpeza; sem perseguir para fora do grupo.');return 'continuar'
                 if target is None or math.dist(pos,target['position'])<=2.4:soltar()
@@ -533,13 +715,16 @@ def main(profile,event_sink,control,percurso=None):
                 if resultado=='confirmando_morte':soltar();esperar(.03);return 'continuar'
                 if resultado=='morto':
                     metricas['abates']+=1
+                    if mina:circuito.recuperacao.abate_confirmado()
                     if templa and (progresso.template_id==1378 or progresso.template_id is None and progresso.nome=='veritmutante'):
                         circuito.abate(dict(position=progresso.posicao or pos),pos,agora)
-                    elif seletor and not templa:circuito.abate(dict(position=progresso.posicao or pos),pos,agora)
+                    elif seletor and not templa and especie_da_caca(dict(name=progresso.nome_original,template_id=progresso.template_id),p):circuito.abate(dict(position=progresso.posicao or pos),pos,agora)
                     if mina:
                         chefe=circuito.registrar_abate(progresso.id,progresso.nome_original,progresso.posicao or pos,agora)
                         if chefe:log('Chefe do Jardim abatido com vida zero confirmada.' if jardim else 'Chefe da Mina abatido com vida zero confirmada.',chefe=chefe,alvo_id=progresso.id)
                     soltar();reaprox_id=None;estado='buscar';pool_em=0.;log('Mob abatido; procurando o proximo.')
+                    if troca_direta:
+                        estado='selecionar';fim_busca=agora+p['no_damage_seconds']
                     if seletor:
                         confirmado_em=time.monotonic()
                         try:
@@ -557,7 +742,31 @@ def main(profile,event_sink,control,percurso=None):
                         except RuntimeError as e:
                             pool_em=0.;log('Reconfirmando candidatos apos abate.',detail=str(e))
                     return 'continuar'
+                tecla_alvo_movel=p.get('moving_target_key','')
+                if resultado=='mesmo' and alvo_movel.pronta(tecla_alvo_movel,target,pos,agora,cc,cadencia.livre_em):
+                    alvo_movel.tentar(agora)
+                    soltar()
+                    real_movel=(cc.get('recargas_atalhos') or {}).get(tecla_alvo_movel) or {}
+                    if pulso(tecla_alvo_movel,duracao_tecla(real_movel.get('skill'))):
+                        depois_movel=time.monotonic()
+                        cadencia.livre_em=max(cadencia.livre_em,depois_movel+p['action_gap'])
+                        cadencia.skills_desde_normal+=1
+                        cancelamento.acao(False,depois_movel,cadencia.livre_em)
+                        vigia_ataque.observar(target,agora);vigia_ataque.enviado()
+                        if templa:templa.normal.apos_conjuracao(depois_movel)
+                        event_sink(dict(event='action',key=tecla_alvo_movel,kind='alvo_movel',target_id=progresso.id,skill_state=real_movel))
+                        log('Tecla do alvo em movimento enviada.',tecla=tecla_alvo_movel,alvo_id=progresso.id)
+                        esperar(.015);return 'continuar'
+                    log('Tecla do alvo em movimento recusada; nova tentativa limitada.',tecla=tecla_alvo_movel,alvo_id=progresso.id,motivo=(getattr(entrada,'ultima_resposta',None) or {}).get('motivo'))
                 if progresso.precisa_aproximar(agora,math.dist(pos,target['position'])) and player.get('heading') is not None and hasattr(dados,'cena_validada'):
+                    if jardim and progresso.aproximacao_estagnada(agora,math.dist(pos,target['position'])):
+                        alvo_preservado=progresso.id
+                        indisponiveis[alvo_preservado]=agora+15;pool_em=0.
+                        soltar()
+                        if p['background_keys']:entrada.parar_movimento()
+                        navegador.invalidar();estado='buscar';progresso=None;aprox_pos=None
+                        log('Aproximação do Jardim sem avanço por 8s; procurando alvo acessível sem registrar abate.',alvo_id=alvo_preservado)
+                        return 'continuar'
                     if progresso.dano and reaprox_id!=progresso.id:
                         reaprox_id=progresso.id;cancelamento.suspender_alvo(progresso.id);navegador.invalidar()
                         log('Alvo saiu do alcance; reaproximando e suspendendo cancelamento nesta luta.',alvo_id=progresso.id,distancia=round(math.dist(pos,target['position']),2))
@@ -573,7 +782,9 @@ def main(profile,event_sink,control,percurso=None):
                         indisponiveis[progresso.id]=agora+15;pool_em=0.;estado='buscar';progresso=None;aprox_pos=None
                         log('Alvo sem passagem; procurando outro na regiao.');return 'continuar'
                     if nav!='chegou':esperar(.015);return 'continuar'
-                else:aprox_pos=None;reaprox_id=None
+                else:
+                    aprox_pos=None;reaprox_id=None
+                    progresso.aproximacao_estagnada(agora,0)
                 if progresso.aproximacao_falhou(agora,math.dist(pos,target['position']) if circuito else math.dist(pos,base),p) and not (templa and templa.reter_verit(target,player)):
                     indisponiveis[progresso.id]=agora+15;pool_em=0.
                     soltar();estado='buscar';progresso=None;aprox_pos=None
@@ -628,7 +839,8 @@ def main(profile,event_sink,control,percurso=None):
                 elif not repetir_normal:repetindo_id=None
                 tecla=cadencia.escolher(agora,True,progresso.dano and agora-progresso.ultimo_dano<2.5,target['hp']/target['hp_max'],em_alcance=em_alcance,recargas_reais=cc.get('recargas_atalhos'),iniciar_normal=abrir_normal,normal_disponivel=(cc.get('normal_ready') is not False or repetir_normal) and (not templa or templa.normal.permitir(agora)))
                 if tecla=='1' and cc.get('normal_ready') is False and not repetir_normal:tecla=None
-                if templa and tecla and tecla!='1' and (not progresso.dano or not templa.normal.parado(agora)):tecla=None
+                # Skills prontas podem abrir a luta; exigir dano anterior
+                # impedia o primeiro ataque em área contra um alvo móvel.
                 item=False
                 if agora>=cadencia.livre_em:
                     for v in p['items']:
@@ -646,10 +858,12 @@ def main(profile,event_sink,control,percurso=None):
                     atalho=p['attack_key'] if tecla=='1' else tecla
                     if templa and tecla=='1':templa.normal.solicitado(agora)
                     if combo:enviada,combo=executar_combo(segurar,liberar,esperar,ativo,atalho,tecla=='1',skill_id=skill_id,intervalo_teclas=ritmo['pausa_teclas'] if tecla=='1' else 0.)
+                    elif w1_ativo and tecla=='1' and progresso.dano:
+                        enviada=entrada.executar_w1(atalho,skill_id,progresso.id,esperar,ativo)
                     else:enviada=pulso(atalho,duracao_tecla(skill_id))
                 if enviada:
                     real=cc.get('recargas_atalhos',{}).get(tecla)
-                    event_sink(dict(event='action',key=p['attack_key'] if tecla=='1' else tecla,kind='normal' if tecla=='1' else 'skill',target_id=target['id'],normal_cooldown=cc.get('normal_cooldown'),skill_state=real,combo_w=timing['ordem'] if combo else None,combo_timing=timing if combo else None,combo_repeticao_ms=round(ritmo['intervalo_repeticao']*1000,3) if combo and tecla=='1' else None,combo_pausa_teclas_ms=ritmo['pausa_teclas']*1000 if combo and tecla=='1' else None))
+                    event_sink(dict(event='action',key=p['attack_key'] if tecla=='1' else tecla,kind='normal' if tecla=='1' else 'skill',target_id=target['id'],normal_cooldown=cc.get('normal_cooldown'),skill_state=real,combo_w=timing['ordem'] if combo else 'w+1' if w1_ativo and tecla=='1' and getattr(entrada,'w1_enviado',False) else None,combo_timing=timing if combo else None,combo_repeticao_ms=round(ritmo['intervalo_repeticao']*1000,3) if combo and tecla=='1' else None,combo_pausa_teclas_ms=ritmo['pausa_teclas']*1000 if combo and tecla=='1' else None))
                     normal_repetido=bool(combo and tecla=='1')
                     cadencia.registrar(tecla,time.monotonic(),intervalo_normal=ritmo['intervalo_repeticao'] if normal_repetido else None,normal_repetido=normal_repetido)
                     vigia_ataque.enviado()
@@ -697,6 +911,7 @@ def main(profile,event_sink,control,percurso=None):
             esperar(.015)
         while not parar():
             if not ativo():
+                vigia_dg_vazia.suspender()
                 soltar();antes=time.monotonic();event_sink(dict(event='status',state='paused',message='Pausado pelo painel.' if control.pause.is_set() else ((entrada.motivo_indisponivel() or 'Reconfirmando disponibilidade do Aika.') if p['background_keys'] else 'Aika sem foco; volte ao jogo para retomar.')))
                 if p['background_keys']:entrada.parar_movimento()
                 while not ativo() and not parar():time.sleep(.04)
@@ -708,25 +923,39 @@ def main(profile,event_sink,control,percurso=None):
                 if buff_pausa_desde is not None:buff_pausa_desde+=decorrido
                 if circuito:circuito.pausar(decorrido)
                 vigia_ataque.suspender(time.monotonic())
-                if progresso:progresso.ultimo_dano+=decorrido
+                if progresso:progresso.pausar_tempos(decorrido)
                 cancelamento=CancelamentoNormal(p['cancel_normal'])
                 confirmacao_reacao.pausar(decorrido)
                 recuperacao.pausar(decorrido);fim_busca+=decorrido;busca_ate+=decorrido;verificador.observar(None,0,False);continue
             # Fecha o aviso antes de teclado, movimento, cura ou ataque. Um
             # clique sozinho nao e prova de fechamento: aguarda duas capturas.
+            fechar_bloqueadores=getattr(entrada,'fechar_bloqueadores',None) or getattr(entrada,'fechar_cte',None)
+            if p['background_keys'] and fechar_bloqueadores and fechar_bloqueadores():
+                tipo=getattr(entrada,'ultimo_modal_fechado','cte_elter')
+                monitor.confirmar_fechamento_nativo(tipo)
+                log('Modal fechado pela rotina nativa na thread do cliente; ausência confirmada em memória.',tipo=tipo)
+            # Um frame atrasado do WGC não pode mandar clicar no cenário após
+            # o fechamento nativo. A leitura atual do painel tem prioridade.
+            aviso_atual=monitor.atual()
+            if p['background_keys'] and aviso_atual and aviso_atual['tipo']=='season_pass':
+                from huntingaitan.leitura.paineis_nativos import HASH_MULTI,controle_visivel
+                if getattr(dados,'sha256',None)==HASH_MULTI and controle_visivel(dados,0x7578) is None:
+                    monitor.confirmar_fechamento_nativo('season_pass')
             aviso=monitor.atual();agora_modal=time.monotonic()
             if modal_bloqueia.is_set():
+                vigia_dg_vazia.suspender()
                 soltar();navegador.suspender(s['player']['position'],agora_modal)
+                if p['background_keys']:entrada.parar_movimento()
                 verificador.observar(None,agora_modal,False)
                 if modal_desde is None:
                     modal_desde=agora_modal;cliques_modal=0
-                    log('Janela bloqueando o jogo; combate suspenso para fechar o aviso.',tipo=(aviso or {}).get('tipo'),ponto=(aviso or {}).get('ponto'))
+                    log('Janela bloqueando o jogo; combate suspenso para fechar o aviso.' if aviso else 'Aguardando captura válida do jogo; nenhum aviso identificado.',tipo=(aviso or {}).get('tipo'),ponto=(aviso or {}).get('ponto'))
                 if agora_modal-ultima_telemetria>=.2:
                     try:leitura_modal=dados.snapshot()
                     except RuntimeError:leitura_modal=None
                     if leitura_modal:
                         s=leitura_modal;pm=s['player'];tm=s['target'];ultima[0]=time.monotonic()
-                        event_sink(dict(event='telemetry',source='native',state='aviso',aviso_tipo=(aviso or {}).get('tipo'),position=pm['position'],base=base,hp=pm['hp']/pm['hp_max'],mp=pm['mp']/pm['mp_max'] if pm['mp_max'] else None,elapsed=agora_modal-inicio,target=tm['name'] if tm else None,target_id=tm['id'] if tm else None,target_hp=tm['hp'] if tm else None,target_hp_max=tm['hp_max'] if tm else None))
+                        event_sink(dict(event='telemetry',source='native',state='aviso' if aviso else 'aguardando_captura',aviso_tipo=(aviso or {}).get('tipo'),position=pm['position'],base=base,hp=pm['hp']/pm['hp_max'],mp=pm['mp']/pm['mp_max'] if pm['mp_max'] else None,elapsed=agora_modal-inicio,target=tm['name'] if tm else None,target_id=tm['id'] if tm else None,target_hp=tm['hp'] if tm else None,target_hp_max=tm['hp_max'] if tm else None))
                         ultima_telemetria=agora_modal
                         if pm['hp']<=0:
                             control.reason='personagem_sem_vida';log('Personagem sem vida com janela bloqueante aberta; caca encerrada.');break
@@ -737,11 +966,18 @@ def main(profile,event_sink,control,percurso=None):
                     except Exception as e:
                         log('Nao consegui reconfirmar o aviso.',detail=str(e));ponto=None
                     clique_modal_em=agora_modal+.6
-                    if ponto and ativo() and aviso['tipo']=='season_pass':
-                        from huntingaitan.visao.season_pass import fechar_com_escape
-                        if fechar_com_escape(entrada,ativo,esperar):
+                    if ponto and ativo() and aviso['tipo']=='season_pass' and not season_pass_clique_enviado:
+                        from huntingaitan.visao.season_pass import fechar_por_clique
+                        if fechar_por_clique(entrada,ponto,ativo,esperar):
+                            season_pass_clique_enviado=True
                             cliques_modal+=1
-                            log('Season Pass: ESC enviado; aguardando fechamento.',tentativa=cliques_modal)
+                            log('Season Pass: X fechado pela thread; aguardando desaparecimento.',tentativa=cliques_modal)
+                    elif ponto and ativo() and p['background_keys']:
+                        if entrada.clique_sincrono(*ponto,esperar):
+                            cliques_modal+=1
+                            log('Aviso: fechamento entregue na thread da janela; aguardando desaparecer.',tipo=aviso['tipo'],tentativa=cliques_modal)
+                        else:
+                            log('Aviso: clique nao confirmado; reconfirmando antes de tentar novamente.',tipo=aviso['tipo'])
                     elif ponto and ativo():
                         entrada.moveTo(*ponto)
                         if ativo():
@@ -758,13 +994,14 @@ def main(profile,event_sink,control,percurso=None):
                 confirmacao_buff.pausar(duracao)
                 if buff_pausa_desde is not None:buff_pausa_desde+=duracao
                 if circuito:circuito.pausar(duracao)
-                if progresso:progresso.ultimo_dano+=duracao
+                if progresso:progresso.pausar_tempos(duracao)
                 confirmacao_reacao.pausar(duracao)
                 recuperacao.pausar(duracao);fim_busca+=duracao;busca_ate+=duracao
                 vigia_ataque.suspender(agora_modal)
                 cancelamento=CancelamentoNormal(p['cancel_normal'])
                 log('Fechamento confirmado em duas capturas; retomando combate.',cliques=cliques_modal,segundos=round(duracao,2))
                 modal_desde=None
+                season_pass_clique_enviado=False
             agora=time.monotonic()
             try:s=dados.snapshot();ultima[0]=time.monotonic();falhas_desde=None
             except RuntimeError:
@@ -773,7 +1010,9 @@ def main(profile,event_sink,control,percurso=None):
                 if agora-falhas_desde>5:raise
                 esperar(.1);continue
             player=s['player'];pos=tuple(player['position']);target=s['target']
+            alvo_movel.observar(target,agora)
             if percurso is not None:base=pos
+            if percurso is not None and hasattr(percurso,'validar_cena') and agora>=cc_em:percurso.validar_cena(dados)
             if percurso is not None and target and not percurso.permite_combate(target['id'],pos,target):target=None
             if mina and dados.u32(dados.cena_validada()+0x38)!=mapa_mina:
                 soltar();raise RuntimeError('A cena da DG mudou; percurso interrompido sem registrar conclusao.')
@@ -812,46 +1051,76 @@ def main(profile,event_sink,control,percurso=None):
                     soltar()
                     if agora-pool_erro_em>=3:log('Aguardando estados do personagem.',detail=str(e));pool_erro_em=agora
                     esperar(.1);continue
+            if retirada_penza is not None and not retirada_penza.ativa:
+                if retirada_penza.observar(cc.get('active_skill_ids')):
+                    if p.get('renew_giovanni'):
+                        from huntingaitan.rotas.renovacao_termes import registrar_saida
+                        registrar_saida(p,control,pos,base,dados.pid)
+                    retirada_penza.iniciar(pos)
+                    soltar();navegador.invalidar();estado='percorrer';progresso=None
+                    motivo=retirada_penza.bencao.estado
+                    log('Bencao ausente desde o inicio; retirada ate a base segura iniciada.' if motivo=='ausente_desde_inicio' else 'Bencao expirou; retirada ate a base segura iniciada.',posicao=pos,motivo=motivo,efeitos_lidos=cc.get('active_skill_ids'),efeitos_esperados=sorted(retirada_penza.bencao.ids))
+                    event_sink(dict(event='retirada_buff',state='iniciada',position=pos,reason=motivo))
+                elif not retirada_penza.bencao.viu_presenca:
+                    soltar();navegador.suspender(pos,agora);estado='verificar_bencao'
+                    if agora-pool_erro_em>=3:
+                        log('Conferindo Bless/Mass Bless antes de iniciar combate e buffs.',estado_bencao=retirada_penza.bencao.estado,efeitos_lidos=cc.get('active_skill_ids'));pool_erro_em=agora
+                    esperar(.05);continue
+                elif estado=='verificar_bencao':
+                    estado='buscar'
+            em_retirada=retirada_penza is not None and retirada_penza.ativa
             if templa and target and (progresso is None or target['id']==progresso.id):templa.normal.observar(target,agora,cc)
             defesa_anterior=defesa.ativa
             defendendo=mina and defesa.observar(agora,player['hp']/player['hp_max'],cc)
             if defendendo!=defesa_anterior:
                 pool_em=0.
                 log('Defesa da DG ativada: limpar hostis proximos antes de avancar.' if defendendo else 'Pressao encerrada e vida recuperada; percurso liberado.')
-            if (estado!='combater' or jardim or templa) and hasattr(dados,'listar_mobs') and agora>=pool_em:
+            if (estado!='combater' or jardim or templa or not mina and percurso is None or mina and (not target or target.get('hp',0)<=0 or not target.get('hostile'))) and hasattr(dados,'listar_mobs') and agora>=pool_em:
                 try:
-                    lista=dados.listar_mobs(pos if circuito else base,max(35,p['radius']) if jardim else p['radius'],player)
+                    centro_lista=pos if circuito or estado=='combater' else base
+                    raio_lista=max(35,p['radius']) if jardim else max(5,reacoes.raio_mobs()) if estado=='combater' and not templa else p['radius']
+                    if mina and (not target or target.get('hp',0)<=0 or not target.get('hostile')):raio_lista=max(14.,raio_lista)
+                    lista=dados.listar_mobs(centro_lista,raio_lista,player)
+                    lista_recente=lista;lista_recente_em=agora;lista_recente_raio=raio_lista;lista_recente_centro=centro_lista
                     lazapa=circuito.limite_proximo(lista,pos) if jardim else None
                     if lazapa:
                         soltar();control.reason='jardim_limite_shiraz'
                         event_sink(dict(event='jardim_limit',position=pos,target=lazapa['name'],target_id=lazapa['id'],message='Shiraz Infernal proximo; interrompendo antes de selecionar ou atacar.'));break
                     indisponiveis={id_:ate for id_,ate in indisponiveis.items() if ate>agora}
                     ignorados_selecao.intersection_update(indisponiveis)
-                    mobs_regiao=[m for m in lista if (m['id'] not in indisponiveis or defendendo and m['id'] in ignorados_selecao) and alvo_permitido(m,player,base,p)]
-                    if mina:mobs_regiao=circuito.filtrar_mobs(mobs_regiao,pos,p['radius'],defendendo)
-                    if croshu:
-                        circuito.atualizar_menores(lista)
-                        mobs_regiao=[m for m in mobs_regiao if circuito.permite(m['position'])]
-                    if defendendo:mobs_regiao=defesa.candidatos(mobs_regiao,pos)
-                    if percurso is not None:mobs_regiao=percurso.filtrar_mobs(mobs_regiao,pos,agora)
-                    if seletor:
-                        mobs_regiao=atualizar_transicoes(lista,agora,planejar=estado!='combater')
+                    mobs_regiao=atualizar_transicoes(lista,agora,planejar=estado!='combater')
                     regional.atualizar(mobs_regiao);pool_em=agora+(.2 if mina else .4)
+                    if troca_direta and isinstance(circuito,CircuitoTermes):circuito.observar_area(mobs_regiao,pos,agora)
                 except RuntimeError as e:
                     soltar();mobs_regiao=None
                     if agora-pool_erro_em>=5:log('Aguardando lista de mobs valida.',detail=str(e));pool_erro_em=agora
                     esperar(.1);continue
+            if estado=='combater' and target and target.get('hp',0)>0 and limpeza.limpeza_centro is not None and not limpeza.permite_limpeza(target,pos,player) and mobs_regiao:
+                soltar();progresso=None;estado='selecionar';regional.confirmar_alvo();fim_busca=agora+p['no_damage_seconds']
+                log('Hostis próximos priorizados; interrompendo busca do alvo distante para defender o personagem.',quantidade=len(mobs_regiao))
             if percurso is not None and estado=='combater' and not percurso.permite_combate(progresso.id,pos,target):
                 soltar();progresso=None;estado='percorrer';pool_em=0.;mobs_regiao=[]
                 log('Mob deixou de bloquear a entrada; retomando acesso ao portal.');continue
             if mina and (estado=='combater' or mobs_regiao):circuito.combate_ativo()
+            if mina and percurso is None:
+                suspenso=bool(player['hp']<=0 or cc.get('casting') or cc.get('stunned') or cc.get('paralyzed') or cc.get('frozen')
+                              or confirmacao_buff.pendente or confirmacao_reacao.pendente or buffs.em_andamento or buff_pausa_desde is not None
+                              or cc_desde is not None or agora-lista_recente_em>1.)
+                if vigia_dg_vazia.observar(pos,agora,lista_recente,target,suspenso=suspenso):
+                    soltar()
+                    if p['background_keys']:entrada.parar_movimento()
+                    control.reason='jardim_reiniciar_sem_mobs' if jardim else 'mina_reiniciar_sem_mobs'
+                    event_sink(dict(event='jardim_reset' if jardim else 'mina_reset',position=pos,motivo='dg_vazia_sem_progresso',segundos=vigia_dg_vazia.prazo,message='DG sem mobs próximos e sem deslocamento por 30 segundos; saindo sem contar conclusão.'))
+                    break
             if not circuito and estado=='retornar' and not retorno_busca and mobs_regiao and math.dist(pos,base)<=p['radius']+2:
                 soltar();heading=None;origem_mov=None;estado='selecionar';fim_busca=agora+p['no_damage_seconds']
                 log('Mobs validos na regiao; priorizando combate antes de retornar.',quantidade=len(mobs_regiao))
             if agora-ultima_telemetria>.15:
                 event_sink(dict(event='telemetry',controle=cc,heading=player.get('heading'),mobs_regiao=len(mobs_regiao) if mobs_regiao is not None else None,source='native',dungeon=mina,patrol_point=circuito.trechos[circuito.trecho]['ate'] if circuito else None,patrol_laps=circuito.voltas if circuito else None,input_guard=confirmacao_reacao.telemetria(),state=confirmacao_reacao.telemetria()['state'] or ('rebufar' if buffs.em_andamento or buff_pausa_desde is not None else estado),position=pos,base=base,hp=player['hp']/player['hp_max'],mp=player['mp']/player['mp_max'] if player['mp_max'] else None,elapsed=agora-inicio,next_buff_seconds=max(0,buffs.vencimento-agora) if p['buffs_enabled'] else None,next_buffs_seconds={k:round(max(0,v-agora),2) for k,v in buffs.vencimentos.items()} if p['buffs_enabled'] else {},target=target['name'] if target else None,target_id=target['id'] if target else None,target_hostile=target['hostile'] if target else None,target_distance=round(math.dist(target['position'],player['position']),2) if target else None,target_position=target['position'] if target else None,target_height=target.get('height') if target else None,player_height=player.get('height'),target_base_distance=round(math.dist(target['position'],base),2) if target else None,target_hp=target['hp'] if target else None,target_hp_max=target['hp_max'] if target else None));ultima_telemetria=agora
             if p['duration_minutes'] and agora-inicio>=p['duration_minutes']*60:
-                soltar();pulso(p['return_key']);control.reason='tempo_encerrado';log('Tempo de caca encerrado.');break
+                soltar();
+                if p['return_key'] and not p.get('renew_giovanni'):pulso(p['return_key'])
+                control.reason='tempo_encerrado';log('Tempo de caca encerrado.');break
             if player['hp']<=0:soltar();control.reason='personagem_sem_vida';log('Personagem sem vida; caca encerrada.');break
             # Um consumivel de emergencia configurado pode salvar durante uma
             # conjuracao. Nao substitui a confirmacao da habilidade em andamento.
@@ -933,42 +1202,77 @@ def main(profile,event_sink,control,percurso=None):
             if cc_desde is not None:
                 if buff_pausa_desde is not None:buff_pausa_desde+=agora-cc_desde
                 if circuito:circuito.pausar(agora-cc_desde)
-                if progresso:progresso.ultimo_dano+=agora-cc_desde
+                if progresso:progresso.pausar_tempos(agora-cc_desde)
                 recuperacao.pausar(agora-cc_desde);cc_desde=None;cc_log=False
                 # Preserva a suspensao de cancelamento aplicada a este alvo
                 # durante a recuperacao; uma animacao nao libera o combo.
                 cancelamento.acao(False,agora,agora);navegador.suspender(pos,agora)
                 log('Controle temporario terminou; retomando o mesmo alvo.' if cc_motivo=='controle' else 'Execucao do cliente finalizada; retomando o mesmo alvo.');cc_motivo=None
             hp_atual=player['hp']/player['hp_max']
+            recarga_cura=cc.get('recargas_atalhos',{}).get(tecla_cura)
+            confirmacao=cura.observar(agora,hp_atual,recarga_cura)
+            if confirmacao in ('hp_recuperado','recarga_confirmada'):
+                confirmacao_reacao.reiniciar()
+            if confirmacao:
+                log('Verificacao da cura.',resultado=confirmacao,tecla=tecla_cura,hp=hp_atual,recarga=recarga_cura)
+            if cura.recuperar:
+                cura.recuperar=False
+                if target and target.get('hostile') and target.get('hp',0)>0 and math.dist(pos,target['position'])<=3:
+                    vigia_ataque.forcar(agora)
+                log('Cura sem efeito confirmado em tentativas consecutivas; recuperando combate antes de repetir.',falhas=cura.falhas,hp=hp_atual)
+            alvo_sustento=(dict(hp_pct=100.*target['hp']/target['hp_max'],dist=math.dist(pos,target['position']))
+                           if target and target.get('hostile') and target.get('hp',0)>0 and target.get('hp_max') else None)
+            reservar_cura=(1073<=((recarga_cura or {}).get('skill') or 0)<=1088 and
+                reacoes.reservar_remediar(agora,hp_atual,player['mp']/player['mp_max'] if player['mp_max'] else 1.,player['mp'],
+                    estado=='combater',mobs_perto,cc.get('recargas_grupos'),alvo_sustento))
+            if not reservar_cura and cura.necessaria(agora,hp_atual,recarga_cura):
+                # Independente de mob, dano recente, alcance e fila ofensiva.
+                # Os bloqueios reais de stun e casting ja foram respeitados acima.
+                soltar();navegador.suspender(pos,agora)
+                if pulso(tecla_cura,duracao_tecla((recarga_cura or {}).get('skill'))):
+                    cura.enviada(time.monotonic(),hp_atual)
+                    cadencia.livre_em=max(cadencia.livre_em,time.monotonic()+p['action_gap'])
+                    cancelamento.acao(False,agora,cadencia.livre_em)
+                    event_sink(dict(event='action',key=tecla_cura,kind='heal',hp=hp_atual,skill_state=recarga_cura,target_id=target['id'] if target else None))
+                    log('Cura prioritaria enviada; aguardando confirmacao.',tecla=tecla_cura,hp=hp_atual)
+                    esperar(.015);continue
+                cura.recusada(time.monotonic())
+                resposta=getattr(entrada,'ultima_resposta',None) or dict(tecla=tecla_cura,ok=False,motivo='envio_nao_confirmado')
+                metricas['recusas']+=1
+                event_sink(dict(event='heal_rejected',hp=hp_atual,**resposta))
+                log('Cura recusada; liberando recuperacao de combate e repetindo apos intervalo curto.',tecla=tecla_cura,hp=hp_atual,falhas=cura.falhas,motivo=resposta.get('motivo'))
+            if cura.aguardando_inicio(agora):
+                soltar();esperar(.015);continue
             if reacoes:
                 mp_max=player.get('mp_max') or 0
                 if reacoes.raio_mobs() and hasattr(dados,'listar_mobs') and agora>=mobs_reacao_em:
-                    # Contagem propria e fresca: a lista da selecao nao atualiza durante o combate.
+                    # Reutiliza a leitura nativa fresca quando ela cobre a área;
+                    # evita duas varreduras no mesmo ciclo para seleção e área.
                     mobs_reacao_em=agora+.4
-                    try:mobs_perto=[math.dist(pos,m['position']) for m in dados.listar_mobs(pos,reacoes.raio_mobs(),player) if m.get('hostile') and m.get('hp',0)>0]
+                    try:
+                        fonte=(lista_recente if lista_recente is not None and 0<=agora-lista_recente_em<.15 and math.dist(pos,lista_recente_centro)+reacoes.raio_mobs()<=lista_recente_raio else dados.listar_mobs(pos,reacoes.raio_mobs(),player))
+                        mobs_perto=[math.dist(pos,m['position']) for m in fonte if m.get('hostile') and m.get('hp',0)>0 and math.dist(pos,m['position'])<=reacoes.raio_mobs()]
                     except RuntimeError:mobs_perto=None
                 alvo_reacao=(dict(hp_pct=100.*target['hp']/target['hp_max'],dist=math.dist(target['position'],player['position']))
                              if estado=='combater' and progresso and target and target['id']==progresso.id and target.get('hostile') and target.get('hp',0)>0 and target.get('hp_max') else None)
                 # Reacoes ofensivas compartilham a agenda do ataque normal.
                 # Cura/defesa continuam prioritarias; nao furam o intervalo
                 # para despejar todas as skills ou interromper os buffs.
-                proteger_cura=confirmacao_reacao.proteger(hp_atual)
+                proteger_cura=confirmacao_reacao.proteger(hp_atual) and not tecla_cura
                 normal_devido=(cadencia.skills_desde_normal>=2 and cc.get('normal_ready') is not False and agora>=cadencia.normal_em and (not templa or templa.normal.permitir(agora)))
-                liberar_ofensivas=(not proteger_cura and alvo_reacao is not None and agora>=cadencia.livre_em and not normal_devido
+                liberar_ofensivas=(not em_retirada and not proteger_cura and alvo_reacao is not None and agora>=cadencia.livre_em and not normal_devido
                                    and (not templa or alvo_reacao['dist']<=2.4)
-                                   and (not templa or templa.normal.parado(agora))
-                                   and (not templa or not progresso or progresso.dano)
                                    and not buffs.em_andamento and buff_pausa_desde is None and agora>=reconhecer_buff_ate)
-                liberar_buffs=(percurso is None and not proteger_cura and agora>=cadencia.livre_em and not buffs.em_andamento and buff_pausa_desde is None and agora>=reconhecer_buff_ate
+                liberar_buffs=(not em_retirada and percurso is None and not proteger_cura and agora>=cadencia.livre_em and not buffs.em_andamento and buff_pausa_desde is None and agora>=reconhecer_buff_ate
                                and (not templa or estado!='combater' or not progresso or progresso.dano))
                 escolhida=reacoes.escolher(agora,hp_atual,player['mp']/mp_max if mp_max else 1.,player['mp'],
                                            estado=='combater' or agora-ultimo_ferimento<5,
-                                           mobs_perto,cc.get('recargas_grupos'),alvo=alvo_reacao,ofensivas_liberadas=liberar_ofensivas,buffs_liberados=liberar_buffs)
+                                           mobs_perto,cc.get('recargas_grupos'),alvo=alvo_reacao,ofensivas_liberadas=liberar_ofensivas,buffs_liberados=liberar_buffs,alvo_sustento=alvo_sustento)
                 if proteger_cura:
-                    escolhida=next((r for r in reacoes.regras if confirmacao_reacao.cura(r) and reacoes.avaliar(r,agora,hp_atual,player['mp']/mp_max if mp_max else 1.,player['mp'],estado=='combater' or agora-ultimo_ferimento<5,mobs_perto,cc.get('recargas_grupos'),alvo_reacao,liberar_ofensivas,liberar_buffs)['pronta']),None)
+                    escolhida=next((r for r in reacoes.regras if (confirmacao_reacao.cura(r) or sangue_sagrado(r)) and reacoes.avaliar(r,agora,hp_atual,player['mp']/mp_max if mp_max else 1.,player['mp'],estado=='combater' or agora-ultimo_ferimento<5,mobs_perto,cc.get('recargas_grupos'),alvo_reacao,liberar_ofensivas,liberar_buffs,alvo_sustento=alvo_sustento)['pronta']),None)
                 if agora>=reacoes_log_em:
                     event_sink(dict(event='reaction_state',regras=reacoes.diagnostico(agora,hp_atual,player['mp']/mp_max if mp_max else 1.,player['mp'],
-                        estado=='combater' or agora-ultimo_ferimento<5,mobs_perto,cc.get('recargas_grupos'),alvo=alvo_reacao,ofensivas_liberadas=liberar_ofensivas,buffs_liberados=liberar_buffs,escolhida=escolhida)))
+                        estado=='combater' or agora-ultimo_ferimento<5,mobs_perto,cc.get('recargas_grupos'),alvo=alvo_reacao,ofensivas_liberadas=liberar_ofensivas,buffs_liberados=liberar_buffs,alvo_sustento=alvo_sustento,escolhida=escolhida)))
                     reacoes_log_em=agora+.4
                 if escolhida:
                     # Sobrevivencia tem prioridade sobre ataque, selecao, movimento e buffs.
@@ -990,28 +1294,6 @@ def main(profile,event_sink,control,percurso=None):
                     esperar(.015);continue
                 if proteger_cura:
                     soltar();navegador.suspender(pos,agora);esperar(.015);continue
-            recarga_cura=cc.get('recargas_atalhos',{}).get(tecla_cura)
-            confirmacao=cura.observar(agora,hp_atual,recarga_cura)
-            if confirmacao:
-                log('Verificacao da cura.',resultado=confirmacao,tecla=tecla_cura,hp=hp_atual,recarga=recarga_cura)
-            if cura.recuperar:
-                cura.recuperar=False
-                if target and target.get('hostile') and target.get('hp',0)>0 and math.dist(pos,target['position'])<=3:
-                    vigia_ataque.forcar(agora)
-                log('Cura sem efeito confirmado em tentativas consecutivas; recuperando combate antes de repetir.',falhas=cura.falhas,hp=hp_atual)
-            if cura.necessaria(agora,hp_atual,recarga_cura):
-                # Independente de mob, dano recente, alcance e fila ofensiva.
-                # Os bloqueios reais de stun e casting ja foram respeitados acima.
-                soltar();navegador.suspender(pos,agora)
-                if pulso(tecla_cura,duracao_tecla((recarga_cura or {}).get('skill'))):
-                    cura.enviada(time.monotonic(),hp_atual)
-                    cadencia.livre_em=max(cadencia.livre_em,time.monotonic()+p['action_gap'])
-                    cancelamento.acao(False,agora,cadencia.livre_em)
-                    event_sink(dict(event='action',key=tecla_cura,kind='heal',hp=hp_atual,skill_state=recarga_cura,target_id=target['id'] if target else None))
-                    log('Cura prioritaria enviada; aguardando confirmacao.',tecla=tecla_cura,hp=hp_atual)
-                esperar(.015);continue
-            if cura.aguardando_inicio(agora):
-                soltar();esperar(.015);continue
             if agora<reconhecer_buff_ate:
                 soltar();esperar(.015);continue
             tranquilo=estado in ['buscar','percorrer'] and agora-ultimo_ferimento>=3
@@ -1022,8 +1304,8 @@ def main(profile,event_sink,control,percurso=None):
                           and agora-ultimo_ferimento>=.5 and agora>=cadencia.livre_em
                           and agora>=buffs.vencimento+5)
             seguro_buff=buffs.em_andamento or tranquilo or janela_curta
-            buff=buffs.proximo(agora,seguro_buff,cc.get('tipos_atalhos'))
-            if (buffs.em_andamento or agora<reconhecer_buff_ate) and buff_pausa_desde is None:
+            buff=None if em_retirada else buffs.proximo(agora,seguro_buff,cc.get('tipos_atalhos'),cc.get('recargas_atalhos'))
+            if not em_retirada and (buffs.em_andamento or agora<reconhecer_buff_ate) and buff_pausa_desde is None:
                 buff_pausa_desde=agora
                 log('Ciclo de buffs iniciado; ataque, TAB e movimento suspensos.')
             if buff_pausa_desde is not None:
@@ -1042,16 +1324,17 @@ def main(profile,event_sink,control,percurso=None):
                     if not buffs.em_andamento:log('Buffs vencidos enviados; renovacao individual por atalho.',periodos_segundos=buffs.periodos)
                 else:
                     resposta=getattr(entrada,'ultima_resposta',None) or {}
-                    if resposta.get('motivo')=='slot_vazio':
-                        buffs.adiar(agora,30);log('Buff nao enviado: slot vazio; agenda liberada para as outras acoes.',tecla=buff)
+                    motivo=resposta.get('motivo') or 'entrada_nao_confirmada'
+                    buffs.adiar(agora,30 if motivo=='slot_vazio' else .5 if motivo=='recarga_em_andamento' else 2)
+                    log('Buff nao enviado; atalho adiado e agenda liberada para as outras acoes.',tecla=buff,motivo=motivo)
                     esperar(.05)
                 continue
-            if buffs.em_andamento:
+            if buffs.em_andamento and not em_retirada:
                 soltar();esperar(.02);continue
             if buff_pausa_desde is not None:
                 decorrido=agora-buff_pausa_desde
                 if circuito:circuito.pausar(decorrido)
-                if progresso:progresso.ultimo_dano+=decorrido
+                if progresso:progresso.pausar_tempos(decorrido)
                 confirmacao_reacao.pausar(decorrido)
                 recuperacao.pausar(decorrido);fim_busca+=decorrido;busca_ate+=decorrido
                 cancelamento=CancelamentoNormal(p['cancel_normal']);buff_pausa_desde=None
@@ -1059,31 +1342,43 @@ def main(profile,event_sink,control,percurso=None):
             if math.dist(pos,trilha[-1])>=1.5 and estado!='retornar':trilha.append(pos)
             def seguir_grade(destino,chave,alcance):
                 nonlocal nav_log_em
-                retorno=chave[0]=='base'
+                from huntingaitan.rotas.caminhos_alternados import variacao_no_circuito
+                variacao=variacao_no_circuito(p,circuito,chave,pos,regiao,percurso)
+                if variacao:destino,contexto_variacao=variacao
+                retorno=chave[0] in ('base','retirada')
                 # O limite de caca nao pode impedir a propria reentrada.
                 raio=max(p['radius']+2,math.dist(pos,base)+2) if retorno else p['radius']+2
                 limite=(base,raio)
                 if circuito:
-                    # Ao ser empurrado para fora da faixa, permite somente
-                    # uma passagem estreita de reentrada, com colisao validada.
-                    reentrada=chave[0]=='circuito' and not regiao(pos)
-                    limite=lambda q:regiao(q) or (reentrada and distancia_segmento(q,pos,destino)<=2)
-                    if templa and templa.limpeza_centro is not None and chave[0] in ('mob','busca','recuperar_ataque'):
-                        faixa=limite
-                        limite=lambda q:faixa(q) or (math.dist(q,templa.limpeza_centro)<=5 and math.dist(q,pos)<=5)
-                    if croshu:
-                        faixa=limite
-                        limite=lambda q:circuito.permite(q,pos) and faixa(q)
-                    if percurso is not None and hasattr(percurso,'geometria'):
-                        faixa=limite
-                        limite=lambda q:percurso.geometria.permite_saida(q,pos) and faixa(q)
-                        if not percurso.geometria.livre(pos) and agora-nav_log_em>=2:
-                            log('Saindo da borda da mascara de objetos pela celula ja ocupada.',posicao=pos)
-                            nav_log_em=agora
+                    if chave[0]=='retirada':
+                        from huntingaitan.rotas.renovacao_giovanni import BASE_SEGURA_TERMES
+                        limite=lambda q:math.dist(q,destino)<=math.dist(pos,destino)+20
+                    else:
+                        # Ao ser empurrado para fora da faixa, permite somente
+                        # uma passagem estreita de reentrada, com colisao validada.
+                        reentrada=chave[0]=='circuito' and not regiao(pos)
+                        limite=lambda q:regiao(q) or (reentrada and distancia_segmento(q,pos,destino)<=2)
+                        if limpeza.limpeza_centro is not None and chave[0] in ('mob','busca','recuperar_ataque'):
+                            limite=lambda q:math.dist(q,limpeza.limpeza_centro)<=5 and math.dist(q,pos)<=5
+                        if croshu and limpeza.limpeza_centro is None:
+                            faixa=limite
+                            limite=lambda q:circuito.permite(q,pos) and faixa(q)
+                        if percurso is not None and hasattr(percurso,'geometria'):
+                            faixa=limite
+                            limite=lambda q:percurso.geometria.permite_saida(q,pos) and faixa(q)
+                            if not percurso.geometria.livre(pos) and agora-nav_log_em>=2:
+                                log('Saindo da borda da mascara de objetos pela celula ja ocupada.',posicao=pos)
+                                nav_log_em=agora
                 try:
                     opcoes=dict(alcance=alcance,limite=limite,parcial=retorno or bool(circuito))
+                    if variacao:opcoes['alternativa']=contexto_variacao
                     if p['background_keys']:opcoes['controle_interno']=True
+                    if mina and p['background_keys']:opcoes['prazo_sem_avanco']=1.2
                     plano=navegador.planejar(dados,pos,player.get('heading'),destino,chave,agora,**opcoes)
+                    if mina and plano.get('passagem_bloqueada'):
+                        registrar=getattr(circuito,'registrar_passagem_bloqueada',None)
+                        if registrar and registrar(navegador.grade,plano['passagem_bloqueada'],pos,agora):
+                            log('Colisao confirmada guardada durante esta DG, inclusive na aproximacao do mob.',passagem=plano['passagem_bloqueada'])
                     if destravar_colisao.observar(pos):
                         log('Deslocamento confirmado apos tentativa de destravar colisao.',posicao=pos)
                     if seletor and plano.get('passagem_bloqueada'):
@@ -1091,20 +1386,21 @@ def main(profile,event_sink,control,percurso=None):
                         if tentativa is not None:
                             log('Colisao sem deslocamento; skill de recuperacao solicitada sem trocar alvo.',**tentativa)
                             event_sink(dict(event='collision_recovery',position=pos,**tentativa))
-                    if seletor and plano.get('passagem_bloqueada'):
+                    if (seletor or mina) and plano.get('passagem_bloqueada'):
                         plano=navegador.replanejar_agora(dados,pos,player.get('heading'),destino,chave,agora,plano,**opcoes)
                         metricas['desvios']+=1
                         log('Passagem excluida e alternativa recalculada no mesmo ciclo.',passagem=plano['passagem_recalculada'],resultado=plano['estado'])
                 except RuntimeError as e:
                     soltar()
                     if agora-nav_log_em>=3:log('Aguardando grade valida antes de mover.',detail=str(e));nav_log_em=agora
-                    if jardim:circuito.observar_navegacao(pos,agora,dict(estado='aguardar_grade'))
+                    observador=observador_navegacao(percurso,circuito,mina,chave)
+                    if observador is not None:observador.observar_navegacao(pos,agora,dict(estado='aguardar_grade'))
                     return 'aguardar_grade'
-                observador=percurso if percurso is not None else circuito if jardim else None
+                observador=observador_navegacao(percurso,circuito,mina,chave)
                 if observador is not None and observador.observar_navegacao(pos,agora,plano):
                     soltar();navegador.invalidar()
-                    if jardim:navegador.grade=None
-                    log('Passagem do Jardim abandonada apos bloqueio; seguindo rota diferente.' if jardim else 'Bloqueio fisico no retorno; recuando por passagem validada e seguindo novo caminho.',posicao=pos,revisao=getattr(observador,'revisao',None),bloqueios=len(circuito.recuperacao.bloqueios) if jardim else None)
+                    if mina:navegador.grade=None
+                    log('Passagem da DG abandonada apos bloqueio; seguindo rota diferente.' if mina else 'Bloqueio fisico no retorno; recuando por passagem validada e seguindo novo caminho.',posicao=pos,revisao=getattr(observador,'revisao',None),bloqueios=len(circuito.recuperacao.bloqueios) if mina else None)
                     return 'replanejar'
                 if plano['estado']!='andando':
                     soltar()
@@ -1115,15 +1411,33 @@ def main(profile,event_sink,control,percurso=None):
                         metricas['desvios']+=1;log('Passagem sem avanco excluida temporariamente do planejamento.',passagem=plano['passagem_bloqueada'])
                     return plano['estado']
                 if agora-nav_log_em>=2:
-                    log('Seguindo rota com colisao validada.',pontos=plano['pontos'],destino=destino,erro=round(plano['erro'],1),andando=plano['w'],giro=plano.get('giro'),pulso_giro=plano.get('tempo'));nav_log_em=agora
+                    log('Seguindo rota com colisao validada.',pontos=plano['pontos'],destino=destino,erro=round(plano['erro'],1),andando=plano['w'],giro=plano.get('giro'),pulso_giro=plano.get('tempo'),caminho=plano.get('rota_variante'));nav_log_em=agora
                 if p['background_keys']:
                     if plano.get('replanejado_imediato'):entrada.mover_para(plano['ponto'],agora,forcar=True)
                     else:entrada.mover_para(plano['ponto'],agora)
+                    if entrada.replanejar_movimento:
+                        entrada.parar_movimento()
+                        navegador.invalidar();navegador.grade=None
+                        log('Posição mudou desde o planejamento; recalculando movimento sem encerrar a caça.',posicao=pos,destino=plano['ponto'])
+                        return 'replanejar'
                     return 'andando'
                 if plano['w']:segurar('w')
                 else:liberar('w')
                 if plano.get('giro'):pulso(plano['giro'],plano['tempo'])
                 return 'andando'
+            if retirada_penza is not None:
+                if retirada_penza.ativa:
+                    passo_ret=retirada_penza.destino(pos)
+                    if passo_ret['estado']=='chegou':
+                        soltar()
+                        if p['return_key'] and not p.get('renew_giovanni'):pulso(p['return_key'])
+                        control.reason='retirada_buff'
+                        log('Base segura alcancada; pergaminho de retorno enviado.' if p['return_key'] and not p.get('renew_giovanni') else 'Base segura alcancada; caca encerrada sem usar pergaminho.',posicao=pos)
+                        break
+                    nav=seguir_grade(passo_ret['destino'],passo_ret['chave'],.9)
+                    if nav in ('sem_caminho','bloqueado','aguardar_grade') and agora-nav_log_em>=2:
+                        log('Retirada: passagem indisponivel; aguardando nova leitura.',posicao=pos)
+                    esperar(.015);continue
             _saida=_estado_circuito()
             if _saida=='continuar':continue
             if _saida=='interromper':break
@@ -1144,9 +1458,13 @@ def main(profile,event_sink,control,percurso=None):
             if _saida=='continuar':continue
     finally:
         fim.set();soltar()
+        if monitor_thread is not None:
+            monitor_thread.join(timeout=10)
         if p['background_keys']:
             try:entrada.finalizar()
             except Exception as e:log('Ponte interna: falha na remocao; nao iniciar outra sessao neste cliente.',detail=str(e))
         if dados:dados.close()
+        if monitor_thread is not None and monitor_thread.is_alive():
+            raise RuntimeError('Monitor de captura não encerrou; transição suspensa para evitar capturas sobrepostas.')
         event_sink(dict(event='session_summary',**metricas))
         event_sink(dict(event='finished',message='Caca encerrada; teclas liberadas.',reason='F12' if keyboard.is_pressed('f12') else getattr(control,'reason','controle_de_parada')))

@@ -59,6 +59,7 @@ class CircuitoSulTeste(unittest.TestCase):
             def close(self):pass
         class Entrada:
             PAUSE=0
+            replanejar_movimento=False
             def __init__(self,*a):self.ultima_resposta={}
             def conectar(self,*a):pass
             def validar_regras(self,*a):return []

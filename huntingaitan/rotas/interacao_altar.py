@@ -5,6 +5,16 @@ from huntingaitan.rotas.entrada_jardim import PORTAL
 
 NOMES={'altardaascensao','altardaascensio','altardeascension','altardelaascension','altarofascension','ascensionaltar'}
 
+def conferir_altar(dados,ref):
+    cfg=lambda nome,padrao:dados.cfg(nome) if hasattr(dados,'cfg') else padrao
+    nome=dados.read(ref+cfg('ent_nome',0x19ac),128).split(b'\0')[0].decode('cp1252',errors='replace')
+    if normalizar(nome) not in NOMES:return None
+    pos=struct.unpack('<3f',dados.read(ref+cfg('ent_pos',0x1c),12))
+    if not all(math.isfinite(v) for v in pos) or math.dist(pos[:2],PORTAL)>4:return None
+    id_=dados.u32(ref+cfg('ent_id',4))
+    if id_ in (0,0xffffffff):return None
+    return dict(ref=ref,id=id_,nome=nome,posicao=pos[:2])
+
 
 def altar_sob_cursor(dados):
     hover_off=dados.cfg('hover_entity_offset') if hasattr(dados,'cfg') else 0x108
@@ -31,6 +41,29 @@ def pontos_busca(ponto,largura,altura,atual=None):
         p=(round(px),round(py))
         if .08*largura<=p[0]<.95*largura and .10*altura<=p[1]<.80*altura and p not in vistos:
             vistos.add(p);yield p
+
+
+def buscar_altar(dados):
+    """Localiza a entidade do altar varrendo a lista de entidades, sem depender do hover."""
+    cena=dados.cena_validada()
+    gerente=dados.u32(cena+dados.layout['entity_manager_offset'])
+    pool=dados.u32(gerente+dados.layout['entity_array_offset'])
+    quantidade=dados.u32(dados.base+dados.layout['entity_count_rva'])
+    passo=dados.layout['entity_stride']
+    if not 1<=quantidade<=1024 or passo!=0x39bc or not 0x10000<=pool<=0xffff0000-quantidade*passo:
+        return None
+    for i in range(quantidade):
+        ptr=pool+i*passo
+        try:
+            pos=struct.unpack('<3f',dados.read(ptr+dados.cfg('ent_pos'),12))
+            if not all(math.isfinite(v) for v in pos) or math.dist(pos[:2],PORTAL)>4:continue
+            nome=dados.read(ptr+dados.cfg('ent_nome'),128).split(b'\0')[0].decode('cp1252',errors='replace')
+            if normalizar(nome) not in NOMES:continue
+            id_=dados.u32(ptr+dados.cfg('ent_id'))
+            if id_ in (0,0xffffffff):continue
+            return dict(ref=ptr,id=id_,nome=nome,posicao=pos[:2])
+        except RuntimeError:continue
+    return None
 
 
 def localizar_altar_clicavel(dados,entrada,cap,ponto,ativo,*,limite=6,relogio=time.monotonic,dormir=time.sleep):
