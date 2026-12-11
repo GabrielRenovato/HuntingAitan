@@ -14,6 +14,12 @@ from tests.test_navegacao_grade import grade
 
 
 class LatenciaFluxoTeste(unittest.TestCase):
+    def setUp(self):
+        # Estes testes descrevem o cliente no Windows; no Wine a leitura por OCR
+        # tem alternativas proprias para a fonte diferente.
+        wine=patch('huntingaitan.plataforma.rodando_no_wine',return_value=False);wine.start();self.addCleanup(wine.stop)
+        super().setUp()
+
     def guarda(self,sonda):
         detector=Mock();detector.localizar.return_value=None
         g=GuardaMenuNPC(Mock(),Mock(),detector,Mock(),Mock(),Mock(),Mock(),ausentes_nativos=sonda)

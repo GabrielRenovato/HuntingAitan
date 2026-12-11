@@ -4,6 +4,11 @@ from huntingaitan.rotas.interface_mina import InterfaceMina
 from huntingaitan.rotas.servico_npc import normalizar,inteiro_moeda,nome_corresponde
 from huntingaitan.recursos import DADOS
 
+# Texto de cada modelo de NPC, para a alternativa por OCR no Wine.
+TEXTO_MODELO={'npc_pergunta_reparo':'reparartodososequipamentos','npc_pergunta_venda':'venderoitem',
+              'npc_inventario':'inventario','npc_inventario_atual':'inventario',
+              'npc_comercio':'comercio','npc_comercio_atual':'comercio'}
+
 class InterfaceNPC(InterfaceMina):
     def __init__(self,ocr=None):
         super().__init__(ocr)
@@ -28,8 +33,43 @@ class InterfaceNPC(InterfaceMina):
             if atual:
                 self._localizados[nome]=atual;return atual
         atual=self.achar(tela,nome,limiar=limiar)
+        if not atual and nome in TEXTO_MODELO:
+            from huntingaitan.plataforma import rodando_no_wine
+            if rodando_no_wine():atual=self.achar_npc_texto(tela,nome,anterior)
         if atual:self._localizados[nome]=atual
         return atual
+
+    def achar_npc_texto(self,tela,nome,anterior=None):
+        """No Wine a fonte do jogo sai diferente e o modelo de texto falha; acha o mesmo
+        texto pelo OCR e devolve a posicao que o modelo teria, na escala 1."""
+        alvo=TEXTO_MODELO[nome];modelo=self.tpl[nome];h,w=modelo.shape[:2]
+        offsets=self.__dict__.setdefault('_offset_texto',{})
+        if nome not in offsets:
+            # Onde o texto fica dentro do recorte do modelo, lido pelo mesmo OCR.
+            g=modelo if modelo.ndim==2 else cv2.cvtColor(modelo,cv2.COLOR_BGR2GRAY)
+            g=cv2.copyMakeBorder(g,20,20,20,20,cv2.BORDER_CONSTANT)
+            linhas=[l for l in self.ler(cv2.cvtColor(g,cv2.COLOR_GRAY2BGR)) if l['nome'].startswith(alvo[:6])]
+            offsets[nome]=(w/2-(linhas[0]['ponto'][0]-20),h/2-(linhas[0]['ponto'][1]-20)) if len(linhas)==1 else (0.,0.)
+        dx,dy=offsets[nome]
+        def procurar(linhas):
+            achados=[l for l in linhas if l['nome']==alvo or (l['nome'].startswith(alvo) and len(l['nome'])-len(alvo)<=2)]
+            if len(achados)!=1:return None
+            x,y=achados[0]['ponto'];cx,cy=round(x+dx),round(y+dy)
+            return dict(ponto=(cx,cy),xy=(round(cx-w/2),round(cy-h/2)),escala=1.,score=1.,tamanho=(w,h),texto=True)
+        if anterior:
+            # Mesmo lugar da ultima vez: so reconhece a linha, sem detectar texto.
+            from huntingaitan.rotas.texto_npc_rapido import faixa
+            x,y=anterior['xy']
+            for cor in ('claro','ouro'):
+                linha=faixa(tela,(x-60,y-4,x+w+60,y+h+4),cor,self.ocr)
+                r=procurar([linha]) if linha else None
+                if r:return r
+            r=procurar(self.ler(tela,(x-40,y-20,x+w+40,y+h+20)))
+            if r:return r
+        cache=self.__dict__.get('_ocr_tela')
+        if not cache or cache[0] is not tela:
+            self._ocr_tela=cache=(tela,self.ler(tela))
+        return procurar(cache[1])
 
     def ler(self,tela,roi=None):
         if self.ocr is None:
@@ -49,7 +89,11 @@ class InterfaceNPC(InterfaceMina):
 
     def dialogo(self,tela,tipo):
         resultado=self._dialogo_modelo(tela,tipo)
-        if resultado is None and tipo=='reparo' and getattr(self,'_titulo_reparo',False):return self.dialogo_reparo_texto(tela)
+        if resultado is None and tipo=='reparo':
+            # No Wine o titulo nao bate com o modelo (fonte diferente); a leitura
+            # por texto exige titulo, custo, Confirmar e Cancelar juntos.
+            from huntingaitan.plataforma import rodando_no_wine
+            if getattr(self,'_titulo_reparo',False) or rodando_no_wine():return self.dialogo_reparo_texto(tela)
         return resultado
 
     def _dialogo_modelo(self,tela,tipo):
@@ -239,7 +283,11 @@ class InterfaceNPC(InterfaceMina):
         # a moldura da conversa ou uma opção conhecida na mesma região.
         fechar=self.achar(tela,'npc_menu_cerrar',roi,.93,binario='branco')
         npc_mina=normalizar(getattr(self,'nome_npc','Luis Mandez')) in ('danillsalenko','annalynneklein')
-        if not moldura and not fechar:return None
+        if not moldura and not fechar:
+            # No Wine esses modelos de texto nao batem; segue para a leitura
+            # por OCR abaixo, que ainda exige uma opcao conhecida da conversa.
+            from huntingaitan.plataforma import rodando_no_wine
+            if not rodando_no_wine():return None
         if npc_mina and fechar and (self.menu(tela,'reparar',False) or self.menu(tela,'loja',False)):
             return dict(tipo='conversa_npc',ponto=fechar['ponto'])
         linhas=self.ler(tela,roi)

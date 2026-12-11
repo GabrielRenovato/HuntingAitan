@@ -9,6 +9,12 @@ from huntingaitan.rotas.texto_npc_rapido import dialogo, reconhecer
 
 
 class TextoNPCrapidoTeste(unittest.TestCase):
+    def setUp(self):
+        # Estes testes descrevem o cliente no Windows; no Wine a leitura por OCR
+        # tem alternativas proprias para a fonte diferente.
+        wine=patch('huntingaitan.plataforma.rodando_no_wine',return_value=False);wine.start();self.addCleanup(wine.stop)
+        super().setUp()
+
     def imagem(self,nome):
         return cv2.imread(str(Path(__file__).parent/'fixtures'/nome))
 

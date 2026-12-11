@@ -6,6 +6,12 @@ import cv2
 from huntingaitan.rotas.interface_npc import InterfaceNPC
 
 class DialogoReparoTeste(unittest.TestCase):
+    def setUp(self):
+        # Estes testes descrevem o cliente no Windows; no Wine a leitura por OCR
+        # tem alternativas proprias para a fonte diferente.
+        wine=patch('huntingaitan.plataforma.rodando_no_wine',return_value=False);wine.start();self.addCleanup(wine.stop)
+        super().setUp()
+
     def test_reconhece_painel_real_sem_modelo_do_botao(self):
         im=cv2.imread(str(Path(__file__).parent/'fixtures/npc/reparo_custo_zero.png'))
         ui=InterfaceNPC()
