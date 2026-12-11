@@ -37,7 +37,7 @@ public class ScreenDesignTest {
             activity=controller.get();JSONArray items=new JSONArray();
             int[] ids={4543,4563,4944,4642,4643,29963};
             String[] names={"Hira -Rango C-","Kaiji -Rango C-","Timo Scroll","Agiotita","Lingote de agiotita","Brazalete del Cazador de Demonios"};
-            for(int i=0;i<ids.length;i++)items.put(new JSONObject().put("account","domination").put("item_id",ids[i]).put("name",names[i]).put("quantity",i+1));
+            for(int i=0;i<ids.length;i++)items.put(new JSONObject().put("account","salamito").put("item_id",ids[i]).put("name",names[i]).put("quantity",i+1));
             set("snapshot",new JSONObject().put("items",items).put("recent",items).put("totals",new JSONObject()).put("accounts",new JSONObject()));
             click("Drops");ItemIcons.get(activity).idle().get(15,java.util.concurrent.TimeUnit.SECONDS);
             shadowOf(Looper.getMainLooper()).idle();capture("drops-icons");
@@ -60,7 +60,7 @@ public class ScreenDesignTest {
             assertEquals("200 gold",((TextView)get("walletValue")).getText().toString());
             assertTrue(((TextView)get("walletDetail")).getText().toString().contains("leitura parcial"));
             assertEquals("154.375 gold",((TextView)get("goldValue")).getText().toString());
-            wallet.put("known_accounts",4).put("stale_accounts",new JSONArray().put("erza"));call("renderFarm");
+            wallet.put("known_accounts",4).put("stale_accounts",new JSONArray().put("salamito"));call("renderFarm");
             assertTrue(((TextView)get("walletDetail")).getText().toString().contains("saldo anterior"));
             wallet.put("gold",JSONObject.NULL);call("renderFarm");assertEquals("—",((TextView)get("walletValue")).getText().toString());
             state.getJSONObject("farm_rate").put("gold_per_hour",JSONObject.NULL);call("renderFarm");assertEquals("Medindo…",((TextView)get("rateValue")).getText().toString());
@@ -69,16 +69,16 @@ public class ScreenDesignTest {
     @Test public void mochilaAtualECotacaoDiminuemAposVenda()throws Exception{
         try(ActivityController<MainActivity> controller=Robolectric.buildActivity(MainActivity.class).create().start().visible()){
             activity=controller.get();
-            JSONObject totals=new JSONObject().put("erza",new JSONObject().put("quantity",7).put("types",2).put("estimated_gold",154375));
-            JSONArray items=new JSONArray().put(new JSONObject().put("account","erza").put("item_id",4543).put("name","Hira -Rango C-").put("quantity",5).put("unit_gold",30875).put("estimated_gold",154375))
-                .put(new JSONObject().put("account","erza").put("item_id",999).put("name","Item sem preço").put("quantity",2).put("unit_gold",JSONObject.NULL).put("estimated_gold",JSONObject.NULL));
+            JSONObject totals=new JSONObject().put("salamito",new JSONObject().put("quantity",7).put("types",2).put("estimated_gold",154375));
+            JSONArray items=new JSONArray().put(new JSONObject().put("account","salamito").put("item_id",4543).put("name","Hira -Rango C-").put("quantity",5).put("unit_gold",30875).put("estimated_gold",154375))
+                .put(new JSONObject().put("account","salamito").put("item_id",999).put("name","Item sem preço").put("quantity",2).put("unit_gold",JSONObject.NULL).put("estimated_gold",JSONObject.NULL));
             JSONObject valuation=new JSONObject().put("estimated_gold",154375).put("unpriced_quantity",2);
             JSONObject state=new JSONObject().put("inventory_mode","current").put("totals",totals).put("items",items).put("valuation",valuation).put("accounts",new JSONObject()).put("recent",new JSONArray());
             set("snapshot",state);call("renderFarm");
             assertEquals("7",((TextView)get("totalValue")).getText().toString());
             assertEquals("154.375 gold",((TextView)get("goldValue")).getText().toString());capture("inventory-gold");
             click("Drops");assertNotNull(findText(root(),"30.875 gold/un. · 154.375 gold"));assertNotNull(findText(root(),"Sem cotação"));
-            items.remove(0);totals.getJSONObject("erza").put("quantity",2).put("types",1).put("estimated_gold",0);valuation.put("estimated_gold",0);call("renderFarm");
+            items.remove(0);totals.getJSONObject("salamito").put("quantity",2).put("types",1).put("estimated_gold",0);valuation.put("estimated_gold",0);call("renderFarm");
             assertNull(findText(root(),"Hira -Rango C-"));assertTrue(((TextView)get("summary")).getText().toString().contains("0 GOLD ESTIMADOS"));
             click("Visão geral");assertEquals("2",((TextView)get("totalValue")).getText().toString());assertEquals("0 gold",((TextView)get("goldValue")).getText().toString());
         }
@@ -87,7 +87,7 @@ public class ScreenDesignTest {
         try(ActivityController<MainActivity> controller=Robolectric.buildActivity(MainActivity.class).create().start().visible()){
             activity=controller.get();
             JSONObject state=new JSONObject();JSONObject totals=new JSONObject(),accounts=new JSONObject();JSONArray items=new JSONArray(),recent=new JSONArray();
-            String[] ids={"domination","swethc","erza","alfeim"};int[] counts={1248,986,1542,763};
+            String[] ids={"salamito","swethc","salamito","alfeim"};int[] counts={1248,986,1542,763};
             for(int i=0;i<4;i++){totals.put(ids[i],new JSONObject().put("quantity",counts[i]).put("types",18+i));accounts.put(ids[i],new JSONObject().put("status","online"));}
             String[] names={"Arma Enterrada","Cerimita","Kaiji C","Mithril","Poeira de Hira"};
             for(int i=0;i<names.length;i++){JSONObject item=new JSONObject().put("name",names[i]).put("item_id",100+i).put("account",ids[i%4]).put("quantity",i==0?1:46+i*17).put("at","2026-12-05T18:24:00Z");items.put(item);recent.put(item);}
@@ -95,7 +95,7 @@ public class ScreenDesignTest {
             assertNotNull(findText(root(),"Seu esquadrão"));capture("overview");
             click("Drops");assertNotNull(findText(root(),"Seus drops."));capture("drops");
             EditText search=(EditText)findType(root(),EditText.class);search.setText("nenhum-item-teste");assertNotNull(findText(root(),"Nenhum item por aqui"));search.setText("");
-            findText(root(),"Domination").performClick();assertEquals("domination",get("account"));
+            findText(root(),"Salamito").performClick();assertEquals("salamito",get("account"));
             findText(root(),"Só monitorados").performClick();assertNotNull(findText(root(),"Arma Enterrada"));assertNull(findText(root(),"Cerimita"));
             click("Alertas");assertNotNull(findText(root(),"Sussurros recebidos"));assertNotNull(findText(root(),"Tocar e vibrar por 10 segundos"));assertEquals("enterrada",((EditText)findType(root(),EditText.class)).getText().toString());capture("alerts");
             click("Conexão");assertNotNull(findText(root(),"Vincular celular"));capture("connection");
