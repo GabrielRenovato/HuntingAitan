@@ -23,6 +23,15 @@ Por isso a arquitetura no Bazzite e:
    ```
 4. Abra o Aika, depois `npm start`.
 
+No Lutris com GE-Proton, o `wine` do instalador e o do proprio Proton
+(`~/.local/share/Steam/compatibilitytools.d/GE-Proton*/files/bin/wine`); o prefixo e a
+pasta do jogo (ex.: `~/Games/aika`, que tem `pfx -> .`).
+
+Abra o jogo com **um clique so**. O Lutris usa o `umu-run`, que poe cada abertura num
+container do pressure-vessel. Se o Aika abrir duas vezes seguidas, o cliente fica num
+container diferente do wineserver e a leitura de memoria falha com acesso negado
+("Nao foi possivel identificar o modulo do Aika"). Feche tudo e abra de novo.
+
 O script grava `aika_hunt_app/runtime.local.json` (fora do git):
 ```json
 {"wineprefix": "/home/voce/Games/aika", "wine": "/caminho/wine", "python": "C:\\Python312\\python.exe"}
@@ -33,9 +42,9 @@ Tambem da para usar variaveis: `AIKA_WINEPREFIX`, `AIKA_WINE`, `AIKA_PYTHON`.
 
 | Recurso | Como funciona no Bazzite | Testado no jogo |
 |---|---|---|
-| Leitura de memoria / ponte binaria | Igual ao Windows, no mesmo prefixo | Nao |
+| Leitura de memoria / ponte binaria | Igual ao Windows, no mesmo prefixo (modulo do cliente pelo psapi) | Sim (GE-Proton11-17) |
 | Comandos so ao Aika (segundo plano) | `PostMessageW` e a ponte rodam dentro do Wine | Nao |
-| Captura ao fundo | Sem WGC no Wine: `visao/captura_gdi.py` copia a area cliente com `PrintWindow`/`BitBlt` | Nao |
+| Captura ao fundo | Sem WGC no Wine: `visao/captura_gdi.py` copia a area cliente com `PrintWindow`/`BitBlt` | Sim, com DXVK ligado |
 | F12 para parar | Atalho global do painel pelo portal do KDE (o sistema pede permissao uma vez) + vigia do motor | Nao |
 | Build do instalador `.exe` | Continua so para Windows | - |
 

@@ -42,19 +42,33 @@ class DadosInternos:
         self.handle=self.k.OpenProcess(0x410,False,self.pid)
         if not self.handle:raise RuntimeError('Leitura interna: acesso negado. Abra este aplicativo como administrador.')
         try:
-            snap=self.k.CreateToolhelp32Snapshot(0x18,pid.value)
-            if snap==ctypes.c_void_p(-1).value:raise RuntimeError('Nao foi possivel identificar o modulo do Aika.')
-            try:
-                e=MODULEENTRY32W();e.dwSize=ctypes.sizeof(e);ok=self.k.Module32FirstW(snap,ctypes.byref(e));self.base=None
-                while ok:
-                    if e.szModule.lower()==Path(janela['caminho']).name.lower():
-                        self.base=ctypes.cast(e.modBaseAddr,ctypes.c_void_p).value;self.caminho=Path(e.szExePath);break
-                    ok=self.k.Module32NextW(snap,ctypes.byref(e))
-            finally:self.k.CloseHandle(snap)
+            self.base,self.caminho=self._modulo_principal(Path(janela['caminho']).name.lower())
             if self.base is None:raise RuntimeError('Modulo do cliente selecionado nao encontrado.')
             self.sha256=hashlib.sha256(self.caminho.read_bytes()).hexdigest()
             self.layout=escolher_layout((P/'native_layout.json').read_text(),self.sha256)
         except Exception:self.close();raise
+    def _modulo_principal(self,nome):
+        """Base e caminho do exe do cliente. No Wine, o Toolhelp nao lista modulos de
+        processo 32 bits a partir do Python 64 bits; o psapi lista, entao fica de reserva."""
+        snap=self.k.CreateToolhelp32Snapshot(0x18,self.pid)
+        if snap!=ctypes.c_void_p(-1).value:
+            try:
+                e=MODULEENTRY32W();e.dwSize=ctypes.sizeof(e);ok=self.k.Module32FirstW(snap,ctypes.byref(e))
+                while ok:
+                    if e.szModule.lower()==nome:return ctypes.cast(e.modBaseAddr,ctypes.c_void_p).value,Path(e.szExePath)
+                    ok=self.k.Module32NextW(snap,ctypes.byref(e))
+            finally:self.k.CloseHandle(snap)
+        ps=ctypes.WinDLL('psapi',use_last_error=True)
+        ps.EnumProcessModulesEx.argtypes=[w.HANDLE,ctypes.c_void_p,w.DWORD,ctypes.POINTER(w.DWORD),w.DWORD];ps.EnumProcessModulesEx.restype=w.BOOL
+        ps.GetModuleFileNameExW.argtypes=[w.HANDLE,ctypes.c_void_p,w.LPWSTR,w.DWORD];ps.GetModuleFileNameExW.restype=w.DWORD
+        mods=(ctypes.c_void_p*1024)();n=w.DWORD()
+        if not ps.EnumProcessModulesEx(self.handle,mods,ctypes.sizeof(mods),ctypes.byref(n),3):  # LIST_MODULES_ALL
+            raise RuntimeError('Nao foi possivel identificar o modulo do Aika.')
+        buf=ctypes.create_unicode_buffer(520)
+        for base in mods[:n.value//ctypes.sizeof(ctypes.c_void_p)]:
+            if base and ps.GetModuleFileNameExW(self.handle,base,buf,520) and Path(buf.value.replace('\\','/')).name.lower()==nome:
+                return base,Path(buf.value)
+        return None,None
     def close(self):
         if self.handle:self.k.CloseHandle(self.handle);self.handle=None
     def cfg(self,nome):
