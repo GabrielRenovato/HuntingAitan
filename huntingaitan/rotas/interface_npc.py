@@ -199,8 +199,12 @@ class InterfaceNPC(InterfaceMina):
         roi=(w*.15,h*.60,w*.85,h)
         if npc_mina:
             fechar=self.achar(tela,'npc_menu_cerrar',roi,.93,binario='branco')
-            if not fechar and texto=='existente':return None
-            if not fechar and not self.achar_npc(tela,'npc_dialogo_atual',limiar=.93):return None
+            # No Wine o texto do jogo sai com outra fonte e os modelos de texto
+            # nao batem; o OCR abaixo ainda exige Cerrar logo abaixo da opcao.
+            from huntingaitan.plataforma import rodando_no_wine
+            if not fechar and not rodando_no_wine():
+                if texto=='existente':return None
+                if not self.achar_npc(tela,'npc_dialogo_atual',limiar=.93):return None
             if fechar:
                 x,y=fechar['ponto'];s=fechar['escala']
                 roi=(x-230*s,max(h*.5,y-200*s),x+230*s,min(h,y+18*s))
