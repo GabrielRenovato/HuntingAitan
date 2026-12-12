@@ -23,6 +23,12 @@ class CircuitoCinzasPertoTest(unittest.TestCase):
             self.assertFalse(alvo_permitido(mob(pos),dict(position=pos,height=0),p['base'],p))
         self.assertFalse(alvo_permitido(mob((2881,1156),'Cão Mutante Croshu'),dict(position=(2881,1156),height=0),p['base'],p))
 
+    def test_croshu_abaixo_do_tronco_continua_alvo(self):
+        p=validar(dict(patrol_mode='cinzenta_croshu_perto'))
+        mob=dict(position=(2890,1200),height=-1.,hp=100,hostile=True,name='Croshu Mutante das Cinzas')
+        self.assertTrue(alvo_permitido(mob,dict(position=(2884.5,1177.7),height=4.3),p['base'],p))
+        self.assertFalse(alvo_permitido(mob,dict(position=(2884.5,1177.7),height=9.),p['base'],p))
+
     def test_trechos_vem_do_circuito_de_cinco_e_fecham_a_volta(self):
         d=plano_cinzas_perto();cinco={(t['de'],t['ate']):t['caminho'] for t in plano_cinzas()['trechos']}
         self.assertEqual([(t['de'],t['ate']) for t in d['trechos']],[(7,8),(8,9),(9,7)])

@@ -80,7 +80,10 @@ def especie_da_caca(target,profile):
 
 def alvo_permitido(target,player,base,profile):
     if not target or not target['hostile'] or target['hp']<=0:return False
-    if abs(target['height']-player['height'])>5:return False
+    # Floresta Cinzenta e campo aberto: subir num tronco caido deixa o personagem
+    # ~5 m acima do Croshu; com limite 5 o alvo era solto e reselecionado (vai e volta).
+    limite_altura=8 if str(profile.get('patrol_mode','')).startswith('cinzenta_') else 5
+    if abs(target['height']-player['height'])>limite_altura:return False
     regra=REGRAS_AREA.get(profile.get('patrol_mode'))
     if profile.get('patrol_mode')=='jardim_aereo' and profile.get('jardim_goal','seridunn')=='seridunn':
         regra=lambda t,pl:dentro_jardim(t['position'])
