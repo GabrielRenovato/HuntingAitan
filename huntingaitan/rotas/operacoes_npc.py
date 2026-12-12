@@ -253,15 +253,18 @@ def _reparar_e_vender(dados,control,emitir,prazo,sessao,*,npc=None,modo='complet
             inicial=tela()
             afastar_tooltip()
             inicial=tela()
-            pendente=ui.dialogo(inicial,'venda')
-            if not pendente and hasattr(ui,'cancelar_venda_pendente'):
+            # Sem nenhuma janela do NPC aberta, as conferencias de pergunta pendente
+            # e de loja aberta (cada uma um OCR de tela no Wine) sao dispensadas.
+            limpo=bool(getattr(ui,'nada_aberto',lambda t:False)(inicial))
+            pendente=None if limpo else ui.dialogo(inicial,'venda')
+            if not limpo and not pendente and hasattr(ui,'cancelar_venda_pendente'):
                 cancelar=ui.cancelar_venda_pendente(inicial)
                 if cancelar:pendente=dict(cancelar=cancelar)
             if pendente:
                 if not cancelar_pergunta():raise RuntimeError('Pergunta anterior não fechou; nenhuma nova venda enviada')
                 inicial=tela()
                 log('Pergunta de venda anterior cancelada; conferindo novamente a mochila.')
-            reparo_pendente=ui.dialogo(inicial,'reparo')
+            reparo_pendente=None if limpo else ui.dialogo(inicial,'reparo')
             if reparo_pendente:
                 clicar(reparo_pendente['cancelar'])
                 time.sleep(.2)
@@ -272,7 +275,7 @@ def _reparar_e_vender(dados,control,emitir,prazo,sessao,*,npc=None,modo='complet
                 log('Equipamentos já reparados; etapa de reparo dispensada.')
             else:
                 # Se a loja ja estava aberta, fecha uma vez para acessar Reparar Todo.
-                aberta=ui.loja(tela(),False)
+                aberta=None if limpo else ui.loja(tela(),False)
                 if aberta:
                     clicar(aberta['fechar']);time.sleep(.2)
                 if not abrir_menu('reparar'):return False

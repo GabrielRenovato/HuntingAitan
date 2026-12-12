@@ -78,6 +78,19 @@ class InterfaceNPC(InterfaceMina):
         linhas=self.ler(tela);self._ocr_tela=cache=(tela,time.monotonic(),linhas)
         return procurar(cache[2])
 
+    def nada_aberto(self,tela):
+        """True quando nenhuma pergunta de venda/reparo nem loja aparece na tela.
+        Modelos primeiro; no Wine, uma unica leitura OCR da tela cobre os quatro
+        textos (antes eram ate tres leituras de 4 a 16 s cada)."""
+        for nome in ('npc_pergunta_venda','npc_pergunta_reparo','npc_inventario','npc_comercio'):
+            if self.achar(tela,nome,limiar=.90):return False
+        from huntingaitan.plataforma import rodando_no_wine
+        if not rodando_no_wine():return True
+        import time
+        linhas=self.ler(tela);self._ocr_tela=(tela,time.monotonic(),linhas)
+        alvos=set(TEXTO_MODELO.values())
+        return not any(l['nome'].startswith(a) for l in linhas for a in alvos)
+
     def ler(self,tela,roi=None):
         if self.ocr is None:
             from huntingaitan.rotas.texto_npc_rapido import motor

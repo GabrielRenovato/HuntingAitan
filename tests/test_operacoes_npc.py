@@ -7,7 +7,7 @@ from huntingaitan.rotas.operacoes_npc import reparar_e_vender
 from tests.test_servico_npc import DESC
 
 class OperacaoTeste(unittest.TestCase):
-    def executar(self,reparo_funciona=True,janela_alterada=False,descricao_indisponivel=False,leitura_lenta=False,venda_pendente=False,segundo_plano=False,menu_so_texto=False,segunda_interacao=False,somente_drops=False,venda_ilegivel=False,cancelar_indisponivel=False,atraso_menu=0,avisos_lentos=0,aviso_em=None,tipo_aviso='arena_elter',equipamentos_reparados=False,todos_drops=False,modo='completo',npc_cfg=None,venda_parcial=False,venda_nao_abre=False,loja_nao_fecha=False,venda_falha_uma_vez=False,por_memoria=False,menu_animado=False,menu_nunca_estabiliza=False,reparo_transitorio=False,disponibilidade_transitoria=False,reparo_custo_muda=False,primeira_venda_lenta=False,protecao_muda=False,falhas_venda=None):
+    def executar(self,reparo_funciona=True,janela_alterada=False,descricao_indisponivel=False,leitura_lenta=False,venda_pendente=False,segundo_plano=False,menu_so_texto=False,segunda_interacao=False,somente_drops=False,venda_ilegivel=False,cancelar_indisponivel=False,atraso_menu=0,avisos_lentos=0,aviso_em=None,tipo_aviso='arena_elter',equipamentos_reparados=False,todos_drops=False,modo='completo',npc_cfg=None,venda_parcial=False,venda_nao_abre=False,loja_nao_fecha=False,venda_falha_uma_vez=False,por_memoria=False,menu_animado=False,menu_nunca_estabiliza=False,reparo_transitorio=False,disponibilidade_transitoria=False,reparo_custo_muda=False,primeira_venda_lenta=False,protecao_muda=False,falhas_venda=None,tela_limpa=False):
         fase=['venda' if venda_pendente else 'loja'];ouro=[1000];pos=[(0,0)];vendido=[False];tempo=[0.];cliques=[];eventos=[]
         self.teclas=[];self.movimentos=[];leituras_venda=[0];ordem=[];self.ordem=ordem
         interacoes=[0];leituras_menu={}
@@ -40,7 +40,11 @@ class OperacaoTeste(unittest.TestCase):
                 if protecao_muda:protegido[0]=True
                 return not janela_alterada
             def npc(self,t):return (5,5)
+            if tela_limpa:
+                def nada_aberto(self,t):
+                    ordem.append(('nada_aberto',fase[0]));return fase[0] not in ('venda','reparo','loja')
             def dialogo(self,t,tipo):
+                if tela_limpa:ordem.append(('dialogo',tipo,fase[0]))
                 if tipo=='reparo' and fase[0]=='reparo':
                     reparo_leituras[0]+=1
                     if reparo_transitorio and reparo_leituras[0]==2:return None
@@ -235,6 +239,13 @@ class OperacaoTeste(unittest.TestCase):
         ok,cliques,eventos,c=self.executar(segundo_plano=True,modo='reparar',npc_cfg=dict(NPCS['reparar'],funcao='reparar'))
         self.assertTrue(ok);self.assertFalse(self.teclas)
         self.assertFalse(any(botao=='right' for _,botao,_,_ in cliques))
+        self.assertTrue(any(e.get('state')=='mina_reparo_concluido' for e in eventos))
+
+    def test_mina_reparo_com_loja_aberta_ainda_confere_janelas_pendentes(self):
+        from huntingaitan.leitura.npc_mina import NPCS
+        ok,cliques,eventos,c=self.executar(segundo_plano=True,modo='reparar',npc_cfg=dict(NPCS['reparar'],funcao='reparar'),tela_limpa=True)
+        self.assertTrue(ok);self.assertEqual(self.ordem[0],('nada_aberto','loja'))
+        self.assertEqual(self.ordem[1:3],[('dialogo','venda','loja'),('dialogo','reparo','loja')])
         self.assertTrue(any(e.get('state')=='mina_reparo_concluido' for e in eventos))
 
     def test_mina_confirma_botao_de_venda_na_thread_sem_depender_de_enter(self):
