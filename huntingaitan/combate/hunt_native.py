@@ -364,7 +364,7 @@ def _executar_motor(profile,event_sink,control,percurso=None):
         if retirada_penza is not None and retirada_penza.direta and retirada_penza.planejador is not None and hasattr(dados,'jogadores_proximos'):
             from huntingaitan.combate.fuga_jogadores import FugaJogadores
             fuga=FugaJogadores(retirada_penza.base_segura,retirada_penza.planejador)
-            log('Proteção contra PK: outro jogador a menos de %d m leva o personagem ao ponto seguro.'%fuga.raio,base_segura=fuga.base_segura)
+            log('Proteção contra PK: outro jogador a menos de %d m leva o personagem ao ponto seguro e a caça para lá.'%fuga.raio,base_segura=fuga.base_segura)
         limpeza=templa if templa else LimpezaLocal()
         trilha=[base];volta=[];estado='buscar';progresso=None;ultima_tab=0.;fim_busca=0.;ultima_telemetria=0.;inicio=time.monotonic();heading=None;origem_mov=None;falhas_desde=None;espera_na_base=False
         alvo_movel=AlvoMovel()
@@ -1485,7 +1485,11 @@ def _executar_motor(profile,event_sink,control,percurso=None):
             if fuga is not None and fuga.ativa:
                 passo_fuga=fuga.destino(pos)
                 if passo_fuga['estado']=='chegou':
-                    soltar();navegador.suspender(pos,agora);esperar(.1);continue
+                    # Pedido do usuario: no save ele fica parado, sem voltar a cacar.
+                    soltar();control.reason='fuga_jogador'
+                    log('Ponto seguro alcançado após jogador perto; caça encerrada, personagem parado no save.',posicao=pos)
+                    event_sink(dict(event='fuga_jogador',state='parado',position=pos))
+                    break
                 nav=seguir_grade(passo_fuga['destino'],passo_fuga['chave'],.9)
                 if nav in ('sem_caminho','bloqueado','aguardar_grade') and agora-nav_log_em>=2:
                     log('Fuga de jogador: passagem indisponivel; aguardando nova leitura.',posicao=pos);nav_log_em=agora
