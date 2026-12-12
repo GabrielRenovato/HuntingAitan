@@ -223,6 +223,30 @@ class DadosInternos:
             raise RuntimeError('Mapa mudou durante a leitura das entidades')
         return sorted(encontrados,key=lambda m:math.dist(m['position'],player['position']))
 
+    def jogadores_proximos(self,player,raio=60.):
+        """Outros personagens (IDs 1..0x7ff; mobs e NPCs usam 0x800+, pets 0x2800+)."""
+        cena=self.u32(self.base+self.layout['active_scene_rva'])
+        if not cena or self.u32(cena)!=self.base+self.layout['scene_vtable_rva']:
+            raise RuntimeError('Cena indisponivel para listar entidades')
+        pool=self.u32(self.u32(cena+self.layout['entity_manager_offset'])+self.layout['entity_array_offset'])
+        quantidade=self.u32(self.base+self.layout['entity_count_rva']);passo=self.layout['entity_stride']
+        if not 1<=quantidade<=1024 or passo!=0x39bc or not 0x10000<=pool<=0xffff0000-quantidade*passo:
+            raise RuntimeError('Lista de entidades fora dos limites validados')
+        tam=max(0x40,self.cfg('ent_pos')+12,self.cfg('ent_id')+4);achados=[];vistos=set()
+        for i in range(quantidade):
+            ptr=pool+i*passo
+            try:
+                cab=self.read(ptr,tam);id_=struct.unpack_from('<I',cab,self.cfg('ent_id'))[0]
+                if not 1<=id_<0x800 or id_==player['id'] or id_ in vistos:continue
+                pos=struct.unpack_from('<3f',cab,self.cfg('ent_pos'))
+                if not all(math.isfinite(v) for v in pos) or abs(pos[2]-player['height'])>10:continue
+                if math.dist(pos[:2],player['position'])>raio:continue
+                e=self.entidade(ptr)
+                if not e or e['id']!=id_ or e.get('hp',1)<=0:continue
+                vistos.add(id_);achados.append(dict(id=id_,name=e.get('name'),position=tuple(pos[:2])))
+            except RuntimeError:continue
+        return achados
+
     def snapshot(self):
         # 0x44c774 ativa a cena neste global. O cache context+0x8d2b0
         # e zerado em 0x44c791 e nao deve ser usado como cena ativa.

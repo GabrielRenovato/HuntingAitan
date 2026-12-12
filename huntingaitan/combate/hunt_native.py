@@ -357,6 +357,11 @@ def _executar_motor(profile,event_sink,control,percurso=None):
             retirada_penza=RetiradaPenza(efeitos=EFEITOS_GIOVANNI,direta=True,base_segura=base_segura(p),
                 planejador=lambda pos,base:caminho_retirada(grade_retirada,pos,base))
             log('Renovação da Floresta Cinzenta integrada à base segura configurada.',base_segura=base_segura(p),circuito=p['patrol_mode'])
+        fuga=None;fuga_lida_em=-100.
+        if retirada_penza is not None and retirada_penza.direta and retirada_penza.planejador is not None and hasattr(dados,'jogadores_proximos'):
+            from huntingaitan.combate.fuga_jogadores import FugaJogadores
+            fuga=FugaJogadores(retirada_penza.base_segura,retirada_penza.planejador)
+            log('Proteção contra PK: outro jogador a menos de %d m leva o personagem ao ponto seguro.'%fuga.raio,base_segura=fuga.base_segura)
         limpeza=templa if templa else LimpezaLocal()
         trilha=[base];volta=[];estado='buscar';progresso=None;ultima_tab=0.;fim_busca=0.;ultima_telemetria=0.;inicio=time.monotonic();heading=None;origem_mov=None;falhas_desde=None;espera_na_base=False
         alvo_movel=AlvoMovel()
@@ -1094,7 +1099,23 @@ def _executar_motor(profile,event_sink,control,percurso=None):
                     esperar(.05);continue
                 elif estado=='verificar_bencao':
                     estado='buscar'
-            em_retirada=retirada_penza is not None and retirada_penza.ativa
+            if fuga is not None and agora-fuga_lida_em>=.5 and not (retirada_penza is not None and retirada_penza.ativa):
+                fuga_lida_em=agora
+                try:jogadores=dados.jogadores_proximos(player)
+                except RuntimeError:jogadores=None
+                if jogadores is not None:
+                    mudanca=fuga.observar(jogadores,pos,agora)
+                    if mudanca=='iniciar':
+                        soltar()
+                        if p['background_keys']:entrada.parar_movimento()
+                        navegador.invalidar();estado='percorrer';progresso=None
+                        log('Jogador perto; voltando ao ponto seguro para evitar PK.',jogadores=[j['name'] for j in fuga.perto],posicao=pos)
+                        event_sink(dict(event='fuga_jogador',state='iniciada',position=pos,players=[j['name'] for j in fuga.perto]))
+                    elif mudanca=='retomar':
+                        navegador.invalidar();estado='percorrer';progresso=None;pool_em=0.
+                        log('Nenhum jogador perto há %d s; retomando a caça.'%fuga.calma,posicao=pos)
+                        event_sink(dict(event='fuga_jogador',state='retomada',position=pos))
+            em_retirada=(retirada_penza is not None and retirada_penza.ativa) or (fuga is not None and fuga.ativa)
             if templa and target and (progresso is None or target['id']==progresso.id):templa.normal.observar(target,agora,cc)
             defesa_anterior=defesa.ativa
             defendendo=mina and defesa.observar(agora,player['hp']/player['hp_max'],cc)
@@ -1458,6 +1479,14 @@ def _executar_motor(profile,event_sink,control,percurso=None):
                 else:liberar('w')
                 if plano.get('giro'):pulso(plano['giro'],plano['tempo'])
                 return 'andando'
+            if fuga is not None and fuga.ativa:
+                passo_fuga=fuga.destino(pos)
+                if passo_fuga['estado']=='chegou':
+                    soltar();navegador.suspender(pos,agora);esperar(.1);continue
+                nav=seguir_grade(passo_fuga['destino'],passo_fuga['chave'],.9)
+                if nav in ('sem_caminho','bloqueado','aguardar_grade') and agora-nav_log_em>=2:
+                    log('Fuga de jogador: passagem indisponivel; aguardando nova leitura.',posicao=pos);nav_log_em=agora
+                esperar(.015);continue
             if retirada_penza is not None:
                 if retirada_penza.ativa:
                     passo_ret=retirada_penza.destino(pos)
