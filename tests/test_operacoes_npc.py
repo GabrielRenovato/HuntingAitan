@@ -7,7 +7,7 @@ from huntingaitan.rotas.operacoes_npc import reparar_e_vender
 from tests.test_servico_npc import DESC
 
 class OperacaoTeste(unittest.TestCase):
-    def executar(self,reparo_funciona=True,janela_alterada=False,descricao_indisponivel=False,leitura_lenta=False,venda_pendente=False,segundo_plano=False,menu_so_texto=False,segunda_interacao=False,somente_drops=False,venda_ilegivel=False,cancelar_indisponivel=False,atraso_menu=0,avisos_lentos=0,aviso_em=None,tipo_aviso='arena_elter',equipamentos_reparados=False,todos_drops=False,modo='completo',npc_cfg=None,venda_parcial=False,venda_nao_abre=False,loja_nao_fecha=False,venda_falha_uma_vez=False,por_memoria=False,menu_animado=False,menu_nunca_estabiliza=False,reparo_transitorio=False,disponibilidade_transitoria=False,reparo_custo_muda=False,primeira_venda_lenta=False,protecao_muda=False):
+    def executar(self,reparo_funciona=True,janela_alterada=False,descricao_indisponivel=False,leitura_lenta=False,venda_pendente=False,segundo_plano=False,menu_so_texto=False,segunda_interacao=False,somente_drops=False,venda_ilegivel=False,cancelar_indisponivel=False,atraso_menu=0,avisos_lentos=0,aviso_em=None,tipo_aviso='arena_elter',equipamentos_reparados=False,todos_drops=False,modo='completo',npc_cfg=None,venda_parcial=False,venda_nao_abre=False,loja_nao_fecha=False,venda_falha_uma_vez=False,por_memoria=False,menu_animado=False,menu_nunca_estabiliza=False,reparo_transitorio=False,disponibilidade_transitoria=False,reparo_custo_muda=False,primeira_venda_lenta=False,protecao_muda=False,falhas_venda=None):
         fase=['venda' if venda_pendente else 'loja'];ouro=[1000];pos=[(0,0)];vendido=[False];tempo=[0.];cliques=[];eventos=[]
         self.teclas=[];self.movimentos=[];leituras_venda=[0];ordem=[];self.ordem=ordem
         interacoes=[0];leituras_menu={}
@@ -94,6 +94,7 @@ class OperacaoTeste(unittest.TestCase):
         cap=SimpleNamespace(area=dict(left=0,top=0),capturar=capturar)
         d=SimpleNamespace(hwnd=1,pid=20,sha256='cliente-validado',u=SimpleNamespace(GetForegroundWindow=lambda:999 if segundo_plano else 1),snapshot=lambda:dict(player=dict(hp=100,position=npc_cfg['posicao'] if npc_cfg else (1892,1067))))
         c=SimpleNamespace(stop=threading.Event(),pause=threading.Event(),reason='',background_keys=segundo_plano)
+        if falhas_venda is not None:c.venda_falhou=falhas_venda
         class WGC:
             def __enter__(self):return cap
             def __exit__(self,*a):pass
@@ -373,6 +374,16 @@ class OperacaoTeste(unittest.TestCase):
         self.assertTrue(ok);self.assertEqual(self.teclas,[])
         self.assertTrue(any(ponto==(45,45) for _,_,ponto,_ in cliques))
         self.assertTrue(any(e.get('state')=='jardim_npc_concluido' and e.get('vendidos')==0 for e in eventos))
+
+    def test_item_ilegivel_em_duas_visitas_fica_na_mochila_sem_novo_clique(self):
+        falhas={}
+        for _ in range(2):
+            ok,cliques,eventos,c=self.executar(segundo_plano=True,venda_ilegivel=True,falhas_venda=falhas)
+            self.assertTrue(ok);self.assertTrue(any(b=='right' for _,b,_,_ in cliques))
+        self.assertEqual(set(falhas.values()),{2})
+        ok,cliques,eventos,c=self.executar(segundo_plano=True,venda_ilegivel=True,falhas_venda=falhas)
+        self.assertTrue(ok);self.assertFalse(any(b=='right' for _,b,_,_ in cliques))
+        self.assertTrue(any('duas visitas' in e.get('message','') for e in eventos))
 
     def test_pergunta_ilegivel_sem_cancelar_identificado_permanece_bloqueada(self):
         ok,cliques,eventos,c=self.executar(segundo_plano=True,venda_ilegivel=True,cancelar_indisponivel=True,loja_nao_fecha=True)

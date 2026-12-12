@@ -27,6 +27,19 @@ def ponte_servico(dados,segundo_plano):
     try:yield ponte
     finally:ponte.close()
 
+# Itens cuja pergunta de venda nao foi lida em duas visitas (ex.: Varita Allencure
+# no cliente de 25/11). Cada tentativa custava ~24 s por item em todo retorno a
+# cidade. Guardado no controle da caca: vale enquanto ela durar.
+LIMITE_FALHAS_VENDA=2
+
+def _falhas_venda(control):
+    falhas=getattr(control,'venda_falhou',None)
+    if falhas is None:
+        falhas={}
+        try:control.venda_falhou=falhas
+        except AttributeError:pass
+    return falhas
+
 def reparar_e_vender(dados,control,emitir,limite=360,*,npc=None,modo='completo',todos_drops=False,equipamentos_por_memoria=False):
     if modo not in ('completo','reparar','vender'):raise ValueError('Etapa de serviço NPC desconhecida')
     nome_npc=npc['nome'] if npc else 'Luis Mandez'
@@ -299,7 +312,9 @@ def _reparar_e_vender(dados,control,emitir,prazo,sessao,*,npc=None,modo='complet
             emitir(dict(event='cycle',state=prefixo+'_npc_vender',message='Vendendo drops da mochila.' if todos_drops else 'Vendendo equipamentos identificados da mochila.'))
             fase='abrir_loja';atual=loja();inventario=ler_inventario(dados)
             bolsas=inventario['bolsas']
-            equipamentos=[i for i in inventario['itens'] if candidato(dados,i)]
+            ignorados=sorted({nome_item(dados,i) for i in inventario['itens'] if candidato(dados,i) and not _falhas_venda(control).get(nome_item(dados,i),0)<LIMITE_FALHAS_VENDA})
+            if ignorados:log('Equipamentos que a loja não mostrou para venda em duas visitas ficam na mochila.',itens=ignorados)
+            equipamentos=[i for i in inventario['itens'] if candidato(dados,i) and _falhas_venda(control).get(nome_item(dados,i),0)<LIMITE_FALHAS_VENDA]
             slots_equipamento={i['slot'] for i in equipamentos}
             ui.nomes_inventario=tuple({nome_item(dados,i) for i in equipamentos})
             log('Analisando drops e preservando os itens de uso do bot.' if todos_drops else 'Analisando somente equipamentos para venda; demais drops ignorados.',equipamentos=len(equipamentos))
@@ -316,7 +331,7 @@ def _reparar_e_vender(dados,control,emitir,prazo,sessao,*,npc=None,modo='complet
                     if bolsa*20+indice not in slots_equipamento:continue
                     estado=ler_inventario(dados);slot=bolsa*20+indice
                     item_nativo=estado['itens'][slot]
-                    if not candidato(dados,item_nativo):continue
+                    if not candidato(dados,item_nativo) or not _falhas_venda(control).get(nome_item(dados,item_nativo),0)<LIMITE_FALHAS_VENDA:continue
                     conferido=ler_item(dados,slot) if todos_drops else None
                     if conferido and conferido['item']!=item_nativo:raise RuntimeError('Drop mudou antes da venda')
                     fase='equipamento_'+str(slot);inicio_item=time.monotonic()
@@ -375,6 +390,7 @@ def _reparar_e_vender(dados,control,emitir,prazo,sessao,*,npc=None,modo='complet
                             if len(atual['paginas'])!=len(bolsas):raise RuntimeError('Bolsas mudaram na reabertura da loja')
                             clicar(atual['paginas'][pagina]);time.sleep(.2)
                             nao_confirmados.append(esperado)
+                            _falhas_venda(control)[esperado]=_falhas_venda(control).get(esperado,0)+1
                             log('Equipamento mantido: venda não abriu; loja recuperada e ciclo continua.',item=esperado,slot=slot)
                             continue
                         if not cancelar_pergunta():raise RuntimeError('Cancelamento da venda não confirmado; demais vendas suspensas')
@@ -382,6 +398,7 @@ def _reparar_e_vender(dados,control,emitir,prazo,sessao,*,npc=None,modo='complet
                         if estado['itens'][slot]!=item_nativo or estado['ouro']!=antes['ouro']:
                             raise RuntimeError('Item ou saldo mudou durante cancelamento; nenhuma nova venda será enviada')
                         nao_confirmados.append(esperado)
+                        _falhas_venda(control)[esperado]=_falhas_venda(control).get(esperado,0)+1
                         log('Equipamento mantido: pergunta ilegível cancelada sem venda; seguindo o circuito.',item=esperado,slot=slot)
                         continue
                     if nome_corresponde(venda['nome'],esperado,ui.nomes_inventario):
