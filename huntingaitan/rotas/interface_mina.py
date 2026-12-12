@@ -66,7 +66,12 @@ class InterfaceMina:
             x,y=grupo['xy'];s=grupo['escala']
             return self.lembrar_saida(tela,dict(acao='abrir_menu_grupo',ponto=(round(x+60*s),round(y+32*s)),botao='right',score=grupo['score']),[grupo])
         aprendida=self.saida_aprendida(tela)
-        if aprendida:return aprendida
+        # O menu do grupo continua visivel atras da pergunta "Sair do grupo?".
+        # Se essa etapa ja foi clicada, o recorte aprendido dela nao pode
+        # esconder a etapa seguinte: le a tela de novo para achar o Confirmar.
+        ordem={'abrir_menu_grupo':0,'sair_grupo':1,'confirmar_saida':2}
+        anterior=getattr(self,'_ultima_saida',None)
+        if aprendida and not (anterior in ordem and ordem[aprendida['acao']]<=ordem[anterior] and aprendida['acao']!='confirmar_saida'):return aprendida
         acao=self.saida_texto(tela)
         self.aprender_saida(tela,acao)
         return acao
