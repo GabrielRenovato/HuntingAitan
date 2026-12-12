@@ -1,5 +1,6 @@
 """Reconhecimento dos controles conhecidos do Luis Mandez e do inventario."""
 import re,cv2,numpy as np
+from pathlib import Path
 from huntingaitan.rotas.interface_mina import InterfaceMina
 from huntingaitan.rotas.servico_npc import normalizar,inteiro_moeda,nome_corresponde
 from huntingaitan.recursos import DADOS
@@ -37,9 +38,39 @@ class InterfaceNPC(InterfaceMina):
         atual=self.achar(tela,nome,limiar=limiar)
         if not atual and nome in TEXTO_MODELO:
             from huntingaitan.plataforma import rodando_no_wine
-            if rodando_no_wine():atual=self.achar_npc_texto(tela,nome,anterior)
+            if rodando_no_wine():
+                # A fonte do jogo no Wine nao bate com os modelos do Windows e cada
+                # busca virava OCR da tela inteira (4 a 16 s). O recorte do proprio
+                # Wine, aprendido na primeira leitura por OCR, acha o texto em ms.
+                if self._modelo_wine(nome) is not None:atual=self.achar(tela,nome+'_wine',limiar=.93)
+                if not atual:
+                    atual=self.achar_npc_texto(tela,nome,anterior)
+                    if atual:self._aprender_wine(nome,tela,atual)
         if atual:self._localizados[nome]=atual
         return atual
+
+    PASTA_WINE=None
+    def _pasta_wine(self):
+        if self.PASTA_WINE is not None:return Path(self.PASTA_WINE)
+        from huntingaitan.recursos import RAIZ
+        return RAIZ/'app_sessions'/'tpl_wine'
+    def _modelo_wine(self,nome):
+        chave=nome+'_wine'
+        if chave not in self.tpl:
+            arquivo=self._pasta_wine()/(nome+'.png')
+            self.tpl[chave]=cv2.imread(str(arquivo),0) if arquivo.exists() else None
+        return self.tpl[chave]
+    def _aprender_wine(self,nome,tela,achado):
+        x,y=achado['xy'];w,h=achado['tamanho']
+        g=cv2.cvtColor(tela,cv2.COLOR_BGR2GRAY) if tela.ndim==3 else tela
+        if x<0 or y<0 or x+w>g.shape[1] or y+h>g.shape[0]:return
+        recorte=g[y:y+h,x:x+w].copy()
+        if recorte.size==0 or recorte.std()<12:return
+        self.tpl[nome+'_wine']=recorte
+        try:
+            pasta=self._pasta_wine();pasta.mkdir(parents=True,exist_ok=True)
+            cv2.imwrite(str(pasta/(nome+'.png')),recorte)
+        except (OSError,cv2.error):pass
 
     def achar_npc_texto(self,tela,nome,anterior=None):
         """No Wine a fonte do jogo sai diferente e o modelo de texto falha; acha o mesmo
@@ -86,6 +117,10 @@ class InterfaceNPC(InterfaceMina):
             if self.achar(tela,nome,limiar=.90):return False
         from huntingaitan.plataforma import rodando_no_wine
         if not rodando_no_wine():return True
+        nomes=('npc_pergunta_venda','npc_pergunta_reparo','npc_inventario','npc_comercio')
+        if all(self._modelo_wine(n) is not None for n in nomes):
+            # Os quatro recortes do Wine ja aprendidos dizem a ausencia sem OCR.
+            return not any(self.achar(tela,n+'_wine',limiar=.93) for n in nomes)
         import time
         linhas=self.ler(tela);self._ocr_tela=(tela,time.monotonic(),linhas)
         alvos=set(TEXTO_MODELO.values())
@@ -138,7 +173,7 @@ class InterfaceNPC(InterfaceMina):
         nomes=[t['texto'] for t in textos if abs(t['ponto'][0]-x)<100*s and y+6*s<t['ponto'][1]<y+32*s]
         # O zero no rotulo "Prec0" e uma confusao recorrente do OCR.
         # Os algarismos do valor continuam sujeitos a inteiro_moeda.
-        precos=[re.search(r'(?:pre[cçg][o0]|precio|price)\s*:?\s*([\d., ]+)',t['texto'],re.I) for t in textos]
+        precos=[re.search(r'(?:pre[cçgq]?[o0]|precio|price)\s*:?\s*([\d., ]+)',t['texto'],re.I) for t in textos]
         precos=[inteiro_moeda(m[1].strip()) for m in precos if m]
         if len(nomes)!=1 or len(precos)!=1 or precos[0] is None:return None
         rect=tuple(map(round,(x-105*s,y+5*s,x+105*s,y+65*s)))

@@ -65,7 +65,78 @@ class InterfaceMina:
         if grupo:
             x,y=grupo['xy'];s=grupo['escala']
             return self.lembrar_saida(tela,dict(acao='abrir_menu_grupo',ponto=(round(x+60*s),round(y+32*s)),botao='right',score=grupo['score']),[grupo])
-        return self.saida_texto(tela)
+        aprendida=self.saida_aprendida(tela)
+        if aprendida:return aprendida
+        acao=self.saida_texto(tela)
+        self.aprender_saida(tela,acao)
+        return acao
+
+    # No Wine a fonte do jogo nao bate com os modelos do Windows e cada etapa da
+    # saida do grupo virava OCR de tela (7 a 17 s). O recorte do proprio Wine,
+    # aprendido quando o OCR acha o controle, reconhece a mesma etapa em ms.
+    ORDEM_SAIDA=('confirmar_saida','sair_grupo','abrir_menu_grupo')
+    PASTA_SAIDA=None
+    def _pasta_saida(self):
+        if self.PASTA_SAIDA is not None:return Path(self.PASTA_SAIDA)
+        from huntingaitan.recursos import RAIZ
+        return RAIZ/'app_sessions'/'tpl_wine'
+    def _saidas_aprendidas(self):
+        if getattr(self,'_aprendidas',None) is None:
+            import json
+            self._aprendidas={}
+            pasta=self._pasta_saida()
+            for acao in self.ORDEM_SAIDA:
+                meta=pasta/f'saida_{acao}.json'
+                try:
+                    m=json.loads(meta.read_text())
+                    partes=[cv2.imread(str(pasta/f'saida_{acao}_{i}.png'),0) for i in range(len(m['offsets']))]
+                    if all(x is not None for x in partes):self._aprendidas[acao]=dict(m,partes=partes)
+                except (OSError,ValueError,KeyError):pass
+        return self._aprendidas
+    def aprender_saida(self,tela,acao):
+        if acao.get('acao') not in self.ORDEM_SAIDA or 'ponto' not in acao:return
+        prova=getattr(self,'_saida_confirmada',None)
+        if not prova or not prova['provas'] or prova['acao'].get('acao')!=acao['acao']:return
+        provas=prova['provas'][:1] if acao['acao']=='abrir_menu_grupo' else prova['provas']
+        if any(cv2.cvtColor(pt,cv2.COLOR_BGR2GRAY).std()<12 for _,pt in provas):return
+        (x0,y0,_,_),_=provas[0]
+        m=dict(origem=(x0,y0),tela=list(tela.shape[:2]),offsets=[(r[0]-x0,r[1]-y0) for r,_ in provas],ponto=(acao['ponto'][0]-x0,acao['ponto'][1]-y0),botao=acao.get('botao','left'))
+        partes=[cv2.cvtColor(pt,cv2.COLOR_BGR2GRAY) for _,pt in provas]
+        self._saidas_aprendidas()[acao['acao']]=dict(m,partes=partes)
+        try:
+            import json
+            pasta=self._pasta_saida();pasta.mkdir(parents=True,exist_ok=True)
+            for i,pt in enumerate(partes):cv2.imwrite(str(pasta/f'saida_{acao["acao"]}_{i}.png'),pt)
+            (pasta/f'saida_{acao["acao"]}.json').write_text(json.dumps(m))
+        except (OSError,cv2.error):pass
+    def saida_aprendida(self,tela):
+        aprendidas=self._saidas_aprendidas()
+        if not aprendidas:return None
+        g=cv2.cvtColor(tela,cv2.COLOR_BGR2GRAY) if tela.ndim==3 else tela
+        for acao in self.ORDEM_SAIDA:
+            a=aprendidas.get(acao)
+            if not a:continue
+            primeira=a['partes'][0]
+            # So perto de onde o controle apareceu: o nome do personagem tambem
+            # aparece sobre a cabeca e no chat.
+            if list(g.shape[:2])!=list(a.get('tela',g.shape[:2])):continue
+            ox,oy=a.get('origem',(0,0));m=60
+            bx,by=max(0,ox-m),max(0,oy-m)
+            area=g[by:oy+primeira.shape[0]+m,bx:ox+primeira.shape[1]+m]
+            if primeira.shape[0]>area.shape[0] or primeira.shape[1]>area.shape[1]:continue
+            score,(x,y)=melhor(area,primeira);x+=bx;y+=by
+            if score<.93:continue
+            regioes=[(x,y,x+primeira.shape[1],y+primeira.shape[0])];ok=True
+            for (dx,dy),parte in zip(a['offsets'][1:],a['partes'][1:]):
+                px,py=x+dx,y+dy;h,w=parte.shape
+                roi=g[max(0,py-6):py+h+6,max(0,px-6):px+w+6]
+                if roi.shape[0]<h or roi.shape[1]<w or melhor(roi,parte)[0]<.93:ok=False;break
+                regioes.append((px,py,px+w,py+h))
+            if not ok:continue
+            r=dict(acao=acao,ponto=(x+a['ponto'][0],y+a['ponto'][1]),score=float(score))
+            if a.get('botao','left')!='left':r['botao']=a['botao']
+            return self.lembrar_saida(tela,r,regioes)
+        return None
 
     def lembrar_saida(self,tela,acao,regioes):
         h,w=tela.shape[:2];provas=[]
