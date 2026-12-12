@@ -1262,8 +1262,12 @@ def _executar_motor(profile,event_sink,control,percurso=None):
                     event_sink(dict(event='action',key=tecla_cura,kind='heal',hp=hp_atual,skill_state=recarga_cura,target_id=target['id'] if target else None))
                     log('Cura prioritaria enviada; aguardando confirmacao.',tecla=tecla_cura,hp=hp_atual)
                     esperar(.015);continue
-                cura.recusada(time.monotonic())
                 resposta=getattr(entrada,'ultima_resposta',None) or dict(tecla=tecla_cura,ok=False,motivo='envio_nao_confirmado')
+                if resposta.get('motivo')=='janela_do_cliente':
+                    # Nada foi enviado: a cura sai assim que a trava de 500 ms abrir,
+                    # sem contar falha nem adiar 3 s pela recuperacao de combate.
+                    cura.tentar_em=time.monotonic()+resposta['espera'];esperar(min(.05,resposta['espera']));continue
+                cura.recusada(time.monotonic())
                 metricas['recusas']+=1
                 event_sink(dict(event='heal_rejected',hp=hp_atual,**resposta))
                 log('Cura recusada; liberando recuperacao de combate e repetindo apos intervalo curto.',tecla=tecla_cura,hp=hp_atual,falhas=cura.falhas,motivo=resposta.get('motivo'))
