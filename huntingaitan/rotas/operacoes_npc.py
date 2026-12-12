@@ -32,6 +32,16 @@ def ponte_servico(dados,segundo_plano):
 # cidade. Guardado no controle da caca: vale enquanto ela durar.
 LIMITE_FALHAS_VENDA=2
 
+def _guardar_pergunta_ilegivel(item,imagem):
+    """Uma imagem por item, para entender depois por que a pergunta nao foi lida."""
+    try:
+        import cv2,re
+        from huntingaitan.recursos import RAIZ
+        pasta=RAIZ/'app_sessions'/'venda_ilegivel';pasta.mkdir(parents=True,exist_ok=True)
+        arquivo=pasta/(re.sub(r'[^\w-]+','_',item)[:60]+'.png')
+        if imagem is not None and not arquivo.exists():cv2.imwrite(str(arquivo),imagem)
+    except Exception:pass
+
 def _falhas_venda(control):
     falhas=getattr(control,'venda_falhou',None)
     if falhas is None:
@@ -84,8 +94,12 @@ def _reparar_e_vender(dados,control,emitir,prazo,sessao,*,npc=None,modo='complet
     with captura_servico(dados,segundo_plano,mss,CapturaAika) as cap, ponte_servico(dados,segundo_plano) as ponte:
         def validar():
             nonlocal prazo
+            pausa_log=0.
             while not ativo():
                 if control.stop.is_set() or keyboard.is_pressed('f12'):raise InterruptedError('Operacao interrompida')
+                if time.monotonic()-pausa_log>=5:
+                    motivo=getattr(entrada,'motivo_indisponivel',lambda:None)() if segundo_plano else None
+                    log('Serviço do NPC pausado; aguardando o Aika ficar disponível.',motivo=motivo);pausa_log=time.monotonic()
                 time.sleep(.1);prazo+=.1
             if time.monotonic()>prazo:raise TimeoutError('Servico do NPC excedeu o prazo sem confirmacao')
             p=dados.snapshot()['player']
@@ -396,6 +410,7 @@ def _reparar_e_vender(dados,control,emitir,prazo,sessao,*,npc=None,modo='complet
                             _falhas_venda(control)[esperado]=_falhas_venda(control).get(esperado,0)+1
                             log('Equipamento mantido: venda não abriu; loja recuperada e ciclo continua.',item=esperado,slot=slot)
                             continue
+                        _guardar_pergunta_ilegivel(esperado,ultima_imagem)
                         if not cancelar_pergunta():raise RuntimeError('Cancelamento da venda não confirmado; demais vendas suspensas')
                         estado=ler_inventario(dados)
                         if estado['itens'][slot]!=item_nativo or estado['ouro']!=antes['ouro']:

@@ -55,9 +55,28 @@ class EntradaJanela:
     def motivo_indisponivel(self):
         self.validar()
         if self.u.IsIconic(self.hwnd):return 'Segundo plano pausado: o Windows minimizou o Aika. Restaure a janela do jogo.'
-        modificadores=[nome for vk,nome in ((0x10,'Shift'),(0x11,'Ctrl'),(0x12,'Alt')) if self.u.GetAsyncKeyState(vk)&0x8000]
-        if modificadores:return 'Segundo plano pausado: '+', '.join(modificadores)+' pressionado. Solte para retomar.'
+        presos=[(vk,nome) for vk,nome in ((0x10,'Shift'),(0x11,'Ctrl'),(0x12,'Alt')) if self.u.GetAsyncKeyState(vk)&0x8000]
+        if presos and self._soltar_modificador_preso(presos):presos=[(vk,n) for vk,n in presos if self.u.GetAsyncKeyState(vk)&0x8000]
+        else:
+            if not presos:self.__dict__.pop('_modificador_desde',None)
+        if presos:return 'Segundo plano pausado: '+', '.join(n for _,n in presos)+' pressionado. Solte para retomar.'
         return None
+
+    # No Wine, um Alt+Tab para outra janela entrega o "aperto" ao jogo e o "soltar" a
+    # outra janela: o Alt fica preso para sempre e o bot pausa sem fim. Com o Aika fora
+    # de foco, um modificador "preso" ha mais de 5 s nao chega ao jogo de verdade;
+    # soltar no estado do Wine e seguro.
+    LIMITE_MODIFICADOR_PRESO=5.
+    def _soltar_modificador_preso(self,presos):
+        import time
+        agora=time.monotonic();desde=self.__dict__.setdefault('_modificador_desde',agora)
+        if agora-desde<self.LIMITE_MODIFICADOR_PRESO:return False
+        try:
+            if self.u.GetForegroundWindow()==self.hwnd:return False
+            for vk,_ in presos:self.u.keybd_event(vk,0,2,0)
+        except (AttributeError,OSError):return False
+        self.__dict__.pop('_modificador_desde',None)
+        return True
 
     def vk(self,tecla):
         """VK da tecla; pontuacao (apostrofo) segue o layout de teclado do cliente (ABNT2: 192, americano: 222)."""
