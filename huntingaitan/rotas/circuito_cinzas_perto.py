@@ -16,6 +16,14 @@ def plano_cinzas_perto():
     if [(t['de'],t['ate']) for t in d['trechos']]!=list(zip(ORDEM,ORDEM[1:]+ORDEM[:1])):raise RuntimeError('Busca dos tres Croshus sem fechamento valido')
     return d
 
+@lru_cache(maxsize=1)
+def centro_espera():
+    """Ponto do percurso mais proximo do centro dos tres spawns. Dele os tres
+    ficam a menos de ~32 m, dentro do alcance de selecao (50)."""
+    d=plano_cinzas_perto();pts=[p['pos'] for p in d['pontos']]
+    c=(sum(p[0] for p in pts)/len(pts),sum(p[1] for p in pts)/len(pts))
+    return tuple(min((q for t in d['trechos'] for q in t['caminho']),key=lambda q:math.dist(q,c)))
+
 def dentro_cinzas_perto(pos,margem=0):
     d=plano_cinzas_perto();pontos=[p['pos'] for p in d['pontos']]
     return min(distancia_segmento(pos,a,b) for a,b in zip(pontos,pontos[1:]+pontos[:1]))<=d['faixa']+margem
@@ -35,3 +43,13 @@ class CircuitoCinzasPerto(VisitasCircuito,CircuitoTermes):
         self.trechos=plano_cinzas_perto()['trechos'];self.voltas=0;self.espera_ate=None
         _,_,self.trecho,self.indice=min((math.dist(pos,p),j!=0,i,j) for i,t in enumerate(self.trechos) for j,p in enumerate(t['caminho']))
         self.iniciar_visitas(plano_cinzas_perto()['pontos'])
+
+    def destino(self,pos,agora):
+        # Sem Croshu vivo na area (duas leituras seguidas), rodar 7-8-9 so gasta
+        # tempo: espera no centro, de onde a selecao alcanca os tres spawns.
+        vazio=getattr(self,'area_vazia',None)
+        if vazio and vazio['n']>=2 and 0<=agora-vazio['em']<=1.5:
+            c=centro_espera()
+            if math.dist(pos,c)<=2.5:return dict(estado='aguardar',ponto=8,voltas=self.voltas)
+            return dict(estado='andar',destino=c,chave=('centro_cinzas_perto',),ponto=8,voltas=self.voltas)
+        return super().destino(pos,agora)

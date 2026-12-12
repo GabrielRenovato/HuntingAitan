@@ -39,6 +39,18 @@ class CircuitoCinzasPertoTest(unittest.TestCase):
             self.assertEqual(c.destino(fim,i*6)['estado'],'aguardar');c.destino(fim,i*6+5.1)
         self.assertEqual(set(visitados),{7,8,9});self.assertEqual(c.voltas,1)
 
+    def test_sem_croshu_vivo_espera_no_centro_em_vez_de_rodar(self):
+        from huntingaitan.rotas.circuito_cinzas_perto import centro_espera
+        c=CircuitoCinzasPerto((2882,1154));pos=(2903,1145)
+        c.observar_area([],pos,10.);c.observar_area([],pos,10.4)
+        passo=c.destino(pos,10.5)
+        self.assertEqual(passo['estado'],'andar');self.assertEqual(passo['destino'],centro_espera())
+        centro=centro_espera();c.observar_area([],centro,11.);c.observar_area([],centro,11.4)
+        self.assertEqual(c.destino(centro,11.5)['estado'],'aguardar')
+        # Croshu reapareceu: volta ao circuito normal.
+        c.observar_area([dict(id=1,position=(2885,1196))],centro,12.)
+        self.assertNotEqual(c.destino(centro,12.1).get('chave'),('centro_cinzas_perto',))
+
     def test_retomada_e_renovacao_conhecem_o_modo(self):
         self.assertTrue(dentro_circuito('cinzenta_croshu_perto',(2882,1154)))
         self.assertFalse(dentro_circuito('cinzenta_croshu_perto',(2697,1106)))
