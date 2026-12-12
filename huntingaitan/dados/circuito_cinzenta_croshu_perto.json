@@ -133,39 +133,39 @@
           1173.5
         ],
         [
-          2885.5,
+          2884.5,
           1172.5
         ],
         [
-          2885.5,
+          2883.5,
           1171.5
         ],
         [
-          2885.5,
+          2882.5,
           1170.5
         ],
         [
-          2885.5,
+          2881.5,
           1169.5
         ],
         [
-          2885.5,
+          2881.5,
           1168.5
         ],
         [
-          2885.5,
+          2881.5,
           1167.5
         ],
         [
-          2884.5,
+          2881.5,
           1166.5
         ],
         [
-          2884.5,
+          2881.5,
           1165.5
         ],
         [
-          2883.5,
+          2882.5,
           1164.5
         ],
         [
@@ -444,39 +444,39 @@
           1163.5
         ],
         [
-          2883.5,
+          2882.5,
           1164.5
         ],
         [
-          2884.5,
+          2881.5,
           1165.5
         ],
         [
-          2884.5,
+          2881.5,
           1166.5
         ],
         [
-          2885.5,
+          2881.5,
           1167.5
         ],
         [
-          2885.5,
+          2881.5,
           1168.5
         ],
         [
-          2885.5,
+          2881.5,
           1169.5
         ],
         [
-          2885.5,
+          2882.5,
           1170.5
         ],
         [
-          2885.5,
+          2883.5,
           1171.5
         ],
         [
-          2885.5,
+          2884.5,
           1172.5
         ],
         [
@@ -578,7 +578,7 @@
       ]
     }
   ],
-  "nota": "Recorte dos pontos 7, 8 e 9 do circuito dos cinco Croshus (2885,1196 / 2881,1156 / 2905,1143). Trechos 7-8 e 8-9 copiados do circuito validado; o retorno 9-7 percorre os mesmos trechos ao contrario.",
+  "nota": "Recorte dos pontos 7, 8 e 9 do circuito dos cinco Croshus (2885,1196 / 2881,1156 / 2905,1143). Trechos 7-8 e 8-9 copiados do circuito validado; o retorno 9-7 percorre os mesmos trechos ao contrario. Trechos 7-8 e 9-7 contornam pelo oeste o tronco caido em 2883..2893,1166..1171.",
   "fechado": true,
   "registro_mob": 1376,
   "mapa": "Floresta Cinzenta"

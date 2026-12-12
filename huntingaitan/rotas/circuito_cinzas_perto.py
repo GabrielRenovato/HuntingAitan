@@ -18,11 +18,10 @@ def plano_cinzas_perto():
 
 @lru_cache(maxsize=1)
 def centro_espera():
-    """Ponto do percurso mais proximo do centro dos tres spawns. Dele os tres
-    ficam a menos de ~32 m, dentro do alcance de selecao (50)."""
-    d=plano_cinzas_perto();pts=[p['pos'] for p in d['pontos']]
-    c=(sum(p[0] for p in pts)/len(pts),sum(p[1] for p in pts)/len(pts))
-    return tuple(min((q for t in d['trechos'] for q in t['caminho']),key=lambda q:math.dist(q,c)))
+    """Ponto de espera entre os tres spawns, fora do tronco caido (2883..2893,1166..1171),
+    onde o personagem ficava parado em cima. Dele os tres ficam a ate ~34 m, dentro do
+    alcance de selecao (50)."""
+    return (2879.5,1162.5)
 
 def dentro_cinzas_perto(pos,margem=0):
     d=plano_cinzas_perto();pontos=[p['pos'] for p in d['pontos']]

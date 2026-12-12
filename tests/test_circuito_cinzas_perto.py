@@ -65,3 +65,16 @@ class CircuitoCinzasPertoTest(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+
+class TroncoCinzentaTest(unittest.TestCase):
+    def test_tronco_bloqueado_na_grade_e_fora_da_rota(self):
+        from huntingaitan.rotas.navegacao_grade import OBSTACULOS,aplicar_obstaculos
+        from huntingaitan.rotas.circuito_cinzas_perto import centro_espera
+        ob=OBSTACULOS[(2560,768)]
+        for t in plano_cinzas_perto()['trechos']:
+            self.assertFalse([q for q in t['caminho'] if (math.floor(q[0]),math.floor(q[1])) in ob])
+        self.assertNotIn(tuple(map(math.floor,centro_espera())),ob)
+        flags=aplicar_obstaculos((2560,768),(300,380),40,40,bytearray(1600))
+        self.assertTrue(flags[(1168-768-380)*40+(2887-2560-300)]&1)
+        self.assertFalse(flags[(1162-768-380)*40+(2879-2560-300)]&1)

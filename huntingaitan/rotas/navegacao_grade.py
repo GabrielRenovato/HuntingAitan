@@ -86,6 +86,18 @@ class Grade:
             escolhido=alvo
         return escolhido
 
+# Objetos que a grade do cliente marca como chao livre mas prendem o personagem.
+# Chave: origem da grade; valor: celulas de mundo (x,y) bloqueadas.
+_TRONCO_CINZENTA=((2891,1171),(2892,1171),(2893,1171),(2889,1170),(2890,1170),(2891,1170),(2887,1169),(2888,1169),
+    (2889,1169),(2890,1169),(2885,1168),(2886,1168),(2887,1168),(2888,1168),(2883,1167),(2884,1167),(2885,1167),(2886,1167),(2884,1166))
+OBSTACULOS={(2560,768):frozenset((x+dx,y+dy) for x,y in _TRONCO_CINZENTA for dx in (-1,0,1) for dy in (-1,0,1))}
+
+def aplicar_obstaculos(origem,canto,largura,altura,flags):
+    for x,y in OBSTACULOS.get(tuple(origem),()):
+        cx,cy=x-origem[0]-canto[0],y-origem[1]-canto[1]
+        if 0<=cx<largura and 0<=cy<altura:flags[cy*largura+cx]|=1
+    return flags
+
 def ler_grade(dados,centro,raio=48):
     if not 4<=raio<=64:raise ValueError('Raio da grade fora dos limites')
     from huntingaitan.leitura.contrato_cliente import rvas_de
@@ -104,6 +116,10 @@ def ler_grade(dados,centro,raio=48):
         alturas.extend(struct.unpack('<'+'h'*largura,dados.read(hp+offset,largura*2)))
     if dados.cena_validada()!=cena or dados.u32(cena+0x38)!=mapa or struct.unpack('<2i',dados.read(o,8))[::-1]!=origem or dados.u32(a)!=hp:
         raise RuntimeError('Mapa mudou durante a leitura da grade')
+    personagem=(x-x0,y-y0);livre_antes=not flags[personagem[1]*largura+personagem[0]]&1
+    aplicar_obstaculos(origem,(x0,y0),largura,y1-y0+1,flags)
+    # Em cima do tronco: nao trava o personagem, deixa ele sair da celula.
+    if livre_antes:flags[personagem[1]*largura+personagem[0]]&=~1
     grade=Grade(origem,(x0,y0),largura,y1-y0+1,bytes(flags),tuple(alturas),mapa)
     if not grade.livre((x,y)):raise RuntimeError('Celula do personagem aparece bloqueada; grade nao validada nesta posicao')
     return grade
