@@ -51,8 +51,16 @@ class EntradaMotor(EntradaJanela):
             # Pedido dentro da trava de 500 ms do cliente e sempre recusado. Esperar o
             # instante exato evita repetir a recusa no mesmo compasso do ataque automatico.
             espera=getattr(self.dados,'espera_habilidade',lambda:None)()
+            # A trava abre no maximo 500 ms apos o ultimo golpe. Se continuar
+            # "fechada" por mais de 2 s, a leitura nao vale (ataque automatico
+            # sem fim, relogio parado): envia como antes em vez de travar a caca.
+            import time
+            agora=time.monotonic()
             if espera:
-                self.ultima_resposta=dict(tecla=tecla,skill=skill['skill'],ok=False,motivo='janela_do_cliente',espera=espera);return False
+                desde=self.__dict__.setdefault('_trava_desde',agora)
+                if agora-desde<2.:
+                    self.ultima_resposta=dict(tecla=tecla,skill=skill['skill'],ok=False,motivo='janela_do_cliente',espera=espera);return False
+            else:self.__dict__.pop('_trava_desde',None)
             self.parar_movimento()
             resposta=self.ponte.usar(skill['skill'])
             self.ultima_resposta=dict(tecla=tecla,skill=skill['skill'],ok=bool(resposta.get('resultado')),motivo='aceito_pelo_cliente' if resposta.get('resultado') else 'recusado_pelo_cliente')

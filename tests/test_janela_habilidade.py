@@ -31,5 +31,12 @@ class EntradaEsperaJanela(unittest.TestCase):
         self.assertEqual(e.ultima_resposta['motivo'],'janela_do_cliente');self.assertEqual(e.ultima_resposta['espera'],.2)
         d.espera_habilidade=lambda:0.
         self.assertTrue(e.keyDown('f4'));self.assertEqual(e.ponte.acoes,[('skill',1088)])
+    def test_trava_que_nunca_abre_nao_trava_a_caca(self):
+        from unittest import mock
+        e,d,u=self.criar();d.espera_habilidade=lambda:.2;t=[100.]
+        with mock.patch('time.monotonic',lambda:t[0]):
+            self.assertFalse(e.keyDown('f4'));t[0]=101.9;self.assertFalse(e.keyDown('f4'))
+            t[0]=102.1;self.assertTrue(e.keyDown('f4'))
+        self.assertEqual(e.ponte.acoes,[('skill',1088)])
 
 if __name__=='__main__':unittest.main()
